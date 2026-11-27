@@ -269,13 +269,6 @@
     .toast{position:absolute;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#2d3541;color:#fff;padding:12px 16px;border-radius:11px;font-size:12px;box-shadow:0 10px 25px #0004;transition:opacity .18s, transform .18s;z-index:20;max-width:460px;text-align:center;}
     .toast.visible{opacity:1;transform:translate(-50%,0);}
     .app-shell.compact .book-row{min-height:65px;}.app-shell.compact .small-cover{height:47px;width:33px;}
-    .ai-float-card{position:absolute;right:26px;bottom:52px;width:min(430px,calc(100vw - 36px));max-height:calc(100vh - 130px);overflow-y:auto;background:var(--surface);border:1px solid var(--controlborder);box-shadow:0 22px 60px rgba(17,22,30,.28),0 4px 16px rgba(0,0,0,.1);border-radius:15px;padding:18px;z-index:15;display:none;flex-direction:column;gap:12px;backdrop-filter:blur(16px);}
-    .ai-float-card.open{display:flex;}
-    .ai-float-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:10px;}
-    .ai-float-title{font-size:13px;font-weight:720;color:var(--strong);display:flex;align-items:center;gap:7px;}
-    .ai-float-tabs{display:flex;gap:4px;background:var(--sidebar);padding:3px;border-radius:8px;border:1px solid var(--rule);}
-    .ai-float-tabs button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:620;padding:5px 10px;border-radius:6px;}
-    .ai-float-tabs button.active{background:var(--control);color:var(--strong);box-shadow:0 1px 3px rgba(0,0,0,.08);}
     .ai-field-label{font-size:10.5px;font-weight:680;color:var(--muted);margin-bottom:4px;display:block;}
     .ai-select,.ai-input,.ai-textarea{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px;}
     .ai-select,.ai-input{height:34px;}
@@ -346,7 +339,6 @@
       <div class="inspector-scroll" id="inspectorContent"></div>
     </aside>
   </div>
-  <div class="ai-float-card" id="aiFloatCard" role="dialog" aria-label="Floating AI Translator"></div>
   <div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" id="modalContent"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -843,6 +835,12 @@ async function readDocxText(arrayBuffer){
   }
   throw new Error('Could not locate word/document.xml in DOCX');
 }
+function splitImportedParagraphs(text){
+  const normalized=String(text||'').replace(/\r\n?/g,'\n').trim();
+  if(!normalized)return [];
+  const blocks=normalized.split(/\n\s*\n+/).map(s=>s.trim()).filter(Boolean);
+  return blocks.length>1?blocks:normalized.split('\n').map(s=>s.trim()).filter(Boolean);
+}
 
 function exportManuscriptTxt(bilingual){
   const b=selectedBook(),{chs,label}=getTargetExportChapters(b.id);
@@ -1012,7 +1010,7 @@ function renderToolbar(){
  const title=isProject?'Books':isChapters?curBook.title:isEditor?'Translation Editor':({settings:'Settings',import:'Import & Alignment',export:'Export',backup:'Backup & Restore',glossary:'Glossary Terms',teams:'Teams',assignments:'Assignments',reports:'Reports',announcements:'Announcements',office:'Office'})[state.page]||'Feather';
  $('#windowTitle').innerHTML=`${icon(isEditor||isChapters?'book-open':'layers')}<span>${isEditor?'Editing · Auto-Save & Snapshots':isChapters?'Chapters · '+escapeHtml(curBook.title):'Personal Workspace'}</span>`;
   if(isEditor && state.focus){
-    toolbar.innerHTML=`<div class="focus-heading"><span class="chapter-name">${escapeHtml(getActiveChapter(curBook.id).title)}</span></div><div class="toolbar-actions">${editorLayoutControls()}<button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button><button class="secondary-btn" data-action="focus">${icon('exitfocus')} Exit Focus</button></div>`;
+    toolbar.innerHTML=`<div class="focus-heading"><span class="chapter-name">${escapeHtml(getActiveChapter(curBook.id).title)}</span></div><div class="toolbar-actions">${editorLayoutControls()}<button class="primary-btn" data-action="batch-ai">${icon('sparkle')} Batch AI</button><button class="secondary-btn" data-action="ai-alignment">AI Alignment</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button><button class="secondary-btn" data-action="focus">${icon('exitfocus')} Exit Focus</button></div>`;
     return;
   }
   const eyebrowText=isChapters
@@ -1114,16 +1112,17 @@ async function callDirectAi(englishText, existingBurmese, mode, contextText=''){
   const cfg=state.aiConfig||{};
   const key=(cfg.apiKey||'').trim();
   if(!key){
-    showToast('Please enter your API key in the AI card first.');
-    openFloatingAi({tab:'settings',en:englishText,my:existingBurmese});
+    showToast('Please enter your API key in the Batch AI panel first.');
     return null;
   }
   const matched=state.glossary.filter(g=>g.en && englishText.toLowerCase().includes(g.en.toLowerCase()));
   const glossaryNote=matched.length?'Use these exact Burmese glossary terms where applicable: '+matched.map(m=>`${m.en} = ${m.my}`).join(', ')+'.':'';
   const toneText=resolveToneInstruction(cfg);
-  const taskInstruction=mode==='polish'
-    ? `Refine and polish the following Burmese translation so it sounds natural, clear, and publication-ready. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the improved Burmese text without explanations.\n\nEnglish original:\n${englishText}\n\nCurrent Burmese draft:\n${existingBurmese||'(none)'}`
-    : `Translate the following English book paragraph into Burmese suitable for book publication. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the Burmese translation without extra notes.\n\nEnglish text:\n${englishText}`;
+  const taskInstruction=mode==='align'
+    ? `Align the Burmese draft segments to the English paragraphs below. Reorder or combine Burmese segments semantically when needed. Return ONLY a JSON array of strings with exactly one Burmese string for each English paragraph, in English paragraph order; use an empty string when there is no matching draft. Do not include markdown or explanations.\n\nEnglish paragraphs:\n${englishText}\n\nBurmese draft segments:\n${existingBurmese||'(none)'}`
+    : mode==='polish'
+      ? `Refine and polish the following Burmese translation so it sounds natural, clear, and publication-ready. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the improved Burmese text without explanations.\n\nEnglish original:\n${englishText}\n\nCurrent Burmese draft:\n${existingBurmese||'(none)'}`
+      : `Translate the following English book paragraph into Burmese suitable for book publication. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the Burmese translation without extra notes.\n\nEnglish text:\n${englishText}`;
 
   const prov=cfg.provider||'gemini';
   const model=cfg.model||(AI_PROVIDERS[prov]?.models?.[0]?.id)||'gemini-2.5-flash';
@@ -1153,7 +1152,7 @@ async function callDirectAi(englishText, existingBurmese, mode, contextText=''){
   }
 }
 
-async function batchTranslateChapter(b, ch){
+async function legacyBatchTranslateChapter(b, ch){
   if(!(state.aiConfig?.apiKey||'').trim()){
     openFloatingAi({tab:'settings'});
     showToast('Add your API key first to use Batch AI Translate.');
@@ -1275,6 +1274,86 @@ function renderFloatingAiCard(){
   }
 }
 
+function getChapterAlignmentText(ch){
+  return {
+    source:typeof ch.importedSourceText==='string'&&ch.importedSourceText.trim()?ch.importedSourceText:(ch.items||[]).map(p=>p.en||'').join('\n\n'),
+    draft:typeof ch.importedDraftText==='string'&&ch.importedDraftText.trim()?ch.importedDraftText:(ch.items||[]).map(p=>p.my||'').join('\n\n')
+  };
+}
+function buildRuleAlignment(sourceText,draftText){
+  const sourceParts=splitImportedParagraphs(sourceText),draftParts=splitImportedParagraphs(draftText);
+  return {sourceParts,draftParts,pairs:sourceParts.map((en,i)=>({en,my:draftParts[i]||''}))};
+}
+function parseAiAlignment(raw,sourceParts){
+  const cleaned=String(raw||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const parsed=JSON.parse(cleaned);
+  const values=Array.isArray(parsed)?parsed:(parsed.paragraphs||parsed.alignment||parsed.items||[]);
+  if(!Array.isArray(values))throw new Error('AI alignment returned an invalid format.');
+  return sourceParts.map((en,i)=>({en,my:typeof values[i]==='string'?values[i]:(values[i]?.burmese||values[i]?.my||values[i]?.text||'')}));
+}
+function openAiAlignment(){
+  const b=selectedBook();if(!b)return;
+  const ch=getActiveChapter(b.id),initial=getChapterAlignmentText(ch);
+  let preview=buildRuleAlignment(initial.source,initial.draft).pairs;
+  modal('AI Alignment','Match English source paragraphs with the Burmese draft. AI alignment uses your configured provider when an API key is available; otherwise it uses paragraph order.',`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="ai-field-label" for="alignSourceArea">English Source</label><textarea id="alignSourceArea" class="ai-textarea" rows="8">${escapeHtml(initial.source)}</textarea></div><div><label class="ai-field-label" for="alignDraftArea">Burmese Draft</label><textarea id="alignDraftArea" class="ai-textarea" rows="8" style="font-family:var(--font-myanmar);font-size:13px;line-height:1.8">${escapeHtml(initial.draft)}</textarea></div></div><div id="alignStatus" class="setting-info" style="margin-top:10px"></div><div id="alignPreview" style="margin-top:10px;max-height:220px;overflow:auto;border:1px solid var(--rule);border-radius:9px"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" class="secondary-btn" id="alignRuleBtn">Rule / Paragraph Order</button><button type="button" class="secondary-btn" id="alignAiBtn">${icon('sparkle')} AI Align</button></div>`,'Apply Alignment');
+  const renderPreview=(label)=>{
+    const sourceCount=splitImportedParagraphs($('#alignSourceArea').value).length;
+    const draftCount=splitImportedParagraphs($('#alignDraftArea').value).length;
+    $('#alignStatus').textContent=`${label} · ${sourceCount} English / ${draftCount} Burmese · ${preview.length} pairs ready`;
+    $('#alignPreview').innerHTML=preview.map((pair,i)=>`<div style="display:grid;grid-template-columns:28px 1fr 1fr;gap:8px;padding:8px 10px;border-top:${i?'1px solid var(--rule)':'0'};font-size:11px;line-height:1.5"><span style="color:var(--soft)">${String(i+1).padStart(2,'0')}</span><span>${escapeHtml(pair.en||'(empty English)')}</span><span style="font-family:var(--font-myanmar)">${escapeHtml(pair.my||'(no Burmese match)')}</span></div>`).join('')||'<div style="padding:12px;color:var(--muted);font-size:11px">Provide source and draft text to preview alignment.</div>';
+  };
+  renderPreview('Rule/order preview');
+  $('#alignRuleBtn').onclick=()=>{preview=buildRuleAlignment($('#alignSourceArea').value,$('#alignDraftArea').value).pairs;renderPreview('Rule/order preview');};
+  $('#alignAiBtn').onclick=async()=>{
+    const sourceText=$('#alignSourceArea').value.trim(),draftText=$('#alignDraftArea').value.trim();
+    const sourceParts=splitImportedParagraphs(sourceText);
+    if(!sourceParts.length||!draftText){showToast('Provide both English source and Burmese draft text first.');return;}
+    if(!(state.aiConfig?.apiKey||'').trim()){preview=buildRuleAlignment(sourceText,draftText).pairs;renderPreview('Rule/order fallback (no API key)');showToast('No API key configured; using paragraph-order alignment.');return;}
+    const btn=$('#alignAiBtn');btn.disabled=true;btn.textContent='Aligning...';
+    try{const raw=await callDirectAi(sourceText,draftText,'align');preview=parseAiAlignment(raw,sourceParts);renderPreview('AI semantic alignment preview');}
+    catch(err){preview=buildRuleAlignment(sourceText,draftText).pairs;renderPreview('Rule/order fallback (AI response unavailable)');showToast('AI alignment failed; used paragraph-order fallback.');}
+    finally{if($('#alignAiBtn')){$('#alignAiBtn').disabled=false;$('#alignAiBtn').innerHTML=icon('sparkle')+' AI Align';}}
+  };
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const sourceText=$('#alignSourceArea').value.trim(),draftText=$('#alignDraftArea').value.trim();
+    const rule=buildRuleAlignment(sourceText,draftText);
+    if(!preview.length)preview=rule.pairs;
+    const oldItems=ch.items||[];
+    ch.items=preview.map((pair,i)=>({en:pair.en,my:pair.my,note:oldItems[i]?.note||'',footnote:oldItems[i]?.footnote||'',reviewStatus:oldItems[i]?.reviewStatus||'Draft'}));
+    ch.importedSourceText=sourceText;ch.importedDraftText=draftText;ch.continuousMy=null;ch.preferredLayout='paragraphs';
+    state.editorLayout='paragraphs';b.updated='Just now';saveData();closeModal();renderEditor();showToast(`Applied ${preview.length} aligned paragraph pairs.`);
+  };
+}
+function openBatchAiPanel(){
+  const b=selectedBook();if(!b)return;
+  const ch=getActiveChapter(b.id),items=ch.items||[],pending=items.filter(p=>p.en&&p.en.trim()&&!(p.my||'').trim()),cfg=state.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''};
+  const providerOptions=Object.entries(AI_PROVIDERS).map(([k,v])=>`<option value="${k}" ${cfg.provider===k?'selected':''}>${escapeHtml(v.label)}</option>`).join('');
+  const modelOptions=(AI_PROVIDERS[cfg.provider]||AI_PROVIDERS.gemini).models.map(m=>`<option value="${escapeHtml(m.id)}" ${cfg.model===m.id?'selected':''}>${escapeHtml(m.name)}</option>`).join('');
+  const toneOptions=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${cfg.tonePreset===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
+  const defaultCount=Math.max(1,Math.min(10,pending.length||items.length||1));
+  modal('Batch AI',`Translate or polish this chapter in controlled batches. Existing Burmese text is preserved; the scope starts at the first untranslated paragraph.`,`<div style="display:flex;flex-direction:column;gap:11px"><div class="setting-info">Chapter: <strong>${escapeHtml(ch.title)}</strong> · Total paragraphs: <strong>${items.length}</strong> · Untranslated: <strong>${pending.length}</strong></div><div><label class="ai-field-label" for="batchAiScope">Scope</label><select id="batchAiScope" class="ai-select"><option value="custom">Custom paragraph count</option><option value="full">Translate Full Chapter (all remaining untranslated paragraphs)</option></select></div><div id="batchAiCountWrap"><label class="ai-field-label" for="batchAiCount">Paragraphs from the first untranslated paragraph</label><input id="batchAiCount" class="ai-input" type="number" min="1" max="${Math.max(1,pending.length)}" value="${defaultCount}"/></div><div><label class="ai-field-label" for="batchAiProvider">AI Provider</label><select id="batchAiProvider" class="ai-select">${providerOptions}</select></div><div><label class="ai-field-label" for="batchAiModel">Model</label><select id="batchAiModel" class="ai-select">${modelOptions}</select></div><div><label class="ai-field-label" for="batchAiKey">API Key (saved locally)</label><input id="batchAiKey" class="ai-input" type="password" value="${escapeHtml(cfg.apiKey||'')}" placeholder="Paste API key..."/></div><div><label class="ai-field-label" for="batchAiTone">Burmese Style / Tone</label><select id="batchAiTone" class="ai-select">${toneOptions}</select></div><div id="batchAiCustomToneWrap" style="display:${cfg.tonePreset==='custom'?'block':'none'}"><label class="ai-field-label" for="batchAiCustomTone">Custom Style / Tone</label><input id="batchAiCustomTone" class="ai-input" type="text" value="${escapeHtml(cfg.customTone||'')}" placeholder="Describe the Burmese style..."/></div></div>`,'Run Batch AI');
+  const updateModels=()=>{const models=AI_PROVIDERS[$('#batchAiProvider').value]?.models||[];$('#batchAiModel').innerHTML=models.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');};
+  $('#batchAiScope').onchange=e=>{$('#batchAiCountWrap').style.display=e.target.value==='full'?'none':'block';};
+  $('#batchAiProvider').onchange=updateModels;
+  $('#batchAiTone').onchange=e=>{$('#batchAiCustomToneWrap').style.display=e.target.value==='custom'?'block':'none';};
+  $('#modalForm').onsubmit=async e=>{
+    e.preventDefault();
+    const key=$('#batchAiKey').value.trim();if(!key){showToast('Enter an API key to run Batch AI.');return;}
+    state.aiConfig={provider:$('#batchAiProvider').value,model:$('#batchAiModel').value,apiKey:key,tonePreset:$('#batchAiTone').value,customTone:$('#batchAiCustomTone').value.trim()};saveData();
+    const scope=$('#batchAiScope').value,count=Math.max(1,Number($('#batchAiCount').value||1));closeModal();
+    const btn=$('#batchAiBtn');if(btn)btn.disabled=true;
+    try{await batchTranslateChapter(b,ch,scope,count);}catch(err){showToast('Batch AI Error: '+err.message);}finally{if($('#batchAiBtn'))$('#batchAiBtn').disabled=false;}
+  };
+}
+async function batchTranslateChapter(b,ch,scope='custom',count=1){
+  const items=ch.items||[],pending=items.map((p,idx)=>({p,idx})).filter(({p})=>p.en&&p.en.trim()&&!(p.my||'').trim());
+  if(!pending.length){showToast('All paragraphs in this chapter already have translations.');return;}
+  const targets=scope==='full'?pending:pending.slice(0,Math.min(Math.max(1,count),pending.length));let done=0;
+  for(const {p,idx} of targets){showToast(`Batch translating paragraph ${idx+1} of ${items.length}...`);const out=await callDirectAi(p.en,'','translate',getPrecedingContext(idx));if(out){p.my=out;if(!p.reviewStatus)p.reviewStatus='Draft';done++;}}
+  ch.continuousMy=null;b.updated='Just now';saveData();renderEditor();showToast(`Batch translated ${done} paragraph(s).`);
+}
+
 /* === PRE-EXPORT QA CHECK === */
 function runPreExportQa(){
   const b=selectedBook(), chs=getChapters(b.id);
@@ -1358,6 +1437,7 @@ function renderChaptersPage(){
    const curCustom=(setupTarget.customTone??state.aiConfig?.customTone)||'';
    const toneOpts=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${curKind===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
    const existingSrc=(setupTarget.items||[]).map(p=>p.en).filter(Boolean).join('\n\n');
+   const existingDraft=(setupTarget.items||[]).map(p=>p.my||'').join('\n\n');
    setupHtml=`
      <div class="setup-card" id="chapterSetupCard">
        <div class="setup-card-head">
@@ -1397,6 +1477,16 @@ function renderChaptersPage(){
            <label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Choose File (.docx / .txt)<input id="setupFileInput" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label>
          </div>
          <textarea id="setupTextArea" class="ai-textarea" rows="5" style="margin-top:10px" placeholder="Imported file text will appear here, or you can paste English paragraphs separated by a blank line...">${escapeHtml(existingSrc)}</textarea>
+       </div>
+       <div class="setup-import-box" style="margin-top:12px">
+         <div class="setup-file-row">
+           <div>
+             <div style="font-size:12px;font-weight:660;color:var(--strong)">Import Existing Burmese Draft (.docx or .txt)</div>
+             <div class="setup-file-status" id="setupDraftFileStatus">${existingDraft?`Currently has Burmese text for ${(setupTarget.items||[]).filter(p=>p.my&&p.my.trim()).length} paragraph(s).`:'Optional. Burmese paragraphs will pair with English by index.'}</div>
+           </div>
+           <label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Choose Draft (.docx / .txt)<input id="setupDraftFileInput" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label>
+         </div>
+         <textarea id="setupDraftTextArea" class="ai-textarea" rows="5" style="margin-top:10px" placeholder="Paste Burmese draft paragraphs separated by a blank line...">${escapeHtml(existingDraft)}</textarea>
        </div>
        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap">
          <button type="button" class="secondary-btn" id="setupDismissBtn">Later</button>
@@ -1442,6 +1532,21 @@ function renderChaptersPage(){
        showToast(`Loaded ${f.name} (${count} paragraphs)`);
      }catch(err){showToast('Could not read file: '+err.message);}
    });
+   $('#setupDraftFileInput').addEventListener('change',async e=>{
+     const f=e.target.files?.[0];if(!f)return;
+     try{
+       let rawText='';
+       if(f.name.toLowerCase().endsWith('.docx'))rawText=await readDocxText(await f.arrayBuffer());
+       else rawText=await f.text();
+       const norm=maybeNormalizeIncomingBurmese(rawText);
+       $('#setupDraftTextArea').value=norm.text;
+       const count=splitImportedParagraphs(norm.text).length;
+       $('#setupDraftFileStatus').textContent=norm.converted
+         ? `Loaded ${f.name} (${count} paragraphs, Zawgyi → Unicode converted)`
+         : `Loaded ${f.name} · ${count} ${count===1?'paragraph':'paragraphs'} ready`;
+       showToast(`Loaded Burmese draft ${f.name} (${count} paragraphs)`);
+     }catch(err){showToast('Could not read Burmese draft: '+err.message);}
+   });
    const applySetup=(openAfter)=>{
      const newName=($('#setupChName').value||'').trim()||setupTarget.title||'Chapter 1';
      const kind=$('#setupTransKind').value||'literary';
@@ -1456,18 +1561,26 @@ function renderChaptersPage(){
      if(kind==='custom'&&customTone)state.aiConfig.customTone=customTone;
      b.translationKind=kind;
      const rawSrc=($('#setupTextArea').value||'').trim();
-     if(rawSrc){
-       const norm=maybeNormalizeIncomingBurmese(rawSrc);
-       const parts=norm.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+     const rawDraft=($('#setupDraftTextArea').value||'').trim();
+     if(rawSrc||rawDraft){
+       const sourceParts=splitImportedParagraphs(maybeNormalizeIncomingBurmese(rawSrc).text);
+       const draftParts=splitImportedParagraphs(maybeNormalizeIncomingBurmese(rawDraft).text);
        const oldItems=setupTarget.items||[];
-       setupTarget.items=parts.map((enText,i)=>({
+       const sourceValues=sourceParts.length?sourceParts:oldItems.map(item=>item.en||'');
+       setupTarget.items=sourceValues.map((enText,i)=>({
          en:enText,
-         my:oldItems[i]?.my||'',
+         my:draftParts.length?draftParts[i]||'':oldItems[i]?.my||'',
          note:oldItems[i]?.note||'',
          footnote:oldItems[i]?.footnote||'',
          reviewStatus:oldItems[i]?.reviewStatus||'Draft'
        }));
+       setupTarget.importedSourceText=rawSrc;setupTarget.importedDraftText=rawDraft;
        setupTarget.continuousMy=null;
+       state.editorLayout='paragraphs';
+       if(sourceParts.length&&draftParts.length)setupTarget.preferredLayout='paragraphs';
+       if(sourceParts.length&&draftParts.length&&sourceParts.length!==draftParts.length){
+         showToast(`Paired ${sourceParts.length} English paragraphs with ${draftParts.length} Burmese paragraphs; unmatched rows were left blank.`);
+       }
      }
      b.updated='Just now';
      syncBookCounts(b.id);
@@ -1522,8 +1635,6 @@ function renderEditor(){
            <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-edit-footnote="${i}">${p.footnote?'Edit Footnote':'+ Footnote'}</button>
          </div>
          <div style="display:flex;gap:5px">
-           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-ai-para="${i}" data-ai-mode="translate">${icon('sparkle')} AI Translate</button>
-           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-ai-para="${i}" data-ai-mode="polish">Polish</button>
          </div>
        </div>
        ${noteHtml}
@@ -1536,7 +1647,7 @@ function renderEditor(){
  const continuous=`<div class="continuous-columns"><div class="continuous-pane source-pane"><textarea class="continuous-source" aria-label="Continuous English source text" readonly spellcheck="false">${escapeHtml(original)}</textarea></div><div class="continuous-pane target-pane"><textarea class="continuous-target" aria-label="Continuous Burmese translation, without paragraph pairing" spellcheck="false">${escapeHtml(currentContinuous)}</textarea></div></div>`;
  const kindDesc=ch.translationKind?` · ${getTranslationKindLabel(ch.translationKind).split('(')[0].trim()}`:'';
 
- page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name" style="display:flex;align-items:center;gap:6px"><span>${escapeHtml(pTitle)}</span><button type="button" class="ios-row-action" data-action="rename-active-chapter" title="Rename chapter" aria-label="Rename chapter">${icon('edit')}</button></div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'}${escapeHtml(kindDesc)}</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="secondary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI Assistant</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
+ page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name" style="display:flex;align-items:center;gap:6px"><span>${escapeHtml(pTitle)}</span><button type="button" class="ios-row-action" data-action="rename-active-chapter" title="Rename chapter" aria-label="Rename chapter">${icon('edit')}</button></div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'}${escapeHtml(kindDesc)}</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="primary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="secondary-btn" data-action="ai-alignment">AI Alignment</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
 
  page.querySelectorAll('.target-text').forEach(el=>{
    el.addEventListener('input',()=>{
@@ -1608,12 +1719,7 @@ function renderEditor(){
  }
  const batchBtn=$('#batchAiBtn');
  if(batchBtn){
-   batchBtn.onclick=async()=>{
-     batchBtn.disabled=true;
-     try{await batchTranslateChapter(b,ch);}
-     catch(err){showToast('Batch AI Error: '+err.message);}
-     finally{if($('#batchAiBtn'))$('#batchAiBtn').disabled=false;}
-   };
+   batchBtn.onclick=()=>openBatchAiPanel();
  }
  const continuousTarget=page.querySelector('.continuous-target');
  if(continuousTarget){
@@ -1623,14 +1729,6 @@ function renderEditor(){
      if(mark)mark.firstElementChild.innerHTML='<span class="save-dot"></span>Saved continuous draft';
    });
  }
- page.querySelectorAll('[data-ai-para]').forEach(btn=>btn.addEventListener('click',()=>{
-   const idx=Number(btn.dataset.aiPara), mode=btn.dataset.aiMode, item=items[idx];
-   if(!item)return;
-   openFloatingAi({tab:'translate',paraIdx:idx,en:item.en,my:item.my||''});
-   if(!(state.aiConfig?.apiKey||'').trim()){openFloatingAi({tab:'settings',paraIdx:idx,en:item.en,my:item.my||''});return;}
-   const runBtn=mode==='polish'?$('#fAiRunPolishBtn'):$('#fAiRunTransBtn');
-   if(runBtn)runBtn.click();
- }));
 }
 
 function renderSettings(){
@@ -1938,7 +2036,7 @@ case 'rename-selected-book':{const b=selectedBook();if(b)renameBookModal(b.id);r
 case 'delete-selected-book':{const b=selectedBook();if(b)deleteBookModal(b.id);return;}
 case 'rename-active-chapter':{const b=selectedBook();if(!b)return;const ch=getActiveChapter(b.id);if(ch)renameChapterModal(b.id,ch.id);return;}
 case 'open-editor':openEditor();return;
-case 'open-ai-float':openFloatingAi({tab:'translate'});return;case 'focus':state.focus=!state.focus;render();return;
+case 'batch-ai':openBatchAiPanel();return;case 'ai-alignment':openAiAlignment();return;case 'focus':state.focus=!state.focus;render();return;
 case 'layout-paragraphs':if(state.editorLayout!=='paragraphs'){state.editorLayout='paragraphs';render();}return;
 case 'layout-continuous':if(state.editorLayout!=='continuous'){const b=selectedBook(),ch=getActiveChapter(b.id);if(ch.continuousMy===undefined||ch.continuousMy===null)ch.continuousMy=(ch.items||[]).map(x=>x.my||'').join('\n\n');state.editorLayout='continuous';render();}return;
 case 'view-english':state.columnView='english';render();return;
