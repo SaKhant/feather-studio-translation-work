@@ -651,7 +651,7 @@ function importWorkspaceFile(file){
       if(Array.isArray(loaded.announcements))state.announcements=loaded.announcements;
       if(loaded.officeData && typeof loaded.officeData==='object')state.officeData={...state.officeData,...loaded.officeData};
       if(typeof loaded.notes==='string')state.notes=loaded.notes;
-      if(loaded.aiConfig && typeof loaded.aiConfig==='object')state.aiConfig={...state.aiConfig,...loaded.aiConfig};
+      if(loaded.aiConfig && typeof loaded.aiConfig==='object')state.aiConfig=normalizeAiConfig({...state.aiConfig,...loaded.aiConfig});
       saveData();
       render();
       showToast('Workspace restored from JSON file.');
@@ -704,7 +704,7 @@ let state={
     ]
   },
   notes:saved?.notes||'FEATHER Studio notes: Keep Burmese literary tone consistent and back up JSON weekly.',
-  aiConfig:saved?.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''}
+  aiConfig:normalizeAiConfig(saved?.aiConfig)
 };
 function getChapters(bookId){
   if(!state.chaptersByBook[bookId]||!state.chaptersByBook[bookId].length){
@@ -783,13 +783,18 @@ function openChaptersPage(id){if(id)state.selected=id;saveData();state.page='cha
 function openChapterEditor(chapterId){if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
 function openEditor(id,chapterId){if(id)state.selected=id;if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
 
+const DEFAULT_GEMINI_MODEL='gemini-3.8-flash';
 const AI_PROVIDERS={
   gemini:{
     label:'Google Gemini',
     models:[
-      {id:'gemini-2.5-flash',name:'gemini-2.5-flash (Fast & Balanced)'},
-      {id:'gemini-2.5-pro',name:'gemini-2.5-pro (Deep Literary Reasoning)'},
-      {id:'gemini-2.0-flash',name:'gemini-2.0-flash'}
+      {id:'gemini-3.8-flash',name:'Gemini 3.8 Flash (Recommended · Free Tier)'},
+      {id:'gemini-3.5-flash-lite',name:'Gemini 3.5 Flash-Lite (High Daily Quota · Free Tier)'},
+      {id:'gemini-3.6-flash',name:'Gemini 3.6 Flash (Balanced · Free Tier)'},
+      {id:'gemini-3.1-flash-lite',name:'Gemini 3.1 Flash-Lite (Fastest · Free Tier)'},
+      {id:'gemini-4-argon',name:'Gemini 4 Argon (Deep Literary Reasoning · Paid Tier)'},
+      {id:'gemini-4-hydrogen',name:'Gemini 4 Hydrogen (Frontier · Paid Tier)'},
+      {id:'gemini-3.1-pro-preview',name:'Gemini 3.1 Pro (Long-Context Reasoning · Paid Tier)'}
     ]
   },
   openai:{
@@ -825,13 +830,30 @@ const AI_PROVIDERS={
   openrouter:{
     label:'OpenRouter (Multi-Model)',
     models:[
-      {id:'google/gemini-2.5-flash',name:'google/gemini-2.5-flash'},
+      {id:'google/gemini-3.8-flash',name:'google/gemini-3.8-flash'},
       {id:'anthropic/claude-sonnet-4',name:'anthropic/claude-sonnet-4'},
       {id:'openai/gpt-4o',name:'openai/gpt-4o'},
       {id:'deepseek/deepseek-chat',name:'deepseek/deepseek-chat'}
     ]
   }
 };
+function normalizeAiConfig(raw={}){
+  const cfg={provider:'gemini',apiKey:'',model:DEFAULT_GEMINI_MODEL,customModel:'',tonePreset:'literary',customTone:'',...raw};
+  if(['gemini-2.5-flash','gemini-2.5-pro','gemini-2.0-flash'].includes(cfg.model))cfg.model=DEFAULT_GEMINI_MODEL;
+  if(cfg.model==='google/gemini-2.5-flash')cfg.model='google/'+DEFAULT_GEMINI_MODEL;
+  if(!cfg.provider||!AI_PROVIDERS[cfg.provider])cfg.provider='gemini';
+  if(!cfg.model)cfg.model=cfg.provider==='gemini'?DEFAULT_GEMINI_MODEL:(AI_PROVIDERS[cfg.provider]?.models?.[0]?.id||DEFAULT_GEMINI_MODEL);
+  return cfg;
+}
+function getConfiguredAiModel(cfg){
+  const normalized=normalizeAiConfig(cfg);
+  return normalized.model==='custom'?(normalized.customModel||'').trim()||DEFAULT_GEMINI_MODEL:normalized.model;
+}
+function getAiModelOptions(provider,cfg){
+  const list=AI_PROVIDERS[provider]?.models||[];
+  const options=list.map(m=>`<option value="${escapeHtml(m.id)}" ${cfg.model===m.id?'selected':''}>${escapeHtml(m.name)}</option>`).join('');
+  return options+`<option value="custom" ${cfg.model==='custom'?'selected':''}>Custom model ID…</option>`;
+}
 
 const BURMESE_TONES=[
   {id:'literary',label:'Literary & Classic Burmese (စာပေအရေးအသား · သည်/၏)',desc:'Formal literary Burmese suitable for published books and biographies (using သည်/၏/၌).'},
@@ -867,7 +889,7 @@ async function callDirectAi(englishText, existingBurmese, mode){
       : `Translate the following English book paragraph into Burmese suitable for book publication. Style/Tone requirement: ${toneText}. ${glossaryNote} Return ONLY the Burmese translation without extra notes.\n\nEnglish text:\n${englishText}`;
 
   const prov=cfg.provider||'gemini';
-  const model=cfg.model||(AI_PROVIDERS[prov]?.models?.[0]?.id)||'gemini-2.5-flash';
+  const model=getConfiguredAiModel(cfg);
 
   if(prov==='gemini'){
     const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
@@ -939,9 +961,9 @@ function renderFloatingAiCard(){
     return;
   }
   card.classList.add('open');
-  const cfg=state.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''};
+  const cfg=normalizeAiConfig(state.aiConfig);
   const provObj=AI_PROVIDERS[cfg.provider]||AI_PROVIDERS.gemini;
-  const modelOptions=provObj.models.map(m=>`<option value="${escapeHtml(m.id)}" ${cfg.model===m.id?'selected':''}>${escapeHtml(m.name)}</option>`).join('');
+  const modelOptions=getAiModelOptions(cfg.provider,cfg);
   const toneOptions=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${cfg.tonePreset===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
 
   card.innerHTML=`
@@ -1140,7 +1162,7 @@ function openAiAlignment(){
 }
 function openBatchAiPanel(){
   const b=selectedBook();if(!b)return;
-  const ch=getActiveChapter(b.id),items=ch.items||[],pending=items.filter(p=>p.en&&p.en.trim()&&!(p.my||'').trim()),cfg=state.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''};
+  const ch=getActiveChapter(b.id),items=ch.items||[],pending=items.filter(p=>p.en&&p.en.trim()&&!(p.my||'').trim()),cfg=normalizeAiConfig(state.aiConfig);
   const providerOptions=Object.entries(AI_PROVIDERS).map(([k,v])=>`<option value="${k}" ${cfg.provider===k?'selected':''}>${escapeHtml(v.label)}</option>`).join('');
   const modelOptions=(AI_PROVIDERS[cfg.provider]||AI_PROVIDERS.gemini).models.map(m=>`<option value="${escapeHtml(m.id)}" ${cfg.model===m.id?'selected':''}>${escapeHtml(m.name)}</option>`).join('');
   const toneOptions=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${cfg.tonePreset===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
@@ -1172,6 +1194,61 @@ function renderSettings(){page.innerHTML=`<div class="settings-content"><div cla
  $('#compactToggle').addEventListener('click',()=>{state.compact=!state.compact;try{localStorage.setItem('feather-studio-compact',String(state.compact));}catch(e){}render();});
 }
 
+function openBatchAiPanel(){
+  const b=selectedBook();if(!b)return;
+  const ch=getActiveChapter(b.id),items=ch.items||[],pending=items.filter(p=>p.en&&p.en.trim()&&!(p.my||'').trim()),cfg=normalizeAiConfig(state.aiConfig);
+  const providerOptions=Object.entries(AI_PROVIDERS).map(([k,v])=>'<option value="'+k+'" '+(cfg.provider===k?'selected':'')+'>'+escapeHtml(v.label)+'</option>').join('');
+  const modelOptions=getAiModelOptions(cfg.provider,cfg),defaultCount=Math.min(10,Math.max(1,pending.length));
+  const toneOptions=BURMESE_TONES.map(t=>'<option value="'+escapeHtml(t.id)+'" '+(cfg.tonePreset===t.id?'selected':'')+'>'+escapeHtml(t.label)+'</option>').join('');
+  const form='<div style="display:flex;flex-direction:column;gap:11px"><div class="setting-info">Chapter: <strong>'+escapeHtml(ch.title)+'</strong> · Total paragraphs: <strong>'+items.length+'</strong> · Untranslated: <strong>'+pending.length+'</strong></div><div><label class="ai-field-label" for="batchAiScope">Scope</label><select id="batchAiScope" class="ai-select"><option value="custom">Custom paragraph count</option><option value="full">Translate Full Chapter (all remaining untranslated paragraphs)</option></select></div><div id="batchAiCountWrap"><label class="ai-field-label" for="batchAiCount">Paragraphs from the first untranslated paragraph</label><input id="batchAiCount" class="ai-input" type="number" min="1" max="'+Math.max(1,pending.length)+'" value="'+defaultCount+'"/></div><div><label class="ai-field-label" for="batchAiProvider">AI Provider</label><select id="batchAiProvider" class="ai-select">'+providerOptions+'</select></div><div><label class="ai-field-label" for="batchAiModel">Model</label><select id="batchAiModel" class="ai-select">'+modelOptions+'</select></div><div id="batchAiCustomModelWrap" style="display:'+(cfg.model==='custom'?'block':'none')+'"><label class="ai-field-label" for="batchAiCustomModel">Custom Model ID</label><input id="batchAiCustomModel" class="ai-input" type="text" value="'+escapeHtml(cfg.customModel||'')+'" placeholder="Enter a model ID"/></div><div><label class="ai-field-label" for="batchAiKey">API Key (saved locally)</label><input id="batchAiKey" class="ai-input" type="password" value="'+escapeHtml(cfg.apiKey||'')+'" placeholder="Paste API key..."/></div><div><label class="ai-field-label" for="batchAiTone">Burmese Style / Tone</label><select id="batchAiTone" class="ai-select">'+toneOptions+'</select></div><div id="batchAiCustomToneWrap" style="display:'+(cfg.tonePreset==='custom'?'block':'none')+'"><label class="ai-field-label" for="batchAiCustomTone">Custom Style / Tone</label><input id="batchAiCustomTone" class="ai-input" type="text" value="'+escapeHtml(cfg.customTone||'')+'" placeholder="Describe the Burmese style..."/></div></div>';
+  modal('Batch AI','Translate or polish this chapter in controlled batches. Existing Burmese text is preserved; the scope starts at the first untranslated paragraph.',form,'Run Batch AI');
+  const updateModels=()=>{const provider=$('#batchAiProvider').value,next=normalizeAiConfig({...state.aiConfig,provider});$('#batchAiModel').innerHTML=getAiModelOptions(provider,next);$('#batchAiCustomModelWrap').style.display=$('#batchAiModel').value==='custom'?'block':'none';};
+  $('#batchAiScope').onchange=e=>{$('#batchAiCountWrap').style.display=e.target.value==='full'?'none':'block';};$('#batchAiProvider').onchange=updateModels;$('#batchAiModel').onchange=e=>{$('#batchAiCustomModelWrap').style.display=e.target.value==='custom'?'block':'none';};$('#batchAiTone').onchange=e=>{$('#batchAiCustomToneWrap').style.display=e.target.value==='custom'?'block':'none';};
+  $('#modalForm').onsubmit=async e=>{e.preventDefault();const key=$('#batchAiKey').value.trim();if(!key){showToast('Enter an API key to run Batch AI.');return;}state.aiConfig=normalizeAiConfig({...state.aiConfig,provider:$('#batchAiProvider').value,model:$('#batchAiModel').value,customModel:$('#batchAiCustomModel')?.value.trim()||'',apiKey:key,tonePreset:$('#batchAiTone').value,customTone:$('#batchAiCustomTone').value.trim()});saveData();const scope=$('#batchAiScope').value,count=Math.max(1,Number($('#batchAiCount').value||1));closeModal();const btn=$('#batchAiBtn');if(btn)btn.disabled=true;try{await batchTranslateChapter(b,ch,scope,count);}catch(err){showToast('Batch AI Error: '+err.message);}finally{if($('#batchAiBtn'))$('#batchAiBtn').disabled=false;}};
+}
+function wireAiSettings(){
+  const provider=$('#settingsAiProvider'),model=$('#settingsAiModel'),customWrap=$('#settingsCustomModelWrap');
+  const syncCustom=()=>{if(customWrap)customWrap.style.display=model?.value==='custom'?'block':'none';};
+  provider?.addEventListener('change',()=>{
+    const next=normalizeAiConfig({...state.aiConfig,provider:provider.value});
+    if(model)model.innerHTML=getAiModelOptions(provider.value,next);
+    syncCustom();
+  });
+  model?.addEventListener('change',syncCustom);
+  $('#settingsAiToggle')?.addEventListener('click',()=>{
+    const input=$('#settingsAiKey');if(!input)return;
+    input.type=input.type==='password'?'text':'password';
+    $('#settingsAiToggle').textContent=input.type==='password'?'Show':'Hide';
+  });
+  $('#settingsAiSaveBtn')?.addEventListener('click',()=>{
+    state.aiConfig=normalizeAiConfig({...state.aiConfig,provider:provider.value,model:model.value,customModel:$('#settingsCustomModel')?.value.trim()||'',apiKey:$('#settingsAiKey').value.trim()});
+    saveData();showToast('AI settings saved.');
+  });
+  $('#settingsAiTestBtn')?.addEventListener('click',async()=>{
+    const status=$('#aiConnectionStatus'),key=$('#settingsAiKey')?.value.trim()||'';
+    const cfg=normalizeAiConfig({...state.aiConfig,provider:provider.value,model:model.value,customModel:$('#settingsCustomModel')?.value.trim()||'',apiKey:key});
+    if(!key){status.innerHTML='<span style="color:#d94848">Enter an API key first.</span>';return;}
+    if(cfg.provider!=='gemini'){status.innerHTML='<span style="color:#d94848">Connection test currently supports Google Gemini.</span>';return;}
+    status.innerHTML='<span style="color:var(--muted)">Testing connection…</span>';
+    try{
+      const modelId=getConfiguredAiModel(cfg);
+      const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(modelId)+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Reply with OK.'}]}]})});
+      const data=await resp.json();
+      if(!resp.ok)throw new Error(data?.error?.message||'Gemini connection failed');
+      status.innerHTML='<span style="color:#16803c;font-weight:600">Connected</span>';
+    }catch(err){status.innerHTML='<span style="color:#d94848">Error: '+escapeHtml(err.message||'Connection failed')+'</span>';}
+  });
+  syncCustom();
+}
+function renderSettings(){
+  const cfg=normalizeAiConfig(state.aiConfig);
+  const providerOptions=Object.entries(AI_PROVIDERS).map(([k,v])=>'<option value="'+k+'" '+(cfg.provider===k?'selected':'')+'>'+escapeHtml(v.label)+'</option>').join('');
+  const modelOptions=getAiModelOptions(cfg.provider,cfg);
+  page.innerHTML='<div class="settings-content"><div class="settings-heading">Appearance</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Theme</div><div class="setting-info">Use your preferred appearance throughout the interface.</div></div><div class="theme-options"><button data-theme="light" class="'+(state.theme==='light'?'active':'')+'">Light</button><button data-theme="dark" class="'+(state.theme==='dark'?'active':'')+'">Dark</button><button data-theme="pink-light" class="'+(state.theme==='pink-light'?'active':'')+'">Pink Light</button><button data-theme="pink-dark" class="'+(state.theme==='pink-dark'?'active':'')+'">Pink Dark</button><button data-theme="system" class="'+(state.theme==='system'?'active':'')+'">System</button></div></div><div class="setting-row"><div><div class="setting-title">Compact library rows</div><div class="setting-info">Keep books closer together in List View.</div></div><button class="toggle '+(state.compact?'':'off')+'" aria-label="Toggle compact book rows" id="compactToggle"></button></div></div><div class="settings-heading" style="margin-top:24px">AI &amp; API Key Setup</div><div class="settings-box"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:12px"><div><div class="setting-title">Default AI Provider &amp; Model</div><div class="setting-info">Batch AI and AI Alignment use these saved settings.</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="ai-field-label" for="settingsAiProvider">Provider</label><select id="settingsAiProvider" class="ai-select">'+providerOptions+'</select></div><div><label class="ai-field-label" for="settingsAiModel">Default Gemini Model</label><select id="settingsAiModel" class="ai-select">'+modelOptions+'</select></div></div><div id="settingsCustomModelWrap" style="display:'+(cfg.model==='custom'?'block':'none')+'"><label class="ai-field-label" for="settingsCustomModel">Custom Model ID</label><input id="settingsCustomModel" class="ai-input" type="text" value="'+escapeHtml(cfg.customModel||'')+'" placeholder="Enter a model ID"/></div><div><label class="ai-field-label" for="settingsAiKey">API Key</label><div style="display:flex;gap:8px"><input id="settingsAiKey" class="ai-input" type="password" value="'+escapeHtml(cfg.apiKey||'')+'" placeholder="Paste your API key" style="flex:1"/><button type="button" class="secondary-btn" id="settingsAiToggle">Show</button></div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="primary-btn" id="settingsAiSaveBtn">Save Key</button><button type="button" class="secondary-btn" id="settingsAiTestBtn">Test Connection</button><span id="aiConnectionStatus" class="setting-info" style="margin:0"></span></div><div class="setting-info">Get a free Gemini key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style="color:var(--accent-deep)">Google AI Studio</a>.</div></div></div><div class="settings-heading" style="margin-top:30px">Storage &amp; Reset</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Reset demo data</div><div class="setting-info">Restore the original 6 sample books and clear browser edits.</div></div><button class="secondary-btn" data-action="reset-data">Reset to defaults</button></div></div></div>';
+  page.querySelectorAll('[data-theme]').forEach(b=>{if(b.tagName==='BUTTON')b.addEventListener('click',()=>{state.theme=b.dataset.theme;saveData();render();});});
+  $('#compactToggle').addEventListener('click',()=>{state.compact=!state.compact;try{localStorage.setItem('feather-studio-compact',String(state.compact));}catch(e){}render();});
+  wireAiSettings();
+}
 function computeStats(){
   let totalChapters=0, totalParagraphs=0, translatedParagraphs=0;
   const bookRows=state.books.map(b=>{
