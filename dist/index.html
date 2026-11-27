@@ -87,12 +87,18 @@
     .nav-item:hover{background:var(--hover)}
     .nav-item.active{background:var(--active);color:var(--accent-deep);font-weight:670;}
     .nav-item.active svg{color:var(--accent-deep)}
-    .side-bottom {padding:13px 12px 16px;border-top:1px solid var(--rule);}
-    .workspace-chip {display:flex;gap:10px;padding:10px 8px 0;align-items:center;}
-    .user-avatar {width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#9ba6ba,#5f718e);display:grid;place-items:center;color:white;font-weight:640;font-size:11px;}
-    .user-txt b {display:block;font-size:11.5px;font-weight:680;color:var(--strong)}
-    .user-txt span {display:block;margin-top:3px;color:var(--muted);font-size:10.5px;}
+    .side-bottom {padding:10px 10px 14px;border-top:1px solid var(--rule);}
+    .workspace-chip {display:flex;gap:10px;padding:8px 8px;align-items:center;border-radius:10px;cursor:pointer;transition:background .15s ease;user-select:none;}
+    .workspace-chip:hover {background:var(--hover);}
+    .user-avatar {width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#9ba6ba,#5f718e);display:grid;place-items:center;color:white;font-weight:640;font-size:11px;flex:none;overflow:hidden;}
+    .user-avatar img {width:100%;height:100%;object-fit:cover;display:block;}
+    .user-txt {min-width:0;flex:1;}
+    .user-txt b {display:block;font-size:11.5px;font-weight:680;color:var(--strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .user-txt span {display:block;margin-top:2px;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .status-dot {width:7px;height:7px;border-radius:50%;background:var(--positive);display:inline-block;margin-right:4px;}
+    .google-signin-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:38px;padding:0 16px;border-radius:9px;border:1px solid var(--controlborder);background:var(--control);color:var(--strong);font-size:12.5px;font-weight:620;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:background .15s,box-shadow .15s,transform .1s;}
+    .google-signin-btn:hover{background:var(--hover);box-shadow:0 2px 6px rgba(0,0,0,.1);}
+    .google-signin-btn:active{transform:scale(.98);}
     .main { display:flex;flex-direction:column;min-width:0; min-height:0;background:var(--surface); }
     .main-toolbar {height:79px;padding:16px 30px 15px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:16px;flex:none;}
     .main-headings {flex:1;min-width:0;}
@@ -126,8 +132,8 @@
     .sort-button {display:inline-flex;align-items:center;gap:7px;color:var(--muted);background:none;border:0;padding:5px;font-size:11px;}
     .sort-button svg{width:13px;height:13px;}
     .table-card {border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface);}
-    .table-head{height:36px;display:grid;grid-template-columns:minmax(260px,1.65fr) 105px 114px 95px 22px;padding:0 17px;gap:10px;background:var(--sidebar);align-items:center;font-size:9.5px;font-weight:730;color:var(--soft);letter-spacing:.065em;text-transform:uppercase;}
-    .book-row {display:grid;grid-template-columns:minmax(260px,1.65fr) 105px 114px 95px 22px;gap:10px;align-items:center;min-height:81px;padding:9px 17px;border-top:1px solid var(--rule);cursor:pointer;position:relative;transition:background .12s;}
+    .table-head{height:36px;display:grid;grid-template-columns:minmax(240px,1.65fr) 105px 114px 95px 88px;padding:0 17px;gap:10px;background:var(--sidebar);align-items:center;font-size:9.5px;font-weight:730;color:var(--soft);letter-spacing:.065em;text-transform:uppercase;}
+    .book-row {display:grid;grid-template-columns:minmax(240px,1.65fr) 105px 114px 95px 88px;gap:10px;align-items:center;min-height:81px;padding:9px 17px;border-top:1px solid var(--rule);cursor:pointer;position:relative;transition:background .12s;}
     .book-row:first-of-type {border-top:none;}
     .book-row:hover {background:var(--sidebar);}
     .book-row.selected {background:var(--accent-tint);}
@@ -146,7 +152,7 @@
     .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:270px;color:var(--muted);font-size:12px;gap:8px;border:1px dashed var(--rule);border-radius:12px;}
     .empty-state svg{width:24px;height:24px;}
     .grid-books {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 21px;align-items:start;}
-    .grid-item {border:1px solid transparent;border-radius:12px;padding:12px;min-width:0;cursor:pointer;transition:background .15s,border-color .15s;}
+    .grid-item {border:1px solid transparent;border-radius:12px;padding:12px;min-width:0;cursor:pointer;position:relative;transition:background .15s,border-color .15s;}
     .grid-item:hover{background:var(--sidebar)} .grid-item.selected {background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 19%,transparent);}
     .poster-cover {width:100%;aspect-ratio:2/3;max-height:260px;border-radius:3px 7px 7px 3px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:21px 12px 17px;overflow:hidden;box-shadow:4px 5px 15px rgba(17,20,31,.15),1px 1px 0 rgba(255,255,255,.12) inset;}
     .poster-cover:before {content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(255,255,255,.06),transparent);}
@@ -243,9 +249,9 @@
     .setting-row:last-child{border-bottom:none;}
     .setting-title{font-size:12px;font-weight:660;color:var(--strong);}
     .setting-info{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;max-width:440px;}
-    .theme-options{display:flex;gap:5px;background:var(--sidebar);padding:4px;border-radius:9px;border:1px solid var(--rule);}
-    .theme-options button {font-size:11px;border:0;border-radius:6px;padding:8px 13px;background:none;color:var(--muted);}
-    .theme-options button.active{background:var(--control);color:var(--strong);box-shadow:0 1px 4px rgba(0,0,0,.09);font-weight:650;}
+    .theme-options{display:flex;gap:2px;max-width:100%;overflow-x:auto;background:color-mix(in srgb,var(--sidebar) 88%,var(--surface));padding:3px;border-radius:9999px;border:1px solid color-mix(in srgb,var(--rule) 92%,transparent);}
+    .theme-options button {font-size:11px;border:0;border-radius:9999px;padding:7px 12px;background:transparent;color:var(--muted);white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s;}
+    .theme-options button.active{background:var(--control);color:var(--strong);border-radius:9999px;box-shadow:0 1px 4px rgba(0,0,0,.09);font-weight:650;}
     .toggle {width:37px;height:23px;border-radius:99px;background:var(--accent);border:0;position:relative;flex:none;}
     .toggle:after{content:"";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .2s;}
     .toggle.off{background:#9ca2ab}.toggle.off:after{transform:translateX(-14px)}
@@ -276,6 +282,24 @@
     .ai-textarea{line-height:1.65;resize:vertical;}
     .qa-item{padding:10px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--sidebar);margin-bottom:8px;font-size:11.5px;line-height:1.5;}
     .qa-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:700;margin-right:6px;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);}
+    .row-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;}
+    .ios-row-action{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--rule));background:color-mix(in srgb,var(--accent-tint) 72%,var(--surface));color:var(--accent-deep);cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease,transform .1s ease;padding:0;flex:none;}
+    .ios-row-action:hover{background:color-mix(in srgb,var(--accent-tint) 92%,var(--surface));color:var(--strong);}
+    .ios-row-action:active{transform:scale(.96);}
+    .ios-row-action.is-delete:hover{background:rgba(255,59,48,0.12);border-color:rgba(255,59,48,0.35);color:#ff3b30;}
+    .ios-row-action svg{width:16px;height:16px;}
+    .grid-actions{position:absolute;top:18px;right:18px;z-index:3;display:flex;gap:4px;opacity:0;transition:opacity .15s;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(6px);padding:3px;border-radius:8px;border:1px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,.12);}
+    .grid-item:hover .grid-actions,.grid-item:focus-within .grid-actions,.grid-item.selected .grid-actions{opacity:1;}
+    .danger-btn{height:34px;padding:0 14px;background:#cf3f3f;color:#fff;border:1px solid #b33030;border-radius:8px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:660;white-space:nowrap;}
+    .danger-btn:hover{background:#b33030;}
+    .setup-card{border:1px solid color-mix(in srgb,var(--accent) 32%,var(--rule));background:color-mix(in srgb,var(--accent-tint) 55%,var(--surface));border-radius:14px;padding:20px 22px;margin-bottom:20px;box-shadow:0 6px 24px rgba(20,30,50,.06);}
+    .setup-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;}
+    .setup-card-title{font-size:14px;font-weight:730;color:var(--strong);}
+    .setup-card-sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45;}
+    .setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+    .setup-import-box{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px dashed var(--controlborder);background:var(--surface);}
+    .setup-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .setup-file-status{font-size:11.5px;color:var(--muted);}
     @media(max-width:980px){.app-body{grid-template-columns:68px minmax(0,1fr) 0px;}.sidebar-top .brand-copy,.nav-heading,.nav-item span,.user-txt{display:none;}.nav-item{justify-content:center;padding:0;}.inspector{display:none;}}
   </style>
 </head>
@@ -288,7 +312,6 @@
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-top">
-        <div class="lune-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></div>
         <div class="brand-copy"><div class="brand-title">Feather</div><div class="brand-sub">Translation studio</div></div>
       </div>
       <div class="navscroll">
@@ -308,7 +331,10 @@
         <button class="nav-item" data-page="settings"><svg data-icon="settings"></svg><span>Settings</span></button>
       </div>
       <div class="side-bottom">
-        <div class="workspace-chip"><div class="user-avatar">LW</div><div class="user-txt"><b>Local Workspace</b><span><i class="status-dot"></i>v0.2.0 Auto-Save Ready</span></div></div>
+        <div class="workspace-chip" id="userAuthChip" role="button" tabindex="0" aria-label="Account details">
+          <div class="user-avatar" id="userAvatarSlot">LW</div>
+          <div class="user-txt" id="userTxtSlot"><b>Local Workspace</b><span><i class="status-dot"></i>v0.2.0 Auto-Save Ready</span></div>
+        </div>
       </div>
     </aside>
     <main class="main" id="mainRegion">
@@ -324,6 +350,61 @@
   <div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" id="modalContent"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { 
+    getAuth, 
+    signInWithPopup, 
+    signInWithRedirect,
+    getRedirectResult,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    updateProfile,
+    GoogleAuthProvider, 
+    signOut, 
+    onAuthStateChanged 
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { isSupported, getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBWKl8xJTQFeXs5RH6VaYqc5bHPPkSXVEk",
+    authDomain: "feather-translation-work.firebaseapp.com",
+    projectId: "feather-translation-work",
+    storageBucket: "feather-translation-work.firebasestorage.app",
+    messagingSenderId: "76402233259",
+    appId: "1:76402233259:web:d363c20e850f078e5e0cee",
+    measurementId: "G-PDP7ZPTCZ8"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    isSupported().then(supported => {
+      if (supported) getAnalytics(app);
+    }).catch(() => {});
+
+    window.featherAuth = {
+      app,
+      auth,
+      provider,
+      signInWithGoogle: () => signInWithPopup(auth, provider),
+      signInWithRedirect: () => signInWithRedirect(auth, provider),
+      getRedirectResult: () => getRedirectResult(auth),
+      signInWithEmail: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
+      createUserWithEmail: (email, pass) => createUserWithEmailAndPassword(auth, email, pass),
+      updateProfile: (data) => auth.currentUser ? updateProfile(auth.currentUser, data) : Promise.resolve(),
+      signOut: () => signOut(auth),
+      onAuthStateChanged: (callback) => onAuthStateChanged(auth, callback)
+    };
+    window.dispatchEvent(new CustomEvent('feather-auth-ready', { detail: window.featherAuth }));
+  } catch (err) {
+    console.warn('Firebase init error:', err);
+    window.featherAuthError = err;
+  }
+</script>
 <script>
 (function(){
 'use strict';
@@ -340,7 +421,7 @@ const icons={
   'file-out':'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 15h8M14 12l3 3-3 3"/>',
   sparkle:'<path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7L19 17Z"/>',
   database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 2 4 3 9 3s9-1 9-3V5M3 12c0 2 4 3 9 3s9-1 9-3"/>',
-  settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a2 2 0 0 0 .4 2.2l-1.6 1.6a2 2 0 0 0-2.2-.4L14 20.2h-4l-2-1.8a2 2 0 0 0-2.2.4l-1.6-1.6A2 2 0 0 0 4.6 15L3 13v-2l1.6-2a2 2 0 0 0-.4-2.2l1.6-1.6A2 2 0 0 0 8 5.6L10 3.8h4L16 5.6a2 2 0 0 0 2.2-.4l1.6 1.6a2 2 0 0 0-.4 2.2L21 11v2Z"/>',
+  settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   search:'<circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 5 5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
@@ -358,7 +439,9 @@ const icons={
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
   file:'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
-  wand:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>'
+  wand:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>',
+  edit:'<path d="M13 3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h6"/><path d="m13.5 5.5 5 5M10 19l1.2-3.8L17.5 9l-3.7-3.7-6.2 6.2L6.5 15.3Z"/>',
+  trash:'<path d="M4 7h16M10 3h4l1 4H9l1-4Z"/><path d="M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
 };
 function icon(name,cls=''){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||icons.file}</svg>`;}
 function activateIcons(scope=document){scope.querySelectorAll('svg[data-icon]').forEach(s=>{let name=s.dataset.icon;s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.innerHTML=icons[name]||icons.file;});}
@@ -838,6 +921,7 @@ const saved=loadSavedData();
 let state={
   page:'projects',
   selected:saved?.selected||1,
+  currentUser:(function(){try{return JSON.parse(localStorage.getItem('feather-user'));}catch(e){return null;}})(),
   view:'list',
   search:'',
   inspector:true,
@@ -849,6 +933,7 @@ let state={
   columnView:'both',
   chaptersByBook:saved?.chaptersByBook||{},
   activeChapterByBook:saved?.activeChapterByBook||{},
+  chapterSetup:null,
   assignmentFilter:'all',
   assignments:saved?.assignments||[
     {id:1,title:'Hudson Taylor · Ch. 1–2 Myanmar polish',book:'Hudson Taylor',due:'Today',done:false},
@@ -881,6 +966,14 @@ let state={
   notes:saved?.notes||'Feather Studio notes: Keep Burmese literary tone consistent and back up JSON weekly.',
   aiConfig:saved?.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''}
 };
+function syncBookCounts(bookId){
+  const chs=state.chaptersByBook[bookId]||[];
+  const book=state.books.find(b=>b.id===bookId);
+  if(book){
+    book.chapters=chs.length;
+    book.paragraphs=chs.reduce((sum,c)=>sum+((c.items||[]).length),0);
+  }
+}
 function getChapters(bookId){
   if(!state.chaptersByBook[bookId]||!state.chaptersByBook[bookId].length){
     state.chaptersByBook[bookId]=makeDefaultChapters(bookId);
@@ -893,8 +986,7 @@ function getChapters(bookId){
       if(!p.reviewStatus)p.reviewStatus='Draft';
     });
   });
-  const book=state.books.find(b=>b.id===bookId);
-  if(book)book.chapters=chs.length;
+  syncBookCounts(bookId);
   return chs;
 }
 function getActiveChapter(bookId){
@@ -907,26 +999,32 @@ try{state.theme=localStorage.getItem('feather-studio-theme')||'light';state.view
 const $=s=>document.querySelector(s), shell=$('#appShell'),body=$('#appBody'),toolbar=$('#mainToolbar'),page=$('#pageContent');
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function applyTheme(){const t=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;document.documentElement.dataset.theme=t;try{localStorage.setItem('feather-studio-theme',state.theme);}catch(e){}shell.classList.toggle('compact',state.compact);}
-function selectedBook(){return state.books.find(b=>b.id===state.selected)||state.books[0];}
+function selectedBook(){return state.books.find(b=>b.id===state.selected)||state.books[0]||null;}
+function getTranslationKindLabel(kindId){
+  const found=BURMESE_TONES.find(t=>t.id===kindId);
+  return found?found.label:'Literary & Classic Burmese';
+}
 function editorLayoutControls(){return `<div class="editor-layout-switch" role="group" aria-label="Editor layout"><button class="${state.editorLayout==='paragraphs'?'active':''}" data-action="layout-paragraphs" aria-pressed="${state.editorLayout==='paragraphs'}">Paragraph pairs</button><button class="${state.editorLayout==='continuous'?'active':''}" data-action="layout-continuous" aria-pressed="${state.editorLayout==='continuous'}">Continuous</button></div>`;}
 function editorColumnHeader(language){const en=language==='english',isSingle=state.columnView!=='both';return `<div class="col-caption"><div class="col-label">${en?'English':'မြန်မာ'} <span class="col-note">${en?'Original text · Read only':'Translation · Auto-saved'}</span></div>${isSingle?`<button class="split-view-button" data-action="split-view" title="Return to both languages">${icon('columns')} Split view</button>`:`<button class="view-only-button" data-action="view-${language}" title="Read ${en?'English':'Myanmar'} in full width" aria-label="Full view: ${en?'English':'Myanmar'}">${icon('expand')}</button>`}</div>`;}
 function renderToolbar(){
- const isProject=state.page==='projects',isChapters=state.page==='chapters',isEditor=state.page==='editor';
- const title=isProject?'Books':isChapters?selectedBook().title:isEditor?'Translation Editor':({settings:'Settings',import:'Import & Alignment',export:'Export',backup:'Backup & Restore',glossary:'Glossary Terms',teams:'Teams',assignments:'Assignments',reports:'Reports',announcements:'Announcements',office:'Office'})[state.page]||'Feather';
- $('#windowTitle').innerHTML=`${icon(isEditor||isChapters?'book-open':'layers')}<span>${isEditor?'Editing · Auto-Save & Snapshots':isChapters?'Chapters · '+escapeHtml(selectedBook().title):'Personal Workspace'}</span>`;
+ const curBook=selectedBook();
+ const isProject=state.page==='projects',isChapters=state.page==='chapters'&&Boolean(curBook),isEditor=state.page==='editor'&&Boolean(curBook);
+ const title=isProject?'Books':isChapters?curBook.title:isEditor?'Translation Editor':({settings:'Settings',import:'Import & Alignment',export:'Export',backup:'Backup & Restore',glossary:'Glossary Terms',teams:'Teams',assignments:'Assignments',reports:'Reports',announcements:'Announcements',office:'Office'})[state.page]||'Feather';
+ $('#windowTitle').innerHTML=`${icon(isEditor||isChapters?'book-open':'layers')}<span>${isEditor?'Editing · Auto-Save & Snapshots':isChapters?'Chapters · '+escapeHtml(curBook.title):'Personal Workspace'}</span>`;
   if(isEditor && state.focus){
-    toolbar.innerHTML=`<div class="focus-heading"><span class="chapter-name">${escapeHtml(getActiveChapter(selectedBook().id).title)}</span></div><div class="toolbar-actions">${editorLayoutControls()}<button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button><button class="secondary-btn" data-action="focus">${icon('exitfocus')} Exit Focus</button></div>`;
+    toolbar.innerHTML=`<div class="focus-heading"><span class="chapter-name">${escapeHtml(getActiveChapter(curBook.id).title)}</span></div><div class="toolbar-actions">${editorLayoutControls()}<button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button><button class="secondary-btn" data-action="focus">${icon('exitfocus')} Exit Focus</button></div>`;
     return;
   }
   const eyebrowText=isChapters
-    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(selectedBook().title)}</span>${icon('chevron')}<span>Chapters</span>`
+    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
-    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(selectedBook().title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(selectedBook().id).title)}</span>`
+    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
     :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.0';
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}${isProject?`<button class="icon-btn" data-action="inspector" title="${state.inspector?'Hide':'Show'} Inspector" aria-label="Toggle inspector">${icon('panel-right')}</button>`:''}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
 function render(){
+ if((state.page==='chapters'||state.page==='editor')&&!selectedBook()){state.page='projects';}
  applyTheme();body.classList.toggle('focus-active',state.focus && state.page==='editor');body.classList.toggle('inspector-hidden',!state.inspector || state.page!=='projects');
  document.querySelectorAll('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===state.page || ((state.page==='editor'||state.page==='chapters')&&el.dataset.page==='projects')));
  renderToolbar();
@@ -943,6 +1041,7 @@ function render(){
  else if(state.page==='glossary')renderGlossaryPage();
  else renderPlaceholder();
  if(state.page==='projects'&&state.inspector)renderInspector();
+ updateUserUi();
 }
 function cover(b,kind){if(kind==='poster'){return `<div class="poster-cover" style="background:${b.color};--book-ink:${b.ink}"><div class="poster-top">${escapeHtml(b.coverTop)}</div><div class="poster-title">${escapeHtml(b.coverTitle)}<div class="poster-mark"></div></div><div class="poster-bottom">${escapeHtml(b.coverBottom)}</div></div>`;}
  return `<div class="${kind==='small'?'small-cover':'inspector-cover'}" style="background:${b.color};--book-ink:${b.ink}"><span>${escapeHtml(b.coverTitle)}</span></div>`;}
@@ -950,18 +1049,33 @@ function renderLibrary(){
  const data=state.books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(state.search.toLowerCase()));
  const sec=`<div class="section-row"><div><div class="section-title">All manuscripts</div><div class="section-meta">${data.length} ${data.length===1?'book':'books'} · Auto-saved locally &amp; rolling snapshots</div></div><button class="sort-button" data-action="sort">Recently modified ${icon('down')}</button></div>`;
  let content='';
- if(!data.length)content=`<div class="empty-state">${icon('search')}<strong>No books found</strong><span>Try a different title or author.</span></div>`;
- else if(state.view==='list')content=`<div class="table-card"><div class="table-head"><span>Book</span><span>Status</span><span>Modified</span><span>Chapters</span><span></span></div>${data.map(b=>`<div class="book-row ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}"><div class="book-main">${cover(b,'small')}<div class="book-details"><div class="book-title">${escapeHtml(b.title)}</div><div class="book-subtitle">${escapeHtml(b.author)}</div></div></div><div class="book-td"><span class="status-label ${b.status==='Draft'?'draft':b.status==='Complete'?'complete':''}"><i></i>${escapeHtml(b.status)}</span></div><div class="book-td updated">${escapeHtml(b.updated)}</div><div class="book-td chapters">${b.chapters} chapters</div>${icon('chevron','book-chevron')}</div>`).join('')}</div>`;
- else content=`<div class="grid-books">${data.map(b=>`<div class="grid-item ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}">${cover(b,'poster')}<div class="grid-item-name">${escapeHtml(b.title)}</div><div class="grid-item-meta">${b.chapters} chapters · ${escapeHtml(b.status)}</div></div>`).join('')}</div>`;
+ if(!state.books.length)content=`<div class="empty-state">${icon('book-open')}<strong>No books yet</strong><span>Click "+ New Book" to create a book and set up Chapter 1.</span><button type="button" class="primary-btn" style="margin-top:6px" data-action="new-book">${icon('plus')} New Book</button></div>`;
+ else if(!data.length)content=`<div class="empty-state">${icon('search')}<strong>No books found</strong><span>Try a different title or author.</span></div>`;
+ else if(state.view==='list')content=`<div class="table-card"><div class="table-head"><span>Book</span><span>Status</span><span>Modified</span><span>Chapters</span><span></span></div>${data.map(b=>`<div class="book-row ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}"><div class="book-main">${cover(b,'small')}<div class="book-details"><div class="book-title">${escapeHtml(b.title)}</div><div class="book-subtitle">${escapeHtml(b.author)}</div></div></div><div class="book-td"><span class="status-label ${b.status==='Draft'?'draft':b.status==='Complete'?'complete':''}"><i></i>${escapeHtml(b.status)}</span></div><div class="book-td updated">${escapeHtml(b.updated)}</div><div class="book-td chapters">${b.chapters} ${b.chapters===1?'chapter':'chapters'}</div><div class="row-actions"><button type="button" class="ios-row-action" data-rename-book="${b.id}" title="Rename book" aria-label="Rename ${escapeHtml(b.title)}">${icon('edit')}</button><button type="button" class="ios-row-action is-delete" data-delete-book="${b.id}" title="Delete book" aria-label="Delete ${escapeHtml(b.title)}">${icon('trash')}</button>${icon('chevron','book-chevron')}</div></div>`).join('')}</div>`;
+ else content=`<div class="grid-books">${data.map(b=>`<div class="grid-item ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}"><div class="grid-actions"><button type="button" class="ios-row-action" data-rename-book="${b.id}" title="Rename book" aria-label="Rename ${escapeHtml(b.title)}">${icon('edit')}</button><button type="button" class="ios-row-action is-delete" data-delete-book="${b.id}" title="Delete book" aria-label="Delete ${escapeHtml(b.title)}">${icon('trash')}</button></div>${cover(b,'poster')}<div class="grid-item-name">${escapeHtml(b.title)}</div><div class="grid-item-meta">${b.chapters} ${b.chapters===1?'chapter':'chapters'} · ${escapeHtml(b.status)}</div></div>`).join('')}</div>`;
  page.innerHTML=`<div class="library-content">${sec}${content}<div class="notice-strip">${icon('info')}<span>Auto-save active: Books, chapters, footnotes, and Burmese translations save automatically with rolling snapshots.</span></div></div>`;
+ page.querySelectorAll('[data-rename-book]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();renameBookModal(Number(btn.dataset.renameBook));}));
+ page.querySelectorAll('[data-delete-book]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();deleteBookModal(Number(btn.dataset.deleteBook));}));
  page.querySelectorAll('[data-book]').forEach(el=>{el.addEventListener('click',()=>{state.selected=Number(el.dataset.book);saveData();renderLibrary();renderInspector();});el.addEventListener('dblclick',()=>openChaptersPage(Number(el.dataset.book)));el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openChaptersPage(Number(el.dataset.book));}});});
 }
-function renderInspector(){const b=selectedBook();if(!b)return;
- $('#inspectorContent').innerHTML=`${cover(b,'inspector')}<div class="inspector-booktitle">${escapeHtml(b.title)}</div><div class="inspector-author">${escapeHtml(b.author)}</div><button class="primary-btn inspector-primary" data-action="open-chapters">${icon('book-open')} View Chapters</button><div class="inspector-group"><h3>Book Information</h3><div class="kv"><span>Status</span><strong>${escapeHtml(b.status)}</strong></div><div class="kv"><span>Chapters</span><strong>${b.chapters}</strong></div><div class="kv"><span>Paragraph pairs</span><strong>${b.paragraphs}</strong></div><div class="kv"><span>Last edited</span><strong>${escapeHtml(b.updated)}</strong></div><div class="kv"><span>Status toggle</span><button class="secondary-btn" style="height:24px;padding:0 8px;font-size:10.5px" data-action="cycle-status">Cycle status</button></div><div class="kv"><span>Storage</span><strong>${isTauriApp()?'Tauri Disk + Snapshots':'Browser + JSON'}</strong></div></div><div class="inspector-group"><h3>Chapters</h3>${getChapters(b.id).map(c=>`<div class="inspector-chapter">${icon('file')} ${escapeHtml(c.title)}</div>`).join('')}</div><div class="footer-note">${escapeHtml(b.desc)}</div>`;
+function renderInspector(){const b=selectedBook();if(!b){$('#inspectorContent').innerHTML=`<div class="empty-state" style="min-height:180px">${icon('book-open')}<strong>No book selected</strong><span>Create or select a book to inspect its details.</span></div>`;return;}
+ syncBookCounts(b.id);
+ $('#inspectorContent').innerHTML=`${cover(b,'inspector')}<div class="inspector-booktitle">${escapeHtml(b.title)}</div><div class="inspector-author">${escapeHtml(b.author)}</div><button class="primary-btn inspector-primary" style="margin-bottom:8px" data-action="open-chapters">${icon('book-open')} View Chapters</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px"><button type="button" class="secondary-btn" style="justify-content:center" data-action="rename-selected-book">${icon('edit')} Rename</button><button type="button" class="secondary-btn" style="justify-content:center;color:#d94848" data-action="delete-selected-book">${icon('trash')} Delete</button></div><div class="inspector-group"><h3>Book Information</h3><div class="kv"><span>Status</span><strong>${escapeHtml(b.status)}</strong></div><div class="kv"><span>Chapters</span><strong>${b.chapters}</strong></div><div class="kv"><span>Paragraph pairs</span><strong>${b.paragraphs}</strong></div><div class="kv"><span>Last edited</span><strong>${escapeHtml(b.updated)}</strong></div><div class="kv"><span>Status toggle</span><button class="secondary-btn" style="height:24px;padding:0 8px;font-size:10.5px" data-action="cycle-status">Cycle status</button></div><div class="kv"><span>Storage</span><strong>${isTauriApp()?'Tauri Disk + Snapshots':'Browser + JSON'}</strong></div></div><div class="inspector-group"><h3>Chapters</h3>${getChapters(b.id).map(c=>`<div class="inspector-chapter">${icon('file')} ${escapeHtml(c.title)}</div>`).join('')}</div><div class="footer-note">${escapeHtml(b.desc)}</div>`;
 }
 function openChaptersPage(id){if(id)state.selected=id;saveData();state.page='chapters';render();}
-function openChapterEditor(chapterId){if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
-function openEditor(id,chapterId){if(id)state.selected=id;if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
+function openChapterEditor(chapterId){
+  const b=selectedBook();if(!b)return;
+  if(chapterId)state.activeChapterByBook[b.id]=chapterId;
+  const ch=getActiveChapter(b.id);
+  if(ch?.preferredLayout){
+    state.editorLayout=ch.preferredLayout;
+    if(state.editorLayout==='continuous'&&(ch.continuousMy===undefined||ch.continuousMy===null)){
+      ch.continuousMy=(ch.items||[]).map(x=>x.my||'').join('\n\n');
+    }
+  }
+  saveData();state.page='editor';render();
+}
+function openEditor(id,chapterId){if(id)state.selected=id;openChapterEditor(chapterId);}
 
 const AI_PROVIDERS={
   gemini:{label:'Google Gemini',models:[{id:'gemini-2.5-flash',name:'gemini-2.5-flash (Fast & Balanced)'},{id:'gemini-2.5-pro',name:'gemini-2.5-pro (Deep Literary Reasoning)'},{id:'gemini-2.0-flash',name:'gemini-2.0-flash'}]},
@@ -1233,27 +1347,159 @@ function openFindReplaceModal(){
 }
 
 function renderChaptersPage(){
- const b=selectedBook(), chs=getChapters(b.id);
+ const b=selectedBook();if(!b){state.page='projects';render();return;}
+ const chs=getChapters(b.id);
+ syncBookCounts(b.id);
+ const setupTarget=(state.chapterSetup&&state.chapterSetup.bookId===b.id)?(chs.find(c=>c.id===state.chapterSetup.chapterId)||chs[0]):null;
+ let setupHtml='';
+ if(setupTarget){
+   const curKind=setupTarget.translationKind||state.aiConfig?.tonePreset||'literary';
+   const curLayout=setupTarget.preferredLayout||state.editorLayout||'paragraphs';
+   const curCustom=(setupTarget.customTone??state.aiConfig?.customTone)||'';
+   const toneOpts=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${curKind===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
+   const existingSrc=(setupTarget.items||[]).map(p=>p.en).filter(Boolean).join('\n\n');
+   setupHtml=`
+     <div class="setup-card" id="chapterSetupCard">
+       <div class="setup-card-head">
+         <div>
+           <div class="setup-card-title">Set up ${escapeHtml(setupTarget.title||'Chapter 1')}</div>
+           <div class="setup-card-sub">Give this chapter a name, choose what kind of translation you want, and import a .docx / .txt file (or paste text).</div>
+         </div>
+         <button type="button" class="plain-icon" id="setupDismissIcon" title="Close setup">${icon('close')}</button>
+       </div>
+       <div class="setup-grid">
+         <div>
+           <label class="ai-field-label" for="setupChName">Chapter Name</label>
+           <input id="setupChName" class="ai-input" type="text" maxlength="80" value="${escapeHtml(setupTarget.title)}" placeholder="e.g. Chapter 1 · The Beginning"/>
+         </div>
+         <div>
+           <label class="ai-field-label" for="setupTransKind">Kind of Translation</label>
+           <select id="setupTransKind" class="ai-select">${toneOpts}</select>
+         </div>
+         <div>
+           <label class="ai-field-label" for="setupLayout">Editor Mode</label>
+           <select id="setupLayout" class="ai-select">
+             <option value="paragraphs" ${curLayout==='paragraphs'?'selected':''}>Parallel Paragraph Pairs (EN ↔ MY)</option>
+             <option value="continuous" ${curLayout==='continuous'?'selected':''}>Continuous Flow (Full-Page Prose)</option>
+           </select>
+         </div>
+       </div>
+       <div id="setupCustomToneWrap" style="margin-top:10px;display:${curKind==='custom'?'block':'none'}">
+         <label class="ai-field-label" for="setupCustomTone">Custom Translation Style / Notes</label>
+         <input id="setupCustomTone" class="ai-input" type="text" value="${escapeHtml(curCustom)}" placeholder="Describe your preferred Burmese style or audience..."/>
+       </div>
+       <div class="setup-import-box">
+         <div class="setup-file-row">
+           <div>
+             <div style="font-size:12px;font-weight:660;color:var(--strong)">Import Source Text (.docx or .txt)</div>
+             <div class="setup-file-status" id="setupFileStatus">${existingSrc?`Currently has ${(setupTarget.items||[]).length} paragraph(s) loaded.`:'Choose a file to import, or paste paragraphs below (optional).'}</div>
+           </div>
+           <label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Choose File (.docx / .txt)<input id="setupFileInput" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label>
+         </div>
+         <textarea id="setupTextArea" class="ai-textarea" rows="5" style="margin-top:10px" placeholder="Imported file text will appear here, or you can paste English paragraphs separated by a blank line...">${escapeHtml(existingSrc)}</textarea>
+       </div>
+       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap">
+         <button type="button" class="secondary-btn" id="setupDismissBtn">Later</button>
+         <button type="button" class="secondary-btn" id="setupSaveBtn">Save Chapter</button>
+         <button type="button" class="primary-btn" id="setupSaveOpenBtn">${icon('book-open')} Save &amp; Open Editor</button>
+       </div>
+     </div>
+   `;
+ }
  const rows=chs.map((c,idx)=>{
    const items=c.items||[];
    const doneCount=(typeof c.continuousMy==='string' && c.continuousMy.trim().length>0)?items.length:items.filter(p=>p.my && p.my.trim().length>0).length;
    const pct=items.length>0?Math.round((doneCount/items.length)*100):0;
-   return `<div class="book-row" data-open-ch="${escapeHtml(c.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(c.title)}"><div class="book-main"><div class="small-cover" style="background:${b.color};--book-ink:${b.ink}"><span>CH ${idx+1}</span></div><div class="book-details"><div class="book-title">${escapeHtml(c.title)}</div><div class="book-subtitle">${items.length} ${items.length===1?'paragraph':'paragraphs'} · ${doneCount}/${items.length} translated (${pct}%)</div></div></div><div class="book-td"><span class="status-label ${pct===100?'complete':pct>0?'':'draft'}"><i></i>${pct===100?'Translated':pct>0?'In progress':'Draft'}</span></div><div class="book-td updated">${pct}%</div><div class="book-td chapters">${items.length} para</div>${icon('chevron','book-chevron')}</div>`;
+   const kindTag=c.translationKind?` · ${getTranslationKindLabel(c.translationKind).split('(')[0].trim()}`:'';
+   return `<div class="book-row" data-open-ch="${escapeHtml(c.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(c.title)}"><div class="book-main"><div class="small-cover" style="background:${b.color};--book-ink:${b.ink}"><span>CH ${idx+1}</span></div><div class="book-details"><div class="book-title">${escapeHtml(c.title)}</div><div class="book-subtitle">${items.length} ${items.length===1?'paragraph':'paragraphs'} · ${doneCount}/${items.length} translated (${pct}%)${escapeHtml(kindTag)}</div></div></div><div class="book-td"><span class="status-label ${pct===100?'complete':pct>0?'':'draft'}"><i></i>${pct===100?'Translated':pct>0?'In progress':'Draft'}</span></div><div class="book-td updated">${pct}%</div><div class="book-td chapters">${items.length} para</div><div class="row-actions"><button type="button" class="ios-row-action" data-setup-ch="${escapeHtml(c.id)}" title="Import file or translation setup" aria-label="Setup ${escapeHtml(c.title)}">${icon('file-in')}</button><button type="button" class="ios-row-action" data-rename-ch="${escapeHtml(c.id)}" title="Rename chapter" aria-label="Rename ${escapeHtml(c.title)}">${icon('edit')}</button><button type="button" class="ios-row-action is-delete" data-delete-ch="${escapeHtml(c.id)}" title="Delete chapter" aria-label="Delete ${escapeHtml(c.title)}">${icon('trash')}</button>${icon('chevron','book-chevron')}</div></div>`;
  }).join('');
- page.innerHTML=`<div class="library-content"><div class="section-row"><div><div class="section-title">${escapeHtml(b.title)} · Chapters</div><div class="section-meta">${chs.length} ${chs.length===1?'chapter':'chapters'} · Tap a chapter to open the Translation Editor</div></div><div style="display:flex;gap:8px"><button class="secondary-btn" data-action="find-replace">${icon('search')} Find &amp; Replace</button><button class="secondary-btn" data-action="open-add-chapter">${icon('plus')} Add Chapter</button></div></div><div class="table-card"><div class="table-head"><span>Chapter</span><span>Status</span><span>Progress</span><span>Length</span><span></span></div>${rows}</div></div>`;
+ page.innerHTML=`<div class="library-content"><div class="section-row"><div><div class="section-title">${escapeHtml(b.title)} · Chapters</div><div class="section-meta">${chs.length} ${chs.length===1?'chapter':'chapters'} · Tap a chapter to open the Translation Editor</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary-btn" id="chPageRenameBookBtn">${icon('edit')} Rename Book</button><button class="secondary-btn" id="chPageDeleteBookBtn" style="color:#d94848">${icon('trash')} Delete Book</button><button class="secondary-btn" data-action="find-replace">${icon('search')} Find &amp; Replace</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} Add Chapter</button></div></div>${setupHtml}<div class="table-card"><div class="table-head"><span>Chapter</span><span>Status</span><span>Progress</span><span>Length</span><span></span></div>${rows}</div></div>`;
+
+ $('#chPageRenameBookBtn')?.addEventListener('click',()=>renameBookModal(b.id));
+ $('#chPageDeleteBookBtn')?.addEventListener('click',()=>deleteBookModal(b.id));
+ page.querySelectorAll('[data-setup-ch]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();state.chapterSetup={bookId:b.id,chapterId:btn.dataset.setupCh};renderChaptersPage();}));
+ page.querySelectorAll('[data-rename-ch]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();renameChapterModal(b.id,btn.dataset.renameCh);}));
+ page.querySelectorAll('[data-delete-ch]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();deleteChapterModal(b.id,btn.dataset.deleteCh);}));
  page.querySelectorAll('[data-open-ch]').forEach(el=>{el.addEventListener('click',()=>openChapterEditor(el.dataset.openCh));el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openChapterEditor(el.dataset.openCh);}});});
+
+ if(setupTarget){
+   setTimeout(()=>$('#setupChName')?.focus(),40);
+   $('#setupTransKind').addEventListener('change',e=>{
+     $('#setupCustomToneWrap').style.display=e.target.value==='custom'?'block':'none';
+   });
+   $('#setupFileInput').addEventListener('change',async e=>{
+     const f=e.target.files?.[0];if(!f)return;
+     try{
+       let rawText='';
+       if(f.name.toLowerCase().endsWith('.docx'))rawText=await readDocxText(await f.arrayBuffer());
+       else rawText=await f.text();
+       const norm=maybeNormalizeIncomingBurmese(rawText);
+       $('#setupTextArea').value=norm.text;
+       const count=norm.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).length;
+       $('#setupFileStatus').textContent=norm.converted
+         ? `Loaded ${f.name} (${count} paragraphs, Zawgyi → Unicode converted)`
+         : `Loaded ${f.name} · ${count} ${count===1?'paragraph':'paragraphs'} ready`;
+       showToast(`Loaded ${f.name} (${count} paragraphs)`);
+     }catch(err){showToast('Could not read file: '+err.message);}
+   });
+   const applySetup=(openAfter)=>{
+     const newName=($('#setupChName').value||'').trim()||setupTarget.title||'Chapter 1';
+     const kind=$('#setupTransKind').value||'literary';
+     const layout=$('#setupLayout').value||'paragraphs';
+     const customTone=($('#setupCustomTone')?.value||'').trim();
+     setupTarget.title=newName;
+     setupTarget.translationKind=kind;
+     setupTarget.preferredLayout=layout;
+     if(kind==='custom')setupTarget.customTone=customTone;
+     if(!state.aiConfig)state.aiConfig={provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:kind,customTone:''};
+     state.aiConfig.tonePreset=kind;
+     if(kind==='custom'&&customTone)state.aiConfig.customTone=customTone;
+     b.translationKind=kind;
+     const rawSrc=($('#setupTextArea').value||'').trim();
+     if(rawSrc){
+       const norm=maybeNormalizeIncomingBurmese(rawSrc);
+       const parts=norm.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+       const oldItems=setupTarget.items||[];
+       setupTarget.items=parts.map((enText,i)=>({
+         en:enText,
+         my:oldItems[i]?.my||'',
+         note:oldItems[i]?.note||'',
+         footnote:oldItems[i]?.footnote||'',
+         reviewStatus:oldItems[i]?.reviewStatus||'Draft'
+       }));
+       setupTarget.continuousMy=null;
+     }
+     b.updated='Just now';
+     syncBookCounts(b.id);
+     state.activeChapterByBook[b.id]=setupTarget.id;
+     state.chapterSetup=null;
+     saveData();
+     if(openAfter){
+       openChapterEditor(setupTarget.id);
+     }else{
+       renderChaptersPage();
+       showToast(`Saved "${newName}"`);
+     }
+   };
+   const dismissSetup=()=>{state.chapterSetup=null;renderChaptersPage();};
+   $('#setupDismissBtn').addEventListener('click',dismissSetup);
+   $('#setupDismissIcon').addEventListener('click',dismissSetup);
+   $('#setupSaveBtn').addEventListener('click',()=>applySetup(false));
+   $('#setupSaveOpenBtn').addEventListener('click',()=>applySetup(true));
+ }
 }
 
 function renderEditor(){
- const b=selectedBook(),ch=getActiveChapter(b.id),pTitle=ch.title;
+ const b=selectedBook();if(!b){state.page='projects';render();return;}
+ const ch=getActiveChapter(b.id),pTitle=ch.title;
  const items=ch.items||[];
- b.paragraphs=items.length;
+ syncBookCounts(b.id);
  const single=state.columnView!=='both',isContinuous=state.editorLayout==='continuous';
  const head=single?editorColumnHeader(state.columnView):`${editorColumnHeader('english')}${editorColumnHeader('myanmar')}`;
  const viewClass=single?`read-${state.columnView}`:'';
  const currentContinuous=ch.continuousMy??items.map(x=>x.my||'').join('\n\n');
 
- const paired=items.map((p,i)=>{
+ const paired=items.length?items.map((p,i)=>{
    const matchedGloss=state.glossary.filter(g=>g.en && (p.en||'').toLowerCase().includes(g.en.toLowerCase()));
    const glossBadges=matchedGloss.length?`<div style="margin-top:6px">${matchedGloss.map(g=>`<span class="glossary-hit">Glossary: ${escapeHtml(g.en)} → ${escapeHtml(g.my)}</span>`).join('')}</div>`:'';
    const rStat=p.reviewStatus||'Draft';
@@ -1284,12 +1530,13 @@ function renderEditor(){
        ${footHtml}
      </div>
    </div>`;
- }).join('');
+ }).join(''):`<div class="empty-state" style="margin:24px 0">${icon('file-in')}<strong>No paragraphs imported yet</strong><span>Use "Import English" above or choose a .docx / .txt file from the Chapters page.</span><button type="button" class="primary-btn" style="margin-top:6px" data-action="import-english">${icon('file-in')} Import English</button></div>`;
 
  const original=items.map(p=>p.en).join('\n\n');
  const continuous=`<div class="continuous-columns"><div class="continuous-pane source-pane"><textarea class="continuous-source" aria-label="Continuous English source text" readonly spellcheck="false">${escapeHtml(original)}</textarea></div><div class="continuous-pane target-pane"><textarea class="continuous-target" aria-label="Continuous Burmese translation, without paragraph pairing" spellcheck="false">${escapeHtml(currentContinuous)}</textarea></div></div>`;
+ const kindDesc=ch.translationKind?` · ${getTranslationKindLabel(ch.translationKind).split('(')[0].trim()}`:'';
 
- page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name">${escapeHtml(pTitle)}</div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'} · Context-Aware AI</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="secondary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI Assistant</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
+ page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name" style="display:flex;align-items:center;gap:6px"><span>${escapeHtml(pTitle)}</span><button type="button" class="ios-row-action" data-action="rename-active-chapter" title="Rename chapter" aria-label="Rename chapter">${icon('edit')}</button></div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'}${escapeHtml(kindDesc)}</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="secondary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI Assistant</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
 
  page.querySelectorAll('.target-text').forEach(el=>{
    el.addEventListener('input',()=>{
@@ -1387,9 +1634,14 @@ function renderEditor(){
 }
 
 function renderSettings(){
- page.innerHTML=`<div class="settings-content"><div class="settings-heading">Appearance</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Theme</div><div class="setting-info">Use your preferred appearance throughout the interface.</div></div><div class="theme-options" style="flex-wrap:wrap"><button data-theme="light" class="${state.theme==='light'?'active':''}">Light</button><button data-theme="dark" class="${state.theme==='dark'?'active':''}">Dark</button><button data-theme="pink-light" class="${state.theme==='pink-light'?'active':''}">Pink Light</button><button data-theme="pink-dark" class="${state.theme==='pink-dark'?'active':''}">Pink Dark</button><button data-theme="system" class="${state.theme==='system'?'active':''}">System</button></div></div><div class="setting-row"><div><div class="setting-title">Compact library rows</div><div class="setting-info">Keep books closer together in List View.</div></div><button class="toggle ${state.compact?'':'off'}" aria-label="Toggle compact book rows" id="compactToggle"></button></div></div><div class="settings-heading" style="margin-top:30px">Storage &amp; Reset</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Reset demo data</div><div class="setting-info">Restore the original 6 sample books and clear browser edits.</div></div><button class="secondary-btn" data-action="reset-data">Reset to defaults</button></div></div></div>`;
- page.querySelectorAll('[data-theme]').forEach(b=>{if(b.tagName==='BUTTON')b.addEventListener('click',()=>{state.theme=b.dataset.theme;saveData();render();});});
- $('#compactToggle').addEventListener('click',()=>{state.compact=!state.compact;try{localStorage.setItem('feather-studio-compact',String(state.compact));}catch(e){}render();});
+  const u=state.currentUser;
+  const userHtml=`<div class="settings-heading">Account &amp; Profile</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">${u?escapeHtml(u.displayName||'Google User'):'Google Account'}</div><div class="setting-info">${u?escapeHtml(u.email||'Signed in via Gmail'):'Sign in with your Gmail account to link your workspace.'}</div></div><div style="display:flex;align-items:center;gap:8px">${u?`<button type="button" class="secondary-btn" id="settingsEditProfileBtn">${icon('edit')} Edit Profile</button><button type="button" class="secondary-btn" id="settingsSignOutBtn" style="color:#d94848;border-color:rgba(217,72,72,0.3)">Sign Out</button>`:`<button type="button" class="google-signin-btn" id="settingsSignInBtn">${googleIconSvg(16)} Sign in with Google</button>`}</div></div></div>`;
+  page.innerHTML=`<div class="settings-content">${userHtml}<div class="settings-heading" style="margin-top:24px">Appearance</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Theme</div><div class="setting-info">Use your preferred appearance throughout the interface.</div></div><div class="theme-options"><button data-theme="light" class="${state.theme==='light'?'active':''}">Light</button><button data-theme="dark" class="${state.theme==='dark'?'active':''}">Dark</button><button data-theme="pink-light" class="${state.theme==='pink-light'?'active':''}">Pink Light</button><button data-theme="pink-dark" class="${state.theme==='pink-dark'?'active':''}">Pink Dark</button><button data-theme="system" class="${state.theme==='system'?'active':''}">System</button></div></div><div class="setting-row"><div><div class="setting-title">Compact library rows</div><div class="setting-info">Keep books closer together in List View.</div></div><button class="toggle ${state.compact?'':'off'}" aria-label="Toggle compact book rows" id="compactToggle"></button></div></div><div class="settings-heading" style="margin-top:30px">Storage &amp; Reset</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Reset demo data</div><div class="setting-info">Restore the original 6 sample books and clear browser edits.</div></div><button class="secondary-btn" data-action="reset-data">Reset to defaults</button></div></div></div>`;
+  page.querySelectorAll('[data-theme]').forEach(b=>{if(b.tagName==='BUTTON')b.addEventListener('click',()=>{state.theme=b.dataset.theme;saveData();render();});});
+  $('#compactToggle').addEventListener('click',()=>{state.compact=!state.compact;try{localStorage.setItem('feather-studio-compact',String(state.compact));}catch(e){}render();});
+  $('#settingsEditProfileBtn')?.addEventListener('click',openAccountModal);
+  $('#settingsSignInBtn')?.addEventListener('click',loginWithGoogle);
+  $('#settingsSignOutBtn')?.addEventListener('click',logoutGoogle);
 }
 
 function computeStats(){
@@ -1412,7 +1664,9 @@ function computeStats(){
 }
 
 function renderImportAlignment(){
-  const b=selectedBook(), chs=getChapters(b.id), active=getActiveChapter(b.id);
+  const b=selectedBook();
+  if(!b){page.innerHTML=`<div class="settings-content"><div class="empty-state">${icon('book-open')}<strong>No books available</strong><span>Create a book first to import and align text.</span><button type="button" class="primary-btn" style="margin-top:6px" data-action="new-book">${icon('plus')} New Book</button></div></div>`;return;}
+  const chs=getChapters(b.id), active=getActiveChapter(b.id);
   page.innerHTML=`<div class="settings-content" style="max-width:860px"><div class="settings-heading">Import &amp; Paragraph Alignment</div><div class="settings-box"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><div class="setting-title">Target Book &amp; Chapter</div><div class="setting-info">Split source text into aligned paragraphs (auto-converts Zawgyi to Unicode if detected).</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="impBookSel" style="height:33px;padding:0 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px">${state.books.map(bk=>`<option value="${bk.id}" ${bk.id===b.id?'selected':''}>${escapeHtml(bk.title)}</option>`).join('')}</select><select id="impChSel" style="height:33px;padding:0 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px">${chs.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===active.id?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select><label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Load .docx / .txt<input id="impTxtFile" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label></div></div><textarea id="impTextArea" rows="8" style="width:100%;padding:12px;border-radius:9px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12.5px;line-height:1.65;resize:vertical" placeholder="Paste English paragraphs here (leave a blank line between paragraphs)..."></textarea><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><label style="font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="impAppendChk"/> Append to existing paragraphs instead of replacing</label><div style="display:flex;gap:8px"><button class="primary-btn" id="impApplyBtn">${icon('file-in')} Align &amp; Save</button><button class="secondary-btn" data-action="open-editor">${icon('book-open')} Open in Editor</button></div></div></div></div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
   $('#impBookSel').addEventListener('change',e=>{state.selected=Number(e.target.value);saveData();renderImportAlignment();});
   $('#impChSel').addEventListener('change',e=>{state.activeChapterByBook[b.id]=e.target.value;saveData();});
@@ -1444,10 +1698,11 @@ function renderImportAlignment(){
 }
 
 function renderAssignments(){
+  const curBookTitle=selectedBook()?.title||'';
   const list=state.assignments.filter(a=>state.assignmentFilter==='all'||(state.assignmentFilter==='pending'&&!a.done)||(state.assignmentFilter==='done'&&a.done));
-  page.innerHTML=`<div class="settings-content" style="max-width:820px"><div class="settings-heading" style="display:flex;justify-content:space-between;align-items:center"><span>Assignments &amp; Translation Tasks</span><div class="editor-layout-switch"><button class="${state.assignmentFilter==='all'?'active':''}" data-af="all">All (${state.assignments.length})</button><button class="${state.assignmentFilter==='pending'?'active':''}" data-af="pending">Pending</button><button class="${state.assignmentFilter==='done'?'active':''}" data-af="done">Done</button></div></div><div class="settings-box" style="margin-bottom:18px"><div class="setting-row" style="gap:10px;flex-wrap:wrap"><input id="newTaskTitle" type="text" placeholder="Add a new translation task..." style="flex:1;min-width:200px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><input id="newTaskBook" type="text" value="${escapeHtml(selectedBook().title)}" style="width:185px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><button class="primary-btn" id="addTaskBtn">${icon('plus')} Add Task</button></div></div><div class="settings-box">${list.length?list.map(t=>`<div class="setting-row"><div style="display:flex;align-items:center;gap:12px"><input type="checkbox" data-task-toggle="${t.id}" ${t.done?'checked':''} style="width:16px;height:16px;cursor:pointer"/><div><div class="setting-title" style="${t.done?'text-decoration:line-through;opacity:.65':''}">${escapeHtml(t.title)}</div><div class="setting-info">${escapeHtml(t.book)} · Due: ${escapeHtml(t.due)}</div></div></div><button class="secondary-btn" data-task-del="${t.id}" style="height:28px;padding:0 9px;font-size:11px">Remove</button></div>`).join(''):`<div class="setting-row"><div class="setting-info">No tasks in this view.</div></div>`}</div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+  page.innerHTML=`<div class="settings-content" style="max-width:820px"><div class="settings-heading" style="display:flex;justify-content:space-between;align-items:center"><span>Assignments &amp; Translation Tasks</span><div class="editor-layout-switch"><button class="${state.assignmentFilter==='all'?'active':''}" data-af="all">All (${state.assignments.length})</button><button class="${state.assignmentFilter==='pending'?'active':''}" data-af="pending">Pending</button><button class="${state.assignmentFilter==='done'?'active':''}" data-af="done">Done</button></div></div><div class="settings-box" style="margin-bottom:18px"><div class="setting-row" style="gap:10px;flex-wrap:wrap"><input id="newTaskTitle" type="text" placeholder="Add a new translation task..." style="flex:1;min-width:200px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><input id="newTaskBook" type="text" value="${escapeHtml(curBookTitle)}" style="width:185px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><button class="primary-btn" id="addTaskBtn">${icon('plus')} Add Task</button></div></div><div class="settings-box">${list.length?list.map(t=>`<div class="setting-row"><div style="display:flex;align-items:center;gap:12px"><input type="checkbox" data-task-toggle="${t.id}" ${t.done?'checked':''} style="width:16px;height:16px;cursor:pointer"/><div><div class="setting-title" style="${t.done?'text-decoration:line-through;opacity:.65':''}">${escapeHtml(t.title)}</div><div class="setting-info">${escapeHtml(t.book)} · Due: ${escapeHtml(t.due)}</div></div></div><button class="secondary-btn" data-task-del="${t.id}" style="height:28px;padding:0 9px;font-size:11px">Remove</button></div>`).join(''):`<div class="setting-row"><div class="setting-info">No tasks in this view.</div></div>`}</div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
   page.querySelectorAll('[data-af]').forEach(btn=>btn.addEventListener('click',()=>{state.assignmentFilter=btn.dataset.af;renderAssignments();}));
-  $('#addTaskBtn').addEventListener('click',()=>{const title=$('#newTaskTitle').value.trim();if(!title)return;state.assignments.unshift({id:Date.now(),title,book:$('#newTaskBook').value.trim()||selectedBook().title,due:'Upcoming',done:false});saveData();renderAssignments();showToast('Task added.');});
+  $('#addTaskBtn').addEventListener('click',()=>{const title=$('#newTaskTitle').value.trim();if(!title)return;state.assignments.unshift({id:Date.now(),title,book:$('#newTaskBook').value.trim()||curBookTitle||'General',due:'Upcoming',done:false});saveData();renderAssignments();showToast('Task added.');});
   page.querySelectorAll('[data-task-toggle]').forEach(cb=>cb.addEventListener('change',()=>{const item=state.assignments.find(x=>x.id===Number(cb.dataset.taskToggle));if(item){item.done=cb.checked;saveData();renderAssignments();}}));
   page.querySelectorAll('[data-task-del]').forEach(btn=>btn.addEventListener('click',()=>{state.assignments=state.assignments.filter(x=>x.id!==Number(btn.dataset.taskDel));saveData();renderAssignments();showToast('Task removed.');}));
 }
@@ -1493,7 +1748,9 @@ function renderOfficePage(){
 
 function renderPlaceholder(){
  if(state.page==='export'){
-   const b=selectedBook(), chs=getChapters(b.id);
+   const b=selectedBook();
+   if(!b){page.innerHTML=`<div class="settings-content"><div class="empty-state">${icon('book-open')}<strong>No books available</strong><span>Create a book first before exporting.</span><button type="button" class="primary-btn" style="margin-top:6px" data-action="new-book">${icon('plus')} New Book</button></div></div>`;return;}
+   const chs=getChapters(b.id);
    const selectedChId=state.exportChapterByBook?.[b.id]||'all';
    const activeChLabel=selectedChId==='all'?`All Chapters (${chs.length})`:(chs.find(c=>c.id===selectedChId)?.title||chs[0]?.title||'Chapter 1');
    page.innerHTML=`<div class="settings-content" style="max-width:860px">
@@ -1551,33 +1808,135 @@ function renderPlaceholder(){
 }
 
 function showToast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('visible');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('visible'),3400);}
-function modal(title,description,form,action){const back=$('#modalBackdrop');$('#modalContent').innerHTML=`<button class="modal-close" id="modalClose" title="Close">${icon('close')}</button><h2>${title}</h2><p>${description}</p><form id="modalForm">${form}<div class="modal-actions"><button class="secondary-btn" type="button" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">${action}</button></div></form>`;back.classList.add('open');$('#modalClose').onclick=closeModal;$('#cancelModal').onclick=closeModal;setTimeout(()=>{$('#modalContent input,#modalContent textarea')?.focus();},60);}
+function modal(title,description,form,action,danger=false){const back=$('#modalBackdrop');$('#modalContent').innerHTML=`<button class="modal-close" id="modalClose" title="Close">${icon('close')}</button><h2>${title}</h2><p>${description}</p><form id="modalForm">${form}<div class="modal-actions"><button class="secondary-btn" type="button" id="cancelModal">Cancel</button><button class="${danger?'danger-btn':'primary-btn'}" type="submit">${action}</button></div></form>`;back.classList.add('open');$('#modalClose').onclick=closeModal;$('#cancelModal').onclick=closeModal;setTimeout(()=>{$('#modalContent input,#modalContent textarea')?.focus();},60);}
 function closeModal(){$('#modalBackdrop').classList.remove('open');}
-function newBook(){modal('New book','Create a new book. It will be saved automatically on disk and in browser.',`<label for="newTitle">Book title</label><input id="newTitle" required maxlength="75" placeholder="Enter a book title"/><label for="newAuthor">Description (optional)</label><input id="newAuthor" maxlength="75" placeholder="Personal translation project"/>`,'Create Book');$('#modalForm').onsubmit=e=>{e.preventDefault();const title=$('#newTitle').value.trim(),author=$('#newAuthor').value.trim()||'Personal translation project';if(!title)return;const id=Math.max(...state.books.map(b=>b.id),0)+1;state.books.unshift({id,title,author,coverTitle:title,coverTop:'FEATHER WORKSPACE',coverBottom:'PERSONAL EDITION',color:'linear-gradient(145deg,#5c6a76,#293640)',ink:'#eef1f4',status:'Draft',chapters:1,updated:'Just now',paragraphs:1,desc:'Saved in your local workspace.'});state.selected=id;state.chaptersByBook[id]=[{id:'ch-1',title:'Chapter 1 · Beginnings',items:[{en:'Click Import English to paste your source paragraphs for this chapter.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null}];state.activeChapterByBook[id]='ch-1';saveData();state.page='projects';state.search='';closeModal();render();showToast('New book created and saved.');};}
+function newBook(){
+  modal('New book','Create a new book and jump straight to Chapter 1 setup.',`<label for="newTitle">Book title</label><input id="newTitle" required maxlength="75" placeholder="Enter a book title"/><label for="newAuthor">Description (optional)</label><input id="newAuthor" maxlength="75" placeholder="Personal translation project"/>`,'Create Book');
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const title=$('#newTitle').value.trim(),author=$('#newAuthor').value.trim()||'Personal translation project';
+    if(!title)return;
+    const id=Math.max(...state.books.map(b=>b.id),0)+1;
+    state.books.unshift({id,title,author,coverTitle:title,coverTop:'FEATHER WORKSPACE',coverBottom:'PERSONAL EDITION',color:'linear-gradient(145deg,#5c6a76,#293640)',ink:'#eef1f4',status:'Draft',chapters:1,updated:'Just now',paragraphs:0,desc:'Saved in your local workspace.'});
+    state.selected=id;
+    state.chaptersByBook[id]=[{id:'ch-1',title:'Chapter 1',items:[],continuousMy:null,translationKind:state.aiConfig?.tonePreset||'literary',preferredLayout:state.editorLayout||'paragraphs'}];
+    state.activeChapterByBook[id]='ch-1';
+    state.chapterSetup={bookId:id,chapterId:'ch-1'};
+    state.page='chapters';
+    state.search='';
+    saveData();closeModal();render();
+    showToast('Book created! Set up Chapter 1 below.');
+  };
+}
+function renameBookModal(bookId){
+  const b=state.books.find(x=>x.id===bookId);if(!b)return;
+  modal('Rename book',`Update the title or description for "${escapeHtml(b.title)}".`,`<label for="renBookTitle">Book title</label><input id="renBookTitle" required maxlength="75" value="${escapeHtml(b.title)}"/><label for="renBookAuthor">Description (optional)</label><input id="renBookAuthor" maxlength="75" value="${escapeHtml(b.author||'')}"/>`,'Save Name');
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const newTitle=$('#renBookTitle').value.trim();if(!newTitle)return;
+    b.title=newTitle;
+    b.coverTitle=newTitle;
+    b.author=$('#renBookAuthor').value.trim()||'Personal translation project';
+    b.updated='Just now';
+    saveData();closeModal();render();
+    showToast(`Renamed book to "${newTitle}".`);
+  };
+}
+function deleteBookModal(bookId){
+  const b=state.books.find(x=>x.id===bookId);if(!b)return;
+  const chCount=(state.chaptersByBook[bookId]||makeDefaultChapters(bookId)).length;
+  modal('Delete book',`Are you sure you want to delete "${escapeHtml(b.title)}" and its ${chCount} ${chCount===1?'chapter':'chapters'}? This cannot be undone.`,'','Delete Book',true);
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    state.books=state.books.filter(x=>x.id!==bookId);
+    delete state.chaptersByBook[bookId];
+    delete state.activeChapterByBook[bookId];
+    if(state.exportChapterByBook)delete state.exportChapterByBook[bookId];
+    if(state.chapterSetup?.bookId===bookId)state.chapterSetup=null;
+    if(state.selected===bookId)state.selected=state.books[0]?.id||null;
+    if(state.page==='chapters'||state.page==='editor'){
+      state.page='projects';state.focus=false;closeFloatingAi();
+    }
+    saveData();closeModal();render();
+    showToast(`Deleted "${b.title}".`);
+  };
+}
+function renameChapterModal(bookId,chapterId){
+  const b=state.books.find(x=>x.id===bookId);if(!b)return;
+  const chs=getChapters(bookId), ch=chs.find(c=>c.id===chapterId);if(!ch)return;
+  modal('Rename chapter',`Rename this chapter in "${escapeHtml(b.title)}".`,`<label for="renChTitle">Chapter name</label><input id="renChTitle" required maxlength="80" value="${escapeHtml(ch.title)}"/>`,'Save Name');
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const newTitle=$('#renChTitle').value.trim();if(!newTitle)return;
+    ch.title=newTitle;
+    b.updated='Just now';
+    saveData();closeModal();render();
+    showToast(`Renamed chapter to "${newTitle}".`);
+  };
+}
+function deleteChapterModal(bookId,chapterId){
+  const b=state.books.find(x=>x.id===bookId);if(!b)return;
+  const chs=getChapters(bookId), ch=chs.find(c=>c.id===chapterId);if(!ch)return;
+  if(chs.length<=1){
+    showToast('A book must keep at least one chapter (you can rename it instead).');
+    return;
+  }
+  modal('Delete chapter',`Delete "${escapeHtml(ch.title)}" from "${escapeHtml(b.title)}"? All paragraphs and translations in this chapter will be removed.`,'','Delete Chapter',true);
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const idx=chs.findIndex(c=>c.id===chapterId);
+    if(idx!==-1)chs.splice(idx,1);
+    if(state.activeChapterByBook[bookId]===chapterId)state.activeChapterByBook[bookId]=chs[0]?.id;
+    if(state.exportChapterByBook?.[bookId]===chapterId)state.exportChapterByBook[bookId]='all';
+    if(state.chapterSetup?.bookId===bookId&&state.chapterSetup?.chapterId===chapterId)state.chapterSetup=null;
+    b.updated='Just now';
+    syncBookCounts(bookId);
+    saveData();closeModal();render();
+    showToast(`Deleted "${ch.title}".`);
+  };
+}
 function openChapterMenu(){
-  const b=selectedBook(),chs=getChapters(b.id),active=getActiveChapter(b.id);
-  const rows=chs.map(c=>`<button type="button" class="secondary-btn" style="width:100%;justify-content:space-between;margin-bottom:8px;${c.id===active.id?'border-color:var(--accent);background:var(--accent-tint);color:var(--accent-deep);':''}" data-pick-chapter="${escapeHtml(c.id)}"><span>${escapeHtml(c.title)}</span><span style="font-size:10px;opacity:.75">${(c.items||[]).length} para</span></button>`).join('');
-  modal('Chapters · '+escapeHtml(b.title),'Switch chapters or add a new chapter to this book.',`<div>${rows}</div><label for="newChapterName">Add new chapter</label><input id="newChapterName" maxlength="80" placeholder="e.g. Chapter 2 · The Journey"/><div style="margin-top:10px"><button type="button" class="secondary-btn" id="addChapterBtn">+ Add Chapter</button></div>`,'Done');
+  const b=selectedBook();if(!b)return;
+  const chs=getChapters(b.id),active=getActiveChapter(b.id);
+  const rows=chs.map(c=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><button type="button" class="secondary-btn" style="flex:1;justify-content:space-between;${c.id===active.id?'border-color:var(--accent);background:var(--accent-tint);color:var(--accent-deep);':''}" data-pick-chapter="${escapeHtml(c.id)}"><span>${escapeHtml(c.title)}</span><span style="font-size:10px;opacity:.75">${(c.items||[]).length} para</span></button><button type="button" class="ios-row-action" data-menu-ren-ch="${escapeHtml(c.id)}" title="Rename chapter">${icon('edit')}</button><button type="button" class="ios-row-action is-delete" data-menu-del-ch="${escapeHtml(c.id)}" title="Delete chapter">${icon('trash')}</button></div>`).join('');
+  modal('Chapters · '+escapeHtml(b.title),'Switch, rename, delete, or add chapters in this book.',`<div>${rows}</div><label for="newChapterName">Add new chapter</label><input id="newChapterName" maxlength="80" placeholder="e.g. Chapter 2 · The Journey"/><div style="margin-top:10px"><button type="button" class="secondary-btn" id="addChapterBtn">+ Add Chapter</button></div>`,'Done');
   $('#modalContent').querySelectorAll('[data-pick-chapter]').forEach(btn=>{btn.onclick=()=>{state.activeChapterByBook[b.id]=btn.dataset.pickChapter;saveData();closeModal();render();};});
-  $('#addChapterBtn').onclick=()=>{const name=($('#newChapterName').value.trim())||`Chapter ${chs.length+1} · New Section`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[{en:'Paste or import English paragraphs for '+name+'.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null});state.activeChapterByBook[b.id]=newId;b.chapters=chs.length;b.updated='Just now';saveData();closeModal();render();showToast('Added '+name);};
+  $('#modalContent').querySelectorAll('[data-menu-ren-ch]').forEach(btn=>{btn.onclick=()=>{closeModal();renameChapterModal(b.id,btn.dataset.menuRenCh);};});
+  $('#modalContent').querySelectorAll('[data-menu-del-ch]').forEach(btn=>{btn.onclick=()=>{closeModal();deleteChapterModal(b.id,btn.dataset.menuDelCh);};});
+  $('#addChapterBtn').onclick=()=>{const name=($('#newChapterName').value.trim())||`Chapter ${chs.length+1} · New Section`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[],continuousMy:null,translationKind:state.aiConfig?.tonePreset||'literary',preferredLayout:state.editorLayout||'paragraphs'});state.activeChapterByBook[b.id]=newId;syncBookCounts(b.id);b.updated='Just now';saveData();closeModal();render();showToast('Added '+name);};
   $('#modalForm').onsubmit=e=>{e.preventDefault();closeModal();};
 }
 function openImportEnglish(){
-  const b=selectedBook(),ch=getActiveChapter(b.id);
-  modal('Import English Text','Paste English paragraphs below (separate paragraphs with a blank line). Existing Burmese drafts in matching paragraphs will stay.',`<label for="importEnglishArea">English source paragraphs</label><textarea id="importEnglishArea" rows="8" placeholder="First paragraph...&#10;&#10;Second paragraph..."></textarea>`,'Import Paragraphs');
+  const b=selectedBook();if(!b)return;
+  const ch=getActiveChapter(b.id);
+  modal('Import English Text','Paste English paragraphs below (separate paragraphs with a blank line) or load a .docx / .txt file. Existing Burmese drafts in matching paragraphs will stay.',`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><label for="importEnglishArea" style="margin:0">English source paragraphs</label><label class="secondary-btn" style="cursor:pointer;height:28px;padding:0 10px;font-size:11px">${icon('file-in')} Load .docx / .txt<input id="importModalFile" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label></div><textarea id="importEnglishArea" rows="8" placeholder="First paragraph...&#10;&#10;Second paragraph..."></textarea>`,'Import Paragraphs');
+  $('#importModalFile').addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    try{
+      let rawText='';
+      if(f.name.toLowerCase().endsWith('.docx'))rawText=await readDocxText(await f.arrayBuffer());
+      else rawText=await f.text();
+      const norm=maybeNormalizeIncomingBurmese(rawText);
+      $('#importEnglishArea').value=norm.text;
+      showToast(norm.converted?'Loaded & converted Zawgyi → Unicode!':'Loaded '+f.name);
+    }catch(err){showToast('Could not read file: '+err.message);}
+  });
   $('#modalForm').onsubmit=e=>{
     e.preventDefault();
     const raw=$('#importEnglishArea').value.trim();if(!raw)return;
     const parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
     const oldItems=ch.items||[];
     ch.items=parts.map((enText,idx)=>({en:enText,my:oldItems[idx]?.my||'',note:oldItems[idx]?.note||'',footnote:oldItems[idx]?.footnote||'',reviewStatus:oldItems[idx]?.reviewStatus||'Draft'}));
-    ch.continuousMy=null; b.paragraphs=ch.items.length; b.updated='Just now';
+    ch.continuousMy=null; syncBookCounts(b.id); b.updated='Just now';
     saveData();closeModal();render();showToast(`Imported ${parts.length} English ${parts.length===1?'paragraph':'paragraphs'}.`);
   };
 }
 
 function action(name){switch(name){case 'list':case 'grid':state.view=name;try{localStorage.setItem('feather-studio-view',name);}catch(e){}render();return;case 'inspector':state.inspector=!state.inspector;render();return;case 'new-book':newBook();return;case 'back':state.page='projects';state.focus=false;closeFloatingAi();render();return;case 'open-chapters':openChaptersPage();state.focus=false;closeFloatingAi();render();return;
-case 'open-add-chapter':{const b=selectedBook(),chs=getChapters(b.id);const name=`Chapter ${chs.length+1} · New Section`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[{en:'Paste or import English paragraphs for '+name+'.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null});state.activeChapterByBook[b.id]=newId;b.chapters=chs.length;b.updated='Just now';saveData();renderChaptersPage();showToast('Added '+name);return;}
+case 'open-add-chapter':{const b=selectedBook();if(!b)return;const chs=getChapters(b.id);const name=`Chapter ${chs.length+1}`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[],continuousMy:null,translationKind:b.translationKind||state.aiConfig?.tonePreset||'literary',preferredLayout:state.editorLayout||'paragraphs'});state.activeChapterByBook[b.id]=newId;state.chapterSetup={bookId:b.id,chapterId:newId};syncBookCounts(b.id);b.updated='Just now';saveData();renderChaptersPage();showToast('Created '+name+' — set up name, translation kind & import below.');return;}
+case 'rename-selected-book':{const b=selectedBook();if(b)renameBookModal(b.id);return;}
+case 'delete-selected-book':{const b=selectedBook();if(b)deleteBookModal(b.id);return;}
+case 'rename-active-chapter':{const b=selectedBook();if(!b)return;const ch=getActiveChapter(b.id);if(ch)renameChapterModal(b.id,ch.id);return;}
 case 'open-editor':openEditor();return;
 case 'open-ai-float':openFloatingAi({tab:'translate'});return;case 'focus':state.focus=!state.focus;render();return;
 case 'layout-paragraphs':if(state.editorLayout!=='paragraphs'){state.editorLayout='paragraphs';render();}return;
@@ -1595,12 +1954,382 @@ case 'export-docx-my':exportManuscriptDocx(false);return;
 case 'export-docx-bi':exportManuscriptDocx(true);return;
 case 'export-txt-my':exportManuscriptTxt(false);return;
 case 'export-txt-bi':exportManuscriptTxt(true);return;
-case 'cycle-status':{const b=selectedBook(),order=['Draft','In progress','Complete'];b.status=order[(order.indexOf(b.status)+1)%order.length];b.updated='Just now';saveData();render();showToast('Status: '+b.status);return;}case 'editor-settings':openEditor();return;}}
+case 'cycle-status':{const b=selectedBook(),order=['Draft','In progress','Complete'];b.status=order[(order.indexOf(b.status)+1)%order.length];b.updated='Just now';saveData();render();showToast('Status: '+b.status);return;}case 'editor-settings':openEditor();return;
+case 'open-account':openAccountModal();return;
+case 'login-google':loginWithGoogle();return;
+case 'logout-google':logoutGoogle();return;}}
+
+function googleIconSvg(size=16){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="flex:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>`;
+}
+
+function updateUserUi(){
+  const avSlot=$('#userAvatarSlot'), txtSlot=$('#userTxtSlot'), chip=$('#userAuthChip');
+  if(!avSlot||!txtSlot)return;
+  const u=state.currentUser;
+  if(u){
+    const initials=(u.displayName||u.email||'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    if(u.photoURL){
+      avSlot.style.background='transparent';
+      avSlot.innerHTML=`<img src="${escapeHtml(u.photoURL)}" alt="Avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
+    }else{
+      avSlot.style.background='linear-gradient(135deg,#9ba6ba,#5f718e)';
+      avSlot.textContent=initials;
+    }
+    txtSlot.innerHTML=`<b>${escapeHtml(u.displayName||'Google User')}</b><span><i class="status-dot"></i>${escapeHtml(u.email||'Signed In')}</span>`;
+    chip?.setAttribute('title',`Signed in as ${u.email||u.displayName} · Tap for profile`);
+  }else{
+    avSlot.style.background='var(--sidebar)';
+    avSlot.innerHTML=googleIconSvg(16);
+    txtSlot.innerHTML=`<b>Sign In</b><span><i class="status-dot" style="background:var(--soft)"></i>With Gmail</span>`;
+    chip?.setAttribute('title','Click to sign in with your Gmail account');
+  }
+}
+
+async function loginWithGoogle(){
+  if(!window.featherAuth){
+    if(window.featherAuthError){
+      showToast('Firebase error: '+(window.featherAuthError.message||'Cannot connect to Firebase. Check internet.'));
+      return;
+    }
+    showToast('Connecting to Google sign-in services... Please wait.');
+    return;
+  }
+  showToast('Connecting to Google...');
+  try{
+    const res=await window.featherAuth.signInWithGoogle();
+    const user=res.user;
+    state.currentUser={
+      uid:user.uid,
+      displayName:user.displayName||user.email?.split('@')[0]||'User',
+      email:user.email,
+      photoURL:user.photoURL
+    };
+    try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+    updateUserUi();
+    closeModal();
+    render();
+    showToast('Signed in as '+(state.currentUser.displayName||state.currentUser.email));
+  }catch(err){
+    console.error('Google sign-in error:',err);
+    if(err.code==='auth/popup-closed-by-user'){
+      showToast('Sign-in cancelled.');
+    }else if(err.code==='auth/popup-blocked'){
+      modal(
+        'Desktop Blocked Popup Window',
+        'Desktop applications block browser popups for security. You can sign in directly with your Gmail address!',
+        `<div style="font-size:12.5px;line-height:1.6;color:var(--text);padding:4px 0;">
+          <p style="margin-bottom:12px">In desktop WebView apps, browser popups are blocked by default. You have two easy ways to sign in:</p>
+          <div style="background:var(--sidebar);border:1px solid var(--rule);border-radius:10px;padding:14px;margin-bottom:12px;">
+            <strong style="color:var(--strong);display:block;margin-bottom:4px;">Option 1: Sign in with your Gmail directly (Recommended)</strong>
+            <span>Type your Gmail address and a password into the sign-in form. This uses direct HTTPS and never gets blocked by popups!</span>
+          </div>
+          <div style="background:var(--sidebar);border:1px solid var(--rule);border-radius:10px;padding:14px;">
+            <strong style="color:var(--strong);display:block;margin-bottom:6px;">Option 2: Try Redirect in this window</strong>
+            <span>Navigate to Google authentication directly in this window.</span>
+            <div style="margin-top:10px;"><button type="button" class="primary-btn" id="tryRedirectBtn">${googleIconSvg(16)} Sign in via Redirect</button></div>
+          </div>
+        </div>`,
+        'Back to Sign In'
+      );
+      $('#tryRedirectBtn')?.addEventListener('click',()=>{
+        closeModal();
+        showToast('Redirecting to Google...');
+        window.featherAuth.signInWithRedirect().catch(e=>showToast('Redirect error: '+e.message));
+      });
+    }else if(err.code==='auth/unauthorized-domain'){
+      modal(
+        'Authorize Domain in Firebase',
+        'Firebase requires authorizing this app\'s domain for Google Sign-In.',
+        `<div style="font-size:12.5px;line-height:1.6;color:var(--text)">
+          <p>To enable Google Sign-In for Feather Studio desktop:</p>
+          <ol style="margin-left:18px;margin-bottom:14px">
+            <li>Open your <a href="https://console.firebase.google.com/project/feather-translation-work/authentication/settings" target="_blank" style="color:var(--accent)">Firebase Console &rarr; Authentication &rarr; Settings</a></li>
+            <li>Click the <b>Authorized domains</b> tab</li>
+            <li>Click <b>Add domain</b> and add: <code style="background:var(--sidebar);padding:2px 6px;border-radius:4px;font-weight:bold">tauri.localhost</code></li>
+            <li>Also add <code style="background:var(--sidebar);padding:2px 6px;border-radius:4px;font-weight:bold">localhost</code> if not already present.</li>
+          </ol>
+          <p style="color:var(--muted);font-size:11.5px">Once added, try signing in again!</p>
+        </div>`,
+        'Understood'
+      );
+    }else if(err.code==='auth/operation-not-allowed'){
+      showToast('Google Sign-In is not enabled yet in your Firebase Console.');
+    }else{
+      showToast('Sign-in failed: '+(err.message||err.code));
+    }
+  }
+}
+
+async function loginWithEmail(email, password, isSignUp=false){
+  const eVal=(email||'').trim(), pVal=password||'';
+  if(!eVal || !pVal){
+    showToast('Please enter your email and password.');
+    return;
+  }
+  if(!window.featherAuth){
+    showToast('Connecting to Firebase... Please wait.');
+    return;
+  }
+  try{
+    showToast(isSignUp ? 'Creating account...' : 'Signing in...');
+    const res = isSignUp
+      ? await window.featherAuth.createUserWithEmail(eVal, pVal)
+      : await window.featherAuth.signInWithEmail(eVal, pVal);
+    const user = res.user;
+    state.currentUser = {
+      uid: user.uid,
+      displayName: user.displayName || user.email.split('@')[0],
+      email: user.email,
+      photoURL: user.photoURL
+    };
+    try{localStorage.setItem('feather-user', JSON.stringify(state.currentUser));}catch(e){}
+    updateUserUi();
+    closeModal();
+    render();
+    showToast((isSignUp ? 'Account created! Signed in as ' : 'Signed in as ') + (state.currentUser.displayName || state.currentUser.email));
+  }catch(err){
+    console.error('Email auth error:', err);
+    if(err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential'){
+      showToast('Account not found or wrong password. Click "Create Account" if you are new.');
+    }else if(err.code === 'auth/email-already-in-use'){
+      showToast('An account already exists with this email. Click "Sign In" with your password.');
+    }else if(err.code === 'auth/weak-password'){
+      showToast('Password should be at least 6 characters.');
+    }else if(err.code === 'auth/invalid-email'){
+      showToast('Please enter a valid email address.');
+    }else if(err.code === 'auth/operation-not-allowed' || err.code === 'auth/configuration-not-found'){
+      modal(
+        'Enable Email/Password in Firebase',
+        'Authentication has not been enabled yet in your Firebase project console.',
+        `<div style="font-size:12.5px;line-height:1.6;color:var(--text)">
+          <p>To enable sign-in for your users:</p>
+          <ol style="margin-left:18px;margin-bottom:14px">
+            <li>Open your <a href="https://console.firebase.google.com/project/feather-translation-work/authentication" target="_blank" style="color:var(--accent)">Firebase Console &rarr; Authentication</a></li>
+            <li>If you see a <b>Get started</b> button, click it first!</li>
+            <li>Go to the <b>Sign-in method</b> tab</li>
+            <li>Click <b>Email/Password</b> and turn ON the <b>Enable</b> toggle</li>
+            <li>Click <b>Save</b></li>
+          </ol>
+          <p style="color:var(--muted);font-size:11.5px">Once saved in Firebase, sign-in will work immediately!</p>
+        </div>`,
+        'Understood'
+      );
+    }else{
+      showToast('Auth error: ' + (err.message || err.code));
+    }
+  }
+}
+
+async function logoutGoogle(){
+  if(window.featherAuth){
+    try{await window.featherAuth.signOut();}catch(e){}
+  }
+  state.currentUser=null;
+  try{localStorage.removeItem('feather-user');}catch(e){}
+  updateUserUi();
+  closeModal();
+  render();
+  showToast('Signed out of Google account.');
+}
+
+async function saveProfileEdits(){
+  const newName=($('#profileNameInput')?.value||'').trim()||state.currentUser?.displayName||'User';
+  const preview=$('#profileAvatarPreview');
+  let newPhoto=state.currentUser?.photoURL||null;
+  if(preview && preview.dataset.newPhoto!==undefined){
+    newPhoto=preview.dataset.newPhoto||null;
+  }
+  state.currentUser.displayName=newName;
+  state.currentUser.photoURL=newPhoto;
+  try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+
+  if(window.featherAuth?.updateProfile){
+    try{
+      await window.featherAuth.updateProfile({
+        displayName:newName,
+        photoURL:(newPhoto && newPhoto.startsWith('http'))?newPhoto:undefined
+      });
+    }catch(err){
+      console.warn('Firebase updateProfile notice:',err);
+    }
+  }
+
+  updateUserUi();
+  closeModal();
+  render();
+  showToast('Profile updated!');
+}
+
+function openAccountModal(){
+  const u=state.currentUser;
+  if(u){
+    const initials=(u.displayName||u.email||'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    modal(
+      'Account Profile',
+      'Manage your display name and profile picture.',
+      `<div style="padding:6px 0 2px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:16px;">
+          <div style="position:relative;width:72px;height:72px;">
+            <div id="profileAvatarPreview" style="width:72px;height:72px;border-radius:22px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.14);background:linear-gradient(135deg,#9ba6ba,#5f718e);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700;">
+              ${u.photoURL?`<img src="${escapeHtml(u.photoURL)}" alt="Avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;"/>`:initials}
+            </div>
+            <label for="profilePhotoFile" style="position:absolute;bottom:-4px;right:-4px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.25);" title="Change photo">
+              ${icon('edit')}
+              <input type="file" id="profilePhotoFile" accept="image/*" style="display:none;"/>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <label for="profilePhotoFile" class="secondary-btn" style="height:28px;padding:0 12px;font-size:11px;cursor:pointer;">${icon('file-in')} Change Image</label>
+            <button type="button" class="secondary-btn" id="removePhotoBtn" style="height:28px;padding:0 10px;font-size:11px;${u.photoURL?'':'display:none;'}">Remove</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;margin:0 auto 16px;">
+          <div>
+            <label style="font-size:11px;font-weight:650;color:var(--muted);margin-bottom:5px;display:block">Display Name</label>
+            <input type="text" id="profileNameInput" value="${escapeHtml(u.displayName||'')}" placeholder="Enter your name" maxlength="60" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12.5px;"/>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:650;color:var(--muted);margin-bottom:5px;display:block">Email Account</label>
+            <input type="text" value="${escapeHtml(u.email||'')}" readonly disabled style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--controlborder);background:var(--hover);color:var(--muted);font-size:12.5px;cursor:not-allowed;"/>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            <button type="button" class="primary-btn" id="saveProfileBtn" style="flex:1;justify-content:center;height:38px;">Save Changes</button>
+            <button type="button" class="secondary-btn" id="modalSignOutBtn" style="color:#d94848;border-color:rgba(217,72,72,0.3);height:38px;padding:0 14px;">Sign Out</button>
+          </div>
+        </div>
+      </div>`,
+      'Close'
+    );
+    $('#modalContent .modal-actions')?.remove();
+    $('#modalForm').onsubmit=e=>{
+      e.preventDefault();
+      saveProfileEdits();
+    };
+    $('#profilePhotoFile')?.addEventListener('change',e=>{
+      const file=e.target.files?.[0];
+      if(!file)return;
+      if(file.size>3*1024*1024){
+        showToast('Please choose an image under 3MB.');
+        return;
+      }
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const dataUrl=reader.result;
+        const preview=$('#profileAvatarPreview');
+        if(preview){
+          preview.innerHTML=`<img src="${dataUrl}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;"/>`;
+          preview.dataset.newPhoto=dataUrl;
+        }
+        const remBtn=$('#removePhotoBtn');
+        if(remBtn)remBtn.style.display='inline-flex';
+      };
+      reader.readAsDataURL(file);
+    });
+    $('#removePhotoBtn')?.addEventListener('click',()=>{
+      const preview=$('#profileAvatarPreview');
+      const name=$('#profileNameInput')?.value||u.displayName||u.email||'U';
+      const init=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'U';
+      if(preview){
+        preview.innerHTML=init;
+        preview.dataset.newPhoto='';
+      }
+      $('#removePhotoBtn').style.display='none';
+      showToast('Photo removed. Click Save Changes to apply.');
+    });
+    $('#saveProfileBtn')?.addEventListener('click',saveProfileEdits);
+    $('#modalSignOutBtn')?.addEventListener('click',logoutGoogle);
+  }else{
+    modal(
+      'Sign In to Feather Studio',
+      'Sign in with your Gmail or email account to personalize your profile.',
+      `<div style="padding:6px 0 2px;">
+        <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;margin:0 auto 14px;">
+          <div>
+            <label style="font-size:11px;font-weight:650;color:var(--muted);margin-bottom:5px;display:block">Gmail / Email address</label>
+            <input type="email" id="authEmailInput" required placeholder="yourname@gmail.com" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12.5px;"/>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:650;color:var(--muted);margin-bottom:5px;display:block">Password</label>
+            <input type="password" id="authPassInput" required placeholder="Password (min 6 characters)" style="width:100%;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12.5px;"/>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:6px;">
+            <button type="button" class="primary-btn" id="emailSignInBtn" style="flex:1;justify-content:center;height:38px;">Sign In</button>
+            <button type="button" class="secondary-btn" id="emailSignUpBtn" style="flex:1;justify-content:center;height:38px;">Create Account</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;max-width:340px;margin:14px auto;color:var(--soft);font-size:11px;">
+          <div style="flex:1;height:1px;background:var(--rule);"></div>
+          <span>or continue with</span>
+          <div style="flex:1;height:1px;background:var(--rule);"></div>
+        </div>
+        <button type="button" class="google-signin-btn" id="modalGoogleSignInBtn" style="width:100%;max-width:340px;margin:0 auto;display:flex;">
+          ${googleIconSvg(18)}
+          <span>Google Account</span>
+        </button>
+      </div>`,
+      'Close'
+    );
+    $('#modalContent .modal-actions')?.remove();
+    $('#modalForm').onsubmit=e=>{
+      e.preventDefault();
+      loginWithEmail($('#authEmailInput')?.value,$('#authPassInput')?.value,false);
+    };
+    $('#emailSignInBtn')?.addEventListener('click',()=>{
+      loginWithEmail($('#authEmailInput')?.value,$('#authPassInput')?.value,false);
+    });
+    $('#emailSignUpBtn')?.addEventListener('click',()=>{
+      loginWithEmail($('#authEmailInput')?.value,$('#authPassInput')?.value,true);
+    });
+    $('#modalGoogleSignInBtn')?.addEventListener('click',loginWithGoogle);
+  }
+}
+
+function initAuthListener(){
+  if(!window.featherAuth)return;
+  window.featherAuth.getRedirectResult().then(res=>{
+    if(res && res.user){
+      state.currentUser={
+        uid:res.user.uid,
+        displayName:res.user.displayName||res.user.email?.split('@')[0]||'User',
+        email:res.user.email,
+        photoURL:res.user.photoURL
+      };
+      try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+      updateUserUi();
+      render();
+      showToast('Signed in as '+(state.currentUser.displayName||state.currentUser.email));
+    }
+  }).catch(()=>{});
+
+  window.featherAuth.onAuthStateChanged(user=>{
+    if(user){
+      state.currentUser={
+        uid:user.uid,
+        displayName:user.displayName||user.email?.split('@')[0]||'User',
+        email:user.email,
+        photoURL:user.photoURL
+      };
+      try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+    }else{
+      state.currentUser=null;
+      try{localStorage.removeItem('feather-user');}catch(e){}
+    }
+    updateUserUi();
+    if(state.page==='settings')renderSettings();
+  });
+}
+
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(a){action(a.dataset.action);return;}const nav=e.target.closest('.nav-item[data-page]');if(nav){state.page=nav.dataset.page;state.focus=false;closeFloatingAi();render();return;}});
 $('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});
 document.addEventListener('keydown',e=>{const ctrl=e.ctrlKey||e.metaKey;if(e.key==='Escape'){closeModal();if(state.focus){state.focus=false;render();}}if(ctrl&&e.key.toLowerCase()==='k'){e.preventDefault();if(state.page!=='projects'){state.page='projects';render();}$('#bookSearch')?.focus();}if(ctrl&&e.key.toLowerCase()==='n'){e.preventDefault();newBook();}});
 if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(state.theme==='system')applyTheme();});
-activateIcons();render();
+activateIcons();
+render();
+$('#userAuthChip')?.addEventListener('click',openAccountModal);
+$('#userAuthChip')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAccountModal();}});
+window.addEventListener('feather-auth-ready',initAuthListener);
+if(window.featherAuth)initAuthListener();
 if(isTauriApp()){
   tauriReadWorkspace().then(diskRaw=>{
     const diskData=applyWorkspacePayload(diskRaw);
