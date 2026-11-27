@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FEATHER · Translation Studio</title>
+  <meta name="color-scheme" content="normal" />
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", "Noto Sans Myanmar", sans-serif;
+      --font-myanmar: "Myanmar Text", "Noto Sans Myanmar", "Pyidaungsu", sans-serif;
+      --font-signature: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive;
+      --stage: #d9dde5; --stage-glow: #edf0f5;
+      --surface: #ffffff; --sidebar:#f5f6f8; --inspector:#fafafb; --titlebar:#f7f8fa;
+      --text:#222630; --strong:#151820; --muted:#818894; --soft:#9da4ae; --rule:#e8eaf0;
+      --hover:#eceef3; --active:#e5ebfa; --accent:#4477d6; --accent-deep:#315fb7; --accent-tint:#edf3ff;
+      --control:#ffffff; --controlborder:#dce0e7; --chip:#f0f2f5;
+      --shadow: 0 28px 75px rgba(30,38,60,.24), 0 4px 16px rgba(30,38,60,.09);
+      --cover-ink:#edf0ee; --cover-stroke:#dfe3e7; --positive:#409369; --warn:#c67d22;
+    }
+    html[data-theme="dark"] {
+      --stage:#11141a; --stage-glow:#252a32;
+      --surface:#1d2026; --sidebar:#24282f; --inspector:#22262c; --titlebar:#25292f;
+      --text:#e2e5eb; --strong:#f3f5f9; --muted:#949ca9; --soft:#7b8594; --rule:#343941;
+      --hover:#333944; --active:#34435c; --accent:#8cabec; --accent-deep:#b5c9f6; --accent-tint:#29364c;
+      --control:#2b3038; --controlborder:#414852; --chip:#303640;
+      --shadow: 0 35px 90px rgba(0,0,0,.45), 0 4px 16px rgba(0,0,0,.19);
+      --cover-ink:#262d34; --cover-stroke:#373d45; --positive:#81c49f; --warn:#e8ab58;
+    }
+    html[data-theme="pink-light"] {
+      --stage:#f2dfe6; --stage-glow:#fbf1f5;
+      --surface:#fff6f9; --sidebar:#fbe9f0; --inspector:#fdf0f5; --titlebar:#fcecf2;
+      --text:#33242b; --strong:#21141a; --muted:#8c6d7b; --soft:#a98d99; --rule:#eedce4;
+      --hover:#f7e7ee; --active:#f6dce7; --accent:#c95686; --accent-deep:#9e3763; --accent-tint:#fcebf2;
+      --control:rgba(255,255,255,.92); --controlborder:#e8cfd9; --chip:#f7e8ef;
+      --shadow: 0 28px 75px rgba(130,55,88,.18), 0 4px 16px rgba(130,55,88,.07);
+      --cover-ink:#fdf6f9; --cover-stroke:#ebd6df; --positive:#3d8f6b; --warn:#c67d22;
+    }
+    html[data-theme="pink-dark"] {
+      --stage:#191216; --stage-glow:#2d1e26;
+      --surface:#24181f; --sidebar:#2c1d26; --inspector:#281a22; --titlebar:#2f1f29;
+      --text:#f0e3e9; --strong:#fbf4f7; --muted:#b59aa6; --soft:#8f7581; --rule:#47333e;
+      --hover:#47333e; --active:#583849; --accent:#f094bb; --accent-deep:#fbc3db; --accent-tint:#452c39;
+      --control:rgba(49,35,43,.92); --controlborder:#5d4351; --chip:#47333e;
+      --shadow: 0 35px 90px rgba(0,0,0,.52), 0 4px 16px rgba(0,0,0,.25);
+      --cover-ink:#33232b; --cover-stroke:#4d3843; --positive:#81c49f; --warn:#e8ab58;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin:0; min-height:100%; font-family:var(--font); color:var(--text); }
+    body { background: radial-gradient(ellipse at 15% 0%,var(--stage-glow),transparent 49%),var(--stage); overflow:hidden; }
+    button, input, textarea, select { font:inherit; }
+    button {cursor:pointer; color:inherit;}
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 28%,transparent); outline-offset:2px; }
+    svg { display:block; width:18px; height:18px; flex:none; }
+    .app-shell {position:absolute; inset:0; width:100%; height:100%; max-width:none; margin:0; border:0; box-shadow:none; background:var(--surface); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-radius:0; overflow:hidden; display:flex; flex-direction:column; min-height:0;}
+    .windowbar { height:48px; background:var(--titlebar); border-bottom:1px solid var(--rule); display:flex; flex:none; align-items:center; position:relative; padding:0 19px; user-select:none; }
+    .window-center { position:absolute; left:50%; transform:translateX(-50%); display:flex; gap:8px; align-items:center; font-size:12px; letter-spacing:.015em; color:var(--muted); font-weight:620; }
+    .window-center svg { width:14px; height:14px; opacity:.72; }
+    .window-right {margin-left:auto; display:flex; align-items:center; gap:8px; color:var(--soft); font-size:10px; font-weight:700; letter-spacing:.105em;}
+    .preview-pill {display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid var(--rule); border-radius:99px; background:color-mix(in srgb,var(--surface) 68%,transparent); text-transform:uppercase; }
+    .preview-pill .dot {width:6px;height:6px;background:var(--positive);border-radius:50%;}
+    .app-body {display:grid; grid-template-columns:228px minmax(0,1fr) 284px; flex:1; min-height:0; transition:grid-template-columns .2s ease;}
+    .app-body.inspector-hidden {grid-template-columns:228px minmax(0,1fr) 0px;}
+    .app-body.focus-active {grid-template-columns:0px minmax(0,1fr) 0px;}
+    .sidebar {background:var(--sidebar); border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+    .sidebar-top {display:flex;align-items:center;gap:11px;padding:21px 19px 17px;}
+    .lune-icon {width:34px;height:34px;border-radius:10px;background:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 80%,#000);display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14);flex:none;}
+    .lune-icon svg {width:17px;height:17px;}
+    .brand-title {
+      font-family: var(--font-signature);
+      font-size: 27px;
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      line-height: 1.02;
+      color: var(--strong);
+      transform: rotate(-1.5deg);
+      transform-origin: left center;
+      text-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .brand-sub {font-size:9px;font-weight:650;letter-spacing:.11em;margin-top:4px;color:var(--muted);text-transform:uppercase;}
+    .navscroll {min-height:0;overflow:auto;padding:0 10px 15px;scrollbar-width:thin;}
+    .nav-heading {font-size:10px;font-weight:740;letter-spacing:.09em;color:var(--soft);padding:20px 12px 9px;text-transform:uppercase;}
+    .nav-heading.first {padding-top:7px;}
+    .nav-item {height:37px;display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;text-align:left;padding:0 12px;border-radius:8px;color:var(--text);font-size:12.5px; font-weight:520; margin-bottom:2px; }
+    .nav-item svg { width:17px;height:17px;color:var(--muted);stroke-width:1.75;}
+    .nav-item:hover{background:var(--hover)}
+    .nav-item.active{background:var(--active);color:var(--accent-deep);font-weight:670;}
+    .nav-item.active svg{color:var(--accent-deep)}
+    .side-bottom {padding:13px 12px 16px;border-top:1px solid var(--rule);}
+    .workspace-chip {display:flex;gap:10px;padding:10px 8px 0;align-items:center;}
+    .user-avatar {width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#9ba6ba,#5f718e);display:grid;place-items:center;color:white;font-weight:640;font-size:11px;}
+    .user-txt b {display:block;font-size:11.5px;font-weight:680;color:var(--strong)}
+    .user-txt span {display:block;margin-top:3px;color:var(--muted);font-size:10.5px;}
+    .status-dot {width:7px;height:7px;border-radius:50%;background:var(--positive);display:inline-block;margin-right:4px;}
+    .main { display:flex;flex-direction:column;min-width:0; min-height:0;background:var(--surface); }
+    .main-toolbar {height:79px;padding:16px 30px 15px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:16px;flex:none;}
+    .main-headings {flex:1;min-width:0;}
+    .eyebrow {font-size:10px;color:var(--muted);font-weight:650;letter-spacing:.04em;display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+    .eyebrow svg {width:12px;height:12px;}
+    h1 {font-size:22px;letter-spacing:-.75px;line-height:1.15;margin:0;color:var(--strong);font-weight:720;}
+    .toolbar-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+    .search-field {height:33px;width:188px;display:flex;align-items:center;gap:8px;background:var(--sidebar);border:1px solid var(--rule);border-radius:8px;padding:0 10px;color:var(--muted);transition:border-color .15s, width .15s;}
+    .search-field:focus-within {border-color:var(--accent);width:214px;}
+    .search-field svg {width:15px;height:15px;}
+    .search-field input {background:none;outline:none;border:0;min-width:0;width:100%;color:var(--text);font-size:12px;}
+    .search-field input::placeholder {color:var(--soft);}
+    kbd {white-space:nowrap;color:var(--soft);font-size:10px;font-family:inherit;}
+    .segmented {background:var(--sidebar);padding:3px;border:1px solid var(--rule);border-radius:9px;display:flex;align-items:center;gap:1px;}
+    .segmented button {width:28px;height:26px;display:grid;place-items:center;border:0;background:transparent;border-radius:6px;color:var(--muted);}
+    .segmented button.on {background:var(--control);color:var(--strong);box-shadow:0 1px 4px rgba(0,0,0,.09);}
+    .segmented svg {width:15px;height:15px;}
+    .icon-btn {background:transparent;border:1px solid var(--rule);height:33px;width:33px;display:grid;place-items:center;border-radius:8px;color:var(--muted);}
+    .icon-btn:hover,.secondary-btn:hover{background:var(--hover);color:var(--text)}
+    .icon-btn svg {width:16px;height:16px;}
+    .primary-btn {height:34px;padding:0 14px;background:var(--accent);color:#fff;border:1px solid var(--accent-deep);border-radius:8px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:660;white-space:nowrap;box-shadow:0 1px 2px rgba(32,63,115,.14);}
+    .primary-btn:hover {background:var(--accent-deep);}
+    .primary-btn svg {width:15px;height:15px;}
+    .secondary-btn {height:33px;padding:0 12px;background:var(--control);border:1px solid var(--controlborder);border-radius:8px;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;white-space:nowrap;}
+    .secondary-btn svg {width:15px;height:15px;}
+    .contents {min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;flex:1;}
+    .library-content {padding:23px 30px 36px;max-width:1150px;margin:0 auto;width:100%;}
+    .section-row {display:flex;align-items:center;justify-content:space-between;margin:0 0 18px;gap:20px;}
+    .section-title{font-size:12px;letter-spacing:-.1px;color:var(--strong);font-weight:680;}
+    .section-meta{font-size:11px;color:var(--muted);margin-top:4px;}
+    .sort-button {display:inline-flex;align-items:center;gap:7px;color:var(--muted);background:none;border:0;padding:5px;font-size:11px;}
+    .sort-button svg{width:13px;height:13px;}
+    .table-card {border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface);}
+    .table-head{height:36px;display:grid;grid-template-columns:minmax(260px,1.65fr) 105px 114px 95px 22px;padding:0 17px;gap:10px;background:var(--sidebar);align-items:center;font-size:9.5px;font-weight:730;color:var(--soft);letter-spacing:.065em;text-transform:uppercase;}
+    .book-row {display:grid;grid-template-columns:minmax(260px,1.65fr) 105px 114px 95px 22px;gap:10px;align-items:center;min-height:81px;padding:9px 17px;border-top:1px solid var(--rule);cursor:pointer;position:relative;transition:background .12s;}
+    .book-row:first-of-type {border-top:none;}
+    .book-row:hover {background:var(--sidebar);}
+    .book-row.selected {background:var(--accent-tint);}
+    .book-main {display:flex;gap:13px;align-items:center;min-width:0;}
+    .small-cover {flex:none;width:41px;height:59px;border-radius:3px 5px 5px 3px;box-shadow:2px 2px 5px rgba(0,0,0,.12);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;text-align:center;}
+    .small-cover::before {content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(0,0,0,.17);}
+    .small-cover span {z-index:1;font-family:Georgia,serif;font-size:7px;text-transform:uppercase;line-height:1.22;letter-spacing:.035em;color:var(--book-ink,white);}
+    .book-details {min-width:0;}
+    .book-title {font-size:12.5px;font-weight:680;color:var(--strong);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .book-subtitle {font-size:11px;color:var(--muted);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .book-td {font-size:11.5px;color:var(--muted);}
+    .status-label{color:var(--muted);font-size:10.5px;display:inline-flex;align-items:center;gap:6px;}
+    .status-label i{width:7px;height:7px;background:#86a2d4;border-radius:50%;display:inline-block;}
+    .status-label.draft i{background:#b4a58b;} .status-label.complete i{background:#7cb29b;}
+    .book-chevron {color:var(--soft);width:15px;height:15px;}
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:270px;color:var(--muted);font-size:12px;gap:8px;border:1px dashed var(--rule);border-radius:12px;}
+    .empty-state svg{width:24px;height:24px;}
+    .grid-books {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 21px;align-items:start;}
+    .grid-item {border:1px solid transparent;border-radius:12px;padding:12px;min-width:0;cursor:pointer;transition:background .15s,border-color .15s;}
+    .grid-item:hover{background:var(--sidebar)} .grid-item.selected {background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 19%,transparent);}
+    .poster-cover {width:100%;aspect-ratio:2/3;max-height:260px;border-radius:3px 7px 7px 3px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:21px 12px 17px;overflow:hidden;box-shadow:4px 5px 15px rgba(17,20,31,.15),1px 1px 0 rgba(255,255,255,.12) inset;}
+    .poster-cover:before {content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(255,255,255,.06),transparent);}
+    .poster-cover:after {content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.22);pointer-events:none;}
+    .poster-top,.poster-bottom {position:relative;z-index:1;font-family:Georgia,serif;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--book-ink,white);opacity:.72;}
+    .poster-title {position:relative;z-index:1;font-family:Georgia,"Times New Roman",serif;font-size:clamp(16px,1.55vw,25px);line-height:1.2;letter-spacing:-.4px;color:var(--book-ink,white);max-width:100%;font-weight:550;}
+    .poster-mark {width:42px;height:1px;background:var(--book-ink,white);opacity:.55;margin:12px auto 0;}
+    .grid-item-name {font-size:12px;font-weight:700;line-height:1.4;color:var(--strong);margin-top:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .grid-item-meta{font-size:11px;color:var(--muted);margin-top:5px;}
+    .inspector {background:var(--inspector);border-left:1px solid var(--rule);overflow:hidden;min-width:0;display:flex;flex-direction:column;}
+    .inspector-titlebar {height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 19px;border-bottom:1px solid var(--rule);flex:none;}
+    .inspector-title {font-size:12px;color:var(--strong);font-weight:700;}
+    .inspector-sub{font-size:10px;color:var(--soft);margin-top:3px;}
+    .plain-icon{padding:5px;background:none;border:0;color:var(--soft);border-radius:5px;}
+    .plain-icon:hover{background:var(--hover);color:var(--text)} .plain-icon svg{width:17px;height:17px;}
+    .inspector-scroll{overflow:auto;min-height:0;flex:1;padding:24px 20px 30px;scrollbar-width:thin;}
+    .inspector-cover {width:114px;aspect-ratio:2/3;box-shadow:4px 7px 16px rgba(20,25,35,.19);margin:0 auto 20px;border-radius:3px 6px 6px 3px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;}
+    .inspector-cover:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:rgba(0,0,0,.19);}
+    .inspector-cover span{font-family:Georgia,serif;font-size:15px;color:var(--book-ink,white);line-height:1.35;}
+    .inspector-booktitle {font-size:15px;font-weight:740;line-height:1.35;text-align:center;color:var(--strong);}
+    .inspector-author {color:var(--muted);font-size:11px;text-align:center;margin:7px 0 20px;}
+    .inspector-primary {width:100%;justify-content:center;margin-bottom:18px;}
+    .inspector-group{padding:18px 0;border-top:1px solid var(--rule);}
+    .inspector-group h3 {font-size:10px;text-transform:uppercase;letter-spacing:.085em;color:var(--soft);margin:0 0 15px;font-weight:780;}
+    .kv {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:12px 0;font-size:11px;}
+    .kv span:first-child{color:var(--muted);} .kv strong{font-weight:620;color:var(--text);text-align:right;}
+    .inspector-chapter{display:flex;gap:8px;align-items:center;padding:7px 0;font-size:11px;color:var(--muted);}
+    .inspector-chapter svg {width:13px;height:13px;}
+    .footer-note {font-size:10.5px;color:var(--soft);border-top:1px solid var(--rule);padding-top:17px;line-height:1.7;}
+    .notice-strip {margin-top:28px;border:1px solid var(--rule);border-radius:10px;padding:13px 15px;background:var(--sidebar);display:flex;align-items:center;gap:11px;font-size:11px;color:var(--muted);line-height:1.5;}
+    .notice-strip svg {width:18px;height:18px;color:var(--soft);}
+    .editor-content {height:100%;display:flex;flex-direction:column;min-height:0;}
+    .chapter-toolbar {flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:12px 24px;background:var(--surface);flex-wrap:wrap;}
+    .chapter-label{display:flex;align-items:center;gap:11px;min-width:0;}
+    .chapter-label .chapter-indicator{width:30px;height:30px;background:var(--sidebar);border:1px solid var(--rule);display:grid;place-items:center;border-radius:8px;color:var(--muted);}
+    .chapter-indicator svg{width:15px;height:15px;}
+    .chapter-name{font-size:12px;font-weight:690;color:var(--strong);}
+    .chapter-desc{font-size:10px;color:var(--muted);margin-top:3px;}
+    .editor-scroll{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin;padding:0 28px 52px;}
+    .editor-colhead{display:grid;grid-template-columns:1fr 1fr;gap:22px;position:sticky;top:0;background:var(--surface);z-index:2;border-bottom:1px solid var(--rule);padding:20px 0 13px;}
+    .col-caption{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:720;color:var(--strong);}
+    .col-caption span{font-weight:500;color:var(--muted);font-size:10px;}
+    .pair {display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:stretch;}
+    .text-panel {position:relative;min-width:0;padding:8px 11px 11px 31px;border-radius:9px;transition:background .12s;}
+    .text-panel:hover{background:var(--sidebar)}
+    .para-num {position:absolute;top:14px;left:8px;color:var(--soft);font-size:9px;font-variant-numeric:tabular-nums;}
+    .source-text,.target-text{font-family:Georgia,"Iowan Old Style",serif;font-size:14.5px;line-height:1.95;color:var(--text);outline:none;white-space:pre-wrap;overflow-wrap:anywhere;min-height:55px;}
+    .target-text{font-family:var(--font-myanmar);font-size:14px;line-height:2.1;}
+    .target-text:focus{outline:none;}
+    .text-panel:focus-within {background:var(--accent-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 23%,transparent);}
+    .glossary-hit {display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;background:var(--accent-tint);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);color:var(--accent-deep);font-size:10px;font-weight:650;margin:8px 4px 0 0;}
+    .para-meta-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap;}
+    .para-status-pill {font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);background:var(--sidebar);color:var(--muted);}
+    .para-status-pill.reviewed {color:var(--accent-deep);background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 26%,transparent);}
+    .para-status-pill.final {color:var(--positive);background:color-mix(in srgb,var(--positive) 12%,transparent);border-color:color-mix(in srgb,var(--positive) 30%,transparent);}
+    .para-note-box {margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--sidebar);border:1px dashed var(--controlborder);font-size:11px;color:var(--text);line-height:1.55;}
+    .para-footnote-box {margin-top:6px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 8%,var(--sidebar));border-left:3px solid var(--accent);font-size:11px;color:var(--text);line-height:1.55;}
+    .editor-layout-switch {display:flex;align-items:center;gap:2px;border:1px solid var(--rule);border-radius:8px;padding:3px;background:var(--sidebar);}
+    .editor-layout-switch button {border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:620;padding:6px 10px;border-radius:6px;white-space:nowrap;}
+    .editor-layout-switch button.active {background:var(--control);color:var(--strong);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+    .chapter-toolbar-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .col-caption .col-label {display:flex;align-items:center;gap:7px;color:var(--strong);font-weight:720;font-size:11px;}
+    .col-caption .col-note {color:var(--muted);font-size:10px;font-weight:500;}
+    .col-caption .view-only-button {height:26px;width:27px;border:1px solid var(--rule);background:var(--control);border-radius:7px;display:grid;place-items:center;color:var(--muted);padding:0;}
+    .col-caption .view-only-button:hover{color:var(--accent-deep);background:var(--accent-tint);}
+    .col-caption .view-only-button svg{width:14px;height:14px;}
+    .editor-scroll.read-english .editor-colhead,.editor-scroll.read-myanmar .editor-colhead {grid-template-columns:minmax(0,1fr);}
+    .editor-scroll.read-english .pair,.editor-scroll.read-myanmar .pair {grid-template-columns:minmax(0,1fr);}
+    .editor-scroll.read-english .pair .text-panel:nth-child(2),.editor-scroll.read-myanmar .pair .text-panel:nth-child(1){display:none;}
+    .split-view-button {height:27px;padding:0 9px;border:1px solid var(--rule);background:var(--control);border-radius:7px;display:inline-flex;align-items:center;gap:5px;color:var(--text);font-size:10px;font-weight:620;}
+    .split-view-button:hover{background:var(--hover);}
+    .split-view-button svg{width:14px;height:14px;}
+    .editor-scroll.continuous-editor {display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;}
+    .continuous-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;flex:1;min-height:0;padding:16px 0 0;}
+    .continuous-pane {min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;border-radius:8px;}
+    .continuous-source,.continuous-target {display:block;width:100%;height:100%;min-height:0;resize:none;border:0;outline:none;background:transparent;color:var(--text);padding:12px 11px 22px;white-space:pre-wrap;}
+    .continuous-source {font-family:Georgia,"Iowan Old Style",serif;font-size:14.5px;line-height:1.95;}
+    .continuous-target {font-family:var(--font-myanmar);font-size:14px;line-height:2.1;}
+    .continuous-target:focus {background:var(--accent-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 23%,transparent);}
+    .continuous-pane.source-pane {background:color-mix(in srgb,var(--sidebar) 28%,var(--surface));}
+    .continuous-pane.target-pane {background:color-mix(in srgb,var(--sidebar) 45%,var(--surface));}
+    .continuous-editor.read-english .continuous-columns,.continuous-editor.read-myanmar .continuous-columns{grid-template-columns:minmax(0,1fr);}
+    .continuous-editor.read-english .target-pane,.continuous-editor.read-myanmar .source-pane{display:none;}
+    .editor-bottom-status{flex:none;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding:8px 27px;font-size:10px;color:var(--muted);background:var(--surface);}
+    .editor-bottom-status .save-dot{display:inline-block;width:6px;height:6px;background:var(--positive);border-radius:50%;margin-right:7px;}
+    .focus-active .main-toolbar {height:46px;min-height:46px;padding:0 20px;justify-content:space-between;gap:12px;}
+    .focus-active .focus-heading {min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .focus-active .chapter-toolbar {display:none;}
+    .focus-active .editor-scroll {max-width:none;width:100%;margin:0;padding:0 18px 20px;}
+    .settings-content{padding:29px 34px;max-width:760px;width:100%;margin:0 auto;}
+    .settings-heading{font-size:12px;font-weight:720;color:var(--strong);margin:13px 0 14px;}
+    .settings-box{border:1px solid var(--rule);border-radius:11px;overflow:hidden;background:var(--surface);}
+    .setting-row{min-height:72px;display:flex;align-items:center;gap:18px;padding:17px 18px;border-bottom:1px solid var(--rule);justify-content:space-between;}
+    .setting-row:last-child{border-bottom:none;}
+    .setting-title{font-size:12px;font-weight:660;color:var(--strong);}
+    .setting-info{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;max-width:440px;}
+    .theme-options{display:flex;gap:5px;background:var(--sidebar);padding:4px;border-radius:9px;border:1px solid var(--rule);}
+    .theme-options button {font-size:11px;border:0;border-radius:6px;padding:8px 13px;background:none;color:var(--muted);}
+    .theme-options button.active{background:var(--control);color:var(--strong);box-shadow:0 1px 4px rgba(0,0,0,.09);font-weight:650;}
+    .toggle {width:37px;height:23px;border-radius:99px;background:var(--accent);border:0;position:relative;flex:none;}
+    .toggle:after{content:"";position:absolute;right:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .2s;}
+    .toggle.off{background:#9ca2ab}.toggle.off:after{transform:translateX(-14px)}
+    .modal-backdrop{position:absolute;inset:48px 0 0;background:rgba(17,22,30,.29);display:none;justify-content:center;align-items:center;z-index:10;backdrop-filter:blur(3px);}
+    .modal-backdrop.open{display:flex;}
+    .modal{background:var(--surface);border:1px solid var(--rule);box-shadow:0 24px 75px rgba(0,0,0,.24);border-radius:15px;width:min(520px,calc(100vw - 48px));max-height:calc(100vh - 96px);overflow-y:auto;padding:24px;position:relative;}
+    .modal h2{font-size:17px;letter-spacing:-.35px;color:var(--strong);margin:0 0 7px;}
+    .modal p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 18px;}
+    .modal label{font-size:11px;font-weight:680;color:var(--text);display:block;margin:14px 0 6px;}
+    .modal input,.modal textarea,.modal select{display:block;width:100%;padding:10px 12px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);border-radius:8px;font-size:12px;}
+    .modal input,.modal select{height:38px;padding:0 12px;}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;}
+    .modal .modal-close{position:absolute;right:19px;top:17px;color:var(--muted);background:none;border:0;padding:5px;}
+    .modal .modal-close svg{width:17px;height:17px;}
+    .toast{position:absolute;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#2d3541;color:#fff;padding:12px 16px;border-radius:11px;font-size:12px;box-shadow:0 10px 25px #0004;transition:opacity .18s, transform .18s;z-index:20;max-width:460px;text-align:center;}
+    .toast.visible{opacity:1;transform:translate(-50%,0);}
+    .app-shell.compact .book-row{min-height:65px;}.app-shell.compact .small-cover{height:47px;width:33px;}
+    .ai-float-card{position:absolute;right:26px;bottom:52px;width:min(430px,calc(100vw - 36px));max-height:calc(100vh - 130px);overflow-y:auto;background:var(--surface);border:1px solid var(--controlborder);box-shadow:0 22px 60px rgba(17,22,30,.28),0 4px 16px rgba(0,0,0,.1);border-radius:15px;padding:18px;z-index:15;display:none;flex-direction:column;gap:12px;backdrop-filter:blur(16px);}
+    .ai-float-card.open{display:flex;}
+    .ai-float-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:10px;}
+    .ai-float-title{font-size:13px;font-weight:720;color:var(--strong);display:flex;align-items:center;gap:7px;}
+    .ai-float-tabs{display:flex;gap:4px;background:var(--sidebar);padding:3px;border-radius:8px;border:1px solid var(--rule);}
+    .ai-float-tabs button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:620;padding:5px 10px;border-radius:6px;}
+    .ai-float-tabs button.active{background:var(--control);color:var(--strong);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+    .ai-field-label{font-size:10.5px;font-weight:680;color:var(--muted);margin-bottom:4px;display:block;}
+    .ai-select,.ai-input,.ai-textarea{width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px;}
+    .ai-select,.ai-input{height:34px;}
+    .ai-textarea{line-height:1.65;resize:vertical;}
+    .qa-item{padding:10px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--sidebar);margin-bottom:8px;font-size:11.5px;line-height:1.5;}
+    .qa-badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:700;margin-right:6px;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);}
+    @media(max-width:980px){.app-body{grid-template-columns:68px minmax(0,1fr) 0px;}.sidebar-top .brand-copy,.nav-heading,.nav-item span,.user-txt{display:none;}.nav-item{justify-content:center;padding:0;}.inspector{display:none;}}
+  </style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <div class="windowbar">
+    <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.0 · Publishing Studio</span></div>
+  </div>
+  <div class="app-body" id="appBody">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <div class="lune-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg></div>
+        <div class="brand-copy"><div class="brand-title">Feather</div><div class="brand-sub">Translation studio</div></div>
+      </div>
+      <div class="navscroll">
+        <div class="nav-heading first">Workspace</div>
+        <button class="nav-item active" data-page="projects"><svg data-icon="library"></svg><span>Projects</span></button>
+        <button class="nav-item" data-page="teams"><svg data-icon="users"></svg><span>Teams</span></button>
+        <button class="nav-item" data-page="assignments"><svg data-icon="clipboard"></svg><span>Assignments</span></button>
+        <button class="nav-item" data-page="reports"><svg data-icon="chart"></svg><span>Reports</span></button>
+        <button class="nav-item" data-page="announcements"><svg data-icon="bell"></svg><span>Announcements</span></button>
+        <button class="nav-item" data-page="office"><svg data-icon="building"></svg><span>Office</span></button>
+        <div class="nav-heading">Translation Tools</div>
+        <button class="nav-item" data-page="import"><svg data-icon="file-in"></svg><span>Import &amp; Alignment</span></button>
+        <button class="nav-item" data-page="export"><svg data-icon="file-out"></svg><span>Export</span></button>
+        <button class="nav-item" data-page="glossary"><svg data-icon="book-open"></svg><span>Glossary Terms</span></button>
+        <div class="nav-heading">Application</div>
+        <button class="nav-item" data-page="backup"><svg data-icon="database"></svg><span>Backup &amp; Restore</span></button>
+        <button class="nav-item" data-page="settings"><svg data-icon="settings"></svg><span>Settings</span></button>
+      </div>
+      <div class="side-bottom">
+        <div class="workspace-chip"><div class="user-avatar">LW</div><div class="user-txt"><b>Local Workspace</b><span><i class="status-dot"></i>v0.2.0 Auto-Save Ready</span></div></div>
+      </div>
+    </aside>
+    <main class="main" id="mainRegion">
+      <div class="main-toolbar" id="mainToolbar"></div>
+      <div class="contents" id="pageContent"></div>
+    </main>
+    <aside class="inspector" id="inspector" aria-label="Book inspector">
+      <div class="inspector-titlebar"><div><div class="inspector-title">Inspector</div><div class="inspector-sub">Selected book details</div></div></div>
+      <div class="inspector-scroll" id="inspectorContent"></div>
+    </aside>
+  </div>
+  <div class="ai-float-card" id="aiFloatCard" role="dialog" aria-label="Floating AI Translator"></div>
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true" id="modalContent"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const APP_VERSION='v0.2.0';
+const icons={
+  layers:'<path d="m12 2-9 5 9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+  library:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>',
+  chart:'<path d="M4 20V4M4 20h16M8 16v-5M12 16V7M16 16V9M20 16V5"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>',
+  building:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h2M15 7h2M7 11h2M15 11h2M9 21v-6h6v6"/>',
+  'file-in':'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 15h8m-4-4v8"/>',
+  'file-out':'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 15h8M14 12l3 3-3 3"/>',
+  sparkle:'<path d="m12 3 1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3ZM19 17l.7 2.3L22 20l-2.3.7L19 23l-.7-2.3L16 20l2.3-.7L19 17Z"/>',
+  database:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 2 4 3 9 3s9-1 9-3V5M3 12c0 2 4 3 9 3s9-1 9-3"/>',
+  settings:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a2 2 0 0 0 .4 2.2l-1.6 1.6a2 2 0 0 0-2.2-.4L14 20.2h-4l-2-1.8a2 2 0 0 0-2.2.4l-1.6-1.6A2 2 0 0 0 4.6 15L3 13v-2l1.6-2a2 2 0 0 0-.4-2.2l1.6-1.6A2 2 0 0 0 8 5.6L10 3.8h4L16 5.6a2 2 0 0 0 2.2-.4l1.6 1.6a2 2 0 0 0-.4 2.2L21 11v2Z"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 5 5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  chevron:'<path d="m9 18 6-6-6-6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  'panel-right':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  expand:'<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/><path d="m3 3 6 6M21 3l-6 6M3 21l6-6M21 21l-6-6"/>',
+  columns:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>',
+  'book-open':'<path d="M12 7c-2-2-6-3-9-2v14c3-1 7 0 9 2 2-2 6-3 9-2V5c-3-1-7 0-9 2ZM12 7v14"/>',
+  'arrow-left':'<path d="m15 18-6-6 6-6M9 12h12"/>',
+  focus:'<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  exitfocus:'<path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>',
+  close:'<path d="M18 6 6 18M6 6l12 12"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/>',
+  file:'<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  wand:'<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>'
+};
+function icon(name,cls=''){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]||icons.file}</svg>`;}
+function activateIcons(scope=document){scope.querySelectorAll('svg[data-icon]').forEach(s=>{let name=s.dataset.icon;s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.innerHTML=icons[name]||icons.file;});}
+
+/* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
+function isProbablyZawgyi(str){
+  if(!str)return false;
+  const zgPatterns=/[\u1031][\u1000-\u1021]|[\u103A][\u103B\u103C\u103D\u103E]|[\u1060-\u1097]|[\u1033\u1034]/;
+  const uniPatterns=/[\u1000-\u1021]\u103A[\u1000-\u1021]|[\u1000-\u1021]\u1031/;
+  return zgPatterns.test(str) && !uniPatterns.test(str);
+}
+function zawgyiToUnicode(input){
+  if(!input)return '';
+  let s=input;
+  const map=[
+    [/\u106A/g,'\u1009'],[/\u106B/g,'\u100A'],[/\u1090/g,'\u101B'],[/\u108F/g,'\u1014'],
+    [/\u1092/g,'\u100B'],[/\u106E/g,'\u100D\u1039\u100D'],[/\u106F/g,'\u100E\u1039\u100D'],
+    [/\u1091/g,'\u100F\u1039\u100D'],[/\u1097/g,'\u100B\u1039\u100B'],
+    [/\u1033/g,'\u102F'],[/\u1034/g,'\u1030'],[/\u103A/g,'\u1039'],
+    [/\u107D/g,'\u103B'],[/\u107E/g,'\u103C'],[/\u107F/g,'\u103C'],[/\u1080/g,'\u103C'],
+    [/\u1081/g,'\u103C'],[/\u1082/g,'\u103C'],[/\u1083/g,'\u103C'],[/\u1084/g,'\u103C'],
+    [/\u108A/g,'\u103D\u103E'],[/\u1087/g,'\u103E'],[/\u1088/g,'\u103E\u102F'],[/\u1089/g,'\u103E\u1030'],
+    [/\u1094/g,'\u1037'],[/\u1095/g,'\u1037'],[/\u1064/g,'\u1004\u103A\u1039'],
+    [/\u1039/g,'\u103A'],[/\u104E/g,'\u104E\u1004\u103A\u1038']
+  ];
+  map.forEach(([rx,rep])=>{s=s.replace(rx,rep);});
+  // Reorder pre-posed e-vowel (\u1031) and medial ra (\u103C) after base consonant
+  s=s.replace(/(\u1031)?(\u103C)?([\u1000-\u1021])/g,(m,e,r,c)=>c+(r||'')+(e||''));
+  s=s.replace(/\u103A\u103A/g,'\u103A');
+  return s;
+}
+function maybeNormalizeIncomingBurmese(text){
+  if(isProbablyZawgyi(text)){
+    return {text:zawgyiToUnicode(text),converted:true};
+  }
+  return {text,converted:false};
+}
+
+/* === BURMESE PUNCTUATION & PAGEMAKER CLEANER === */
+function normalizeBurmesePunctuation(text){
+  if(!text)return '';
+  let s=text;
+  // Convert Zawgyi if present
+  if(isProbablyZawgyi(s)) s=zawgyiToUnicode(s);
+  // Remove stray zero-width spaces / BOM
+  s=s.replace(/[\u200B\u200C\uFEFF]/g,'');
+  // Collapse multiple spaces into one
+  s=s.replace(/[ \t]{2,}/g,' ');
+  // Standardize ASCII comma/pipe used as Burmese pudma / pudgyi when adjacent to Myanmar script
+  s=s.replace(/([\u1000-\u109F])\s*,\s*/g,'$1၊ ');
+  s=s.replace(/([\u1000-\u109F])\s*\|\|\s*/g,'$1။ ');
+  s=s.replace(/([\u1000-\u109F])\s*\|\s*/g,'$1၊ ');
+  // Remove space before ၊ and ။, ensure single space after when followed by text
+  s=s.replace(/\s+([၊။])/g,'$1');
+  s=s.replace(/([၊။])([^\s\n”’"')\]])/g,'$1 $2');
+  return s.trim();
+}
+
+const samples=[
+{id:1,title:'Hudson Taylor',author:'A missionary biography',coverTitle:'Hudson Taylor',coverTop:'A LIFE OF FAITH',coverBottom:'BIOGRAPHY',color:'linear-gradient(160deg,#263e4f,#172b3e 63%,#304c57)',ink:'#e7e9de',status:'In progress',chapters:12,updated:'Today',paragraphs:284,desc:'A bilingual manuscript documenting the life and ministry of Hudson Taylor.'},
+{id:2,title:'The Normal Christian Life',author:'Christian literature',coverTitle:'The Normal Christian Life',coverTop:'READING EDITION',coverBottom:'VOLUME I',color:'linear-gradient(145deg,#a3b0ab,#71817c)',ink:'#fcfef9',status:'In progress',chapters:8,updated:'Yesterday',paragraphs:192,desc:'A contemplative book project with parallel English and Burmese text.'},
+{id:3,title:'The Spiritual Man',author:'Christian literature',coverTitle:'The Spiritual Man',coverTop:'SELECTED WORKS',coverBottom:'STUDY EDITION',color:'linear-gradient(140deg,#5b4f5e,#302b3c)',ink:'#efeaef',status:'Draft',chapters:5,updated:'Nov 20',paragraphs:75,desc:'A developing translation with chapter-aligned working notes.'},
+{id:4,title:'The Economy of God',author:'Christian literature',coverTitle:'The Economy of God',coverTop:'COLLECTED TEXTS',coverBottom:'FEATHER EDITION',color:'linear-gradient(145deg,#e1d4bf,#bcab90)',ink:'#53483d',status:'In progress',chapters:9,updated:'Nov 18',paragraphs:167,desc:'Personal study edition, organized as a bilingual manuscript.'},
+{id:5,title:'A Quiet Life',author:'Personal writing',coverTitle:'A Quiet Life',coverTop:'ESSAYS & NOTES',coverBottom:'PERSONAL SERIES',color:'linear-gradient(150deg,#b7c3c2,#809fa4)',ink:'#263c40',status:'Draft',chapters:3,updated:'Nov 12',paragraphs:43,desc:'Private writing notes and translation experiments.'},
+{id:6,title:'Collected Reflections',author:'Selected essays',coverTitle:'Collected Reflections',coverTop:'A COLLECTION',coverBottom:'ESSAYS',color:'linear-gradient(145deg,#aea4a0,#827574)',ink:'#fff7f2',status:'Complete',chapters:6,updated:'Nov 8',paragraphs:121,desc:'A completed collection preserved as a personal manuscript.'}
+];
+const paragraphs=[
+{en:'The story of Hudson Taylor is a story of faith, perseverance, and quiet dependence upon God. His early years were marked by a growing sense of purpose, even when the path before him was uncertain.',my:'ဟဒ်ဆန်တေလာ၏ ဘဝဇာတ်ကြောင်းမှာ ယုံကြည်ခြင်း၊ ဇွဲလုံ့လနှင့် ဘုရားသခင်အပေါ် တိတ်ဆိတ်စွာ အားကိုးခြင်းတို့၏ သက်သေတစ်ခုဖြစ်သည်။ သူ၏ ငယ်ရွယ်စဉ်ကာလတွင် ရှေ့ခရီးမသေချာသော်လည်း ရည်ရွယ်ချက်တစ်ခု တဖြည်းဖြည်း ထင်ရှားလာခဲ့သည်။',note:'',footnote:'',reviewStatus:'Draft'},
+{en:'He came to understand that meaningful work required more than ambition. It demanded patience, careful preparation, and a willingness to learn from difficulty.',my:'အဓိပ္ပာယ်ရှိသော အမှုတော်သည် ရည်မှန်းချက်တစ်ခုတည်းဖြင့် မပြည့်စုံကြောင်း သူနားလည်လာခဲ့သည်။ စိတ်ရှည်ခြင်း၊ သေချာစွာ ပြင်ဆင်ခြင်းနှင့် အခက်အခဲများမှ သင်ယူလိုစိတ်တို့လည်း လိုအပ်သည်။',note:'',footnote:'',reviewStatus:'Draft'},
+{en:'Each new experience became part of his education. Through ordinary circumstances, his convictions were tested and his character was gradually formed.',my:'အတွေ့အကြုံအသစ်တိုင်းသည် သူ၏ သင်ကြားမှုတစ်စိတ်တစ်ပိုင်း ဖြစ်လာခဲ့သည်။ သာမန်အခြေအနေများမှတစ်ဆင့် သူ၏ ယုံကြည်ချက်များ စမ်းသပ်ခံခဲ့ရပြီး စရိုက်လက္ခဏာလည်း တဖြည်းဖြည်း ပုံဖော်လာခဲ့သည်။',note:'',footnote:'',reviewStatus:'Draft'},
+{en:'What began in obscurity would later become a work of lasting significance. Yet its foundation was laid in the private decisions of those early days.',my:'လူမသိသူမသိ စတင်ခဲ့သော အရာသည် နောင်တစ်နေ့တွင် ကြာရှည်တည်တံ့မည့် အရေးပါသော အမှုဖြစ်လာမည်။ သို့ရာတွင် ထိုအရာ၏ အခြေခံကို ငယ်စဉ်ကာလ၏ ကိုယ်ပိုင်ဆုံးဖြတ်ချက်များက ချမှတ်ခဲ့ခြင်း ဖြစ်သည်။',note:'',footnote:'',reviewStatus:'Draft'}
+];
+
+const STORAGE_KEY='feather-studio-data';
+const TAURI_SAVE_FILE='feather-workspace.json';
+function isTauriApp(){return typeof window!=='undefined'&&Boolean(window.__TAURI__);}
+async function tauriWriteWorkspace(payloadText){
+  try{
+    const tauri=window.__TAURI__;
+    if(tauri?.core?.invoke){
+      await tauri.core.invoke('save_workspace_json',{content:payloadText});
+      return true;
+    }
+    if(tauri?.fs?.writeTextFile && tauri?.path?.appLocalDataDir){
+      const dir=await tauri.path.appLocalDataDir();
+      const fullPath=dir.endsWith('/')||dir.endsWith('\\')?dir+TAURI_SAVE_FILE:dir+'/'+TAURI_SAVE_FILE;
+      if(tauri.fs.mkdir)await tauri.fs.mkdir(dir,{recursive:true}).catch(()=>{});
+      await tauri.fs.writeTextFile(fullPath,payloadText);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+async function tauriReadWorkspace(){
+  try{
+    const tauri=window.__TAURI__;
+    if(tauri?.core?.invoke){
+      return await tauri.core.invoke('load_workspace_json');
+    }
+    if(tauri?.fs?.readTextFile && tauri?.path?.appLocalDataDir){
+      const dir=await tauri.path.appLocalDataDir();
+      const fullPath=dir.endsWith('/')||dir.endsWith('\\')?dir+TAURI_SAVE_FILE:dir+'/'+TAURI_SAVE_FILE;
+      return await tauri.fs.readTextFile(fullPath);
+    }
+  }catch(e){}
+  return null;
+}
+async function saveSnapshotToDrive(){
+  const payload=buildWorkspacePayload();
+  const stamp=new Date().toISOString().slice(0,10);
+  const filename=`feather-studio-${APP_VERSION}-${stamp}.json`;
+  if(isTauriApp() && window.__TAURI__?.core?.invoke){
+    try{
+      const savedPath=await window.__TAURI__.core.invoke('save_backup_to_drive',{filename,content:payload});
+      showToast('Saved snapshot to: '+savedPath);
+      return;
+    }catch(err){
+      showToast('R:\\ unavailable ('+err+'), downloading via browser...');
+    }
+  }
+  exportWorkspaceFile();
+}
+
+function makeDefaultChapters(bookId){
+  if(bookId===1){
+    return [
+      {id:'ch-1',title:'Chapter 1 · Beginnings',items:paragraphs.map(p=>({...p})),continuousMy:null},
+      {id:'ch-2',title:'Chapter 2 · Early Years',items:[{en:'Paste or import English paragraphs for Chapter 2 using the Import English button.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null}
+    ];
+  }
+  return [
+    {id:'ch-1',title:'Chapter 1 · Beginnings',items:paragraphs.map(p=>({en:p.en,my:'',note:'',footnote:'',reviewStatus:'Draft'})),continuousMy:null}
+  ];
+}
+function buildWorkspacePayload(){
+  return JSON.stringify({
+    version:5,
+    appVersion:APP_VERSION,
+    savedAt:new Date().toISOString(),
+    theme:state.theme,
+    books:state.books,
+    selected:state.selected,
+    chaptersByBook:state.chaptersByBook,
+    activeChapterByBook:state.activeChapterByBook,
+    assignments:state.assignments,
+    glossary:state.glossary,
+    teamMembers:state.teamMembers,
+    announcements:state.announcements,
+    officeData:state.officeData,
+    notes:state.notes,
+    aiConfig:state.aiConfig
+  },null,2);
+}
+function applyWorkspacePayload(raw){
+  if(!raw)return null;
+  const parsed=typeof raw==='string'?JSON.parse(raw):raw;
+  return parsed&&typeof parsed==='object'?parsed:null;
+}
+function loadSavedData(){
+  try{return applyWorkspacePayload(localStorage.getItem(STORAGE_KEY));}catch(e){return null;}
+}
+function saveData(){
+  const payload=buildWorkspacePayload();
+  try{localStorage.setItem(STORAGE_KEY,payload);}catch(e){}
+  if(isTauriApp())tauriWriteWorkspace(payload);
+}
+
+/* === PURE-JS OFFLINE DOCX (OOXML) IMPORTER & EXPORTER === */
+function crc32(buf){
+  let c=-1;
+  for(let i=0;i<buf.length;i++){
+    c^=buf[i];
+    for(let k=0;k<8;k++) c=(c>>>1)^(0xEDB88320&-(c&1));
+  }
+  return (c^-1)>>>0;
+}
+function buildZip(files){
+  const enc=new TextEncoder();
+  const entries=files.map(f=>{
+    const nameBytes=enc.encode(f.name);
+    const dataBytes=typeof f.data==='string'?enc.encode(f.data):f.data;
+    return {nameBytes,dataBytes,crc:crc32(dataBytes)};
+  });
+  let offset=0;
+  const localParts=[], centralParts=[];
+  entries.forEach(e=>{
+    const lh=new Uint8Array(30+e.nameBytes.length);
+    const lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+    lv.setUint32(14,e.crc,true); lv.setUint32(18,e.dataBytes.length,true); lv.setUint32(22,e.dataBytes.length,true);
+    lv.setUint16(26,e.nameBytes.length,true);
+    lh.set(e.nameBytes,30);
+    localParts.push(lh,e.dataBytes);
+
+    const ch=new Uint8Array(46+e.nameBytes.length);
+    const cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true);
+    cv.setUint32(16,e.crc,true); cv.setUint32(20,e.dataBytes.length,true); cv.setUint32(24,e.dataBytes.length,true);
+    cv.setUint16(28,e.nameBytes.length,true); cv.setUint32(42,offset,true);
+    ch.set(e.nameBytes,46);
+    centralParts.push(ch);
+    offset+=lh.length+e.dataBytes.length;
+  });
+  const centralSize=centralParts.reduce((a,b)=>a+b.length,0);
+  const eocd=new Uint8Array(22);
+  const ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);
+  ev.setUint16(8,entries.length,true); ev.setUint16(10,entries.length,true);
+  ev.setUint32(12,centralSize,true); ev.setUint32(16,offset,true);
+  return new Blob([...localParts,...centralParts,eocd],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function xmlEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getTargetExportChapters(bookId){
+  const allChs=getChapters(bookId);
+  const pick=state.exportChapterByBook?.[bookId]||'all';
+  if(pick==='all')return {chs:allChs,label:'all-chapters'};
+  const found=allChs.find(c=>c.id===pick);
+  return found?{chs:[found],label:found.id}:{chs:allChs,label:'all-chapters'};
+}
+function getCleanBurmeseParagraphs(chapter){
+  if(typeof chapter.continuousMy==='string' && chapter.continuousMy.trim().length>0){
+    return chapter.continuousMy.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  }
+  return (chapter.items||[]).map(p=>(p.my||'').trim()).filter(Boolean);
+}
+
+/* Typesetting / PageMaker-friendly export (clean body prose + optional chapter endnotes) */
+function exportTypesetDocx(){
+  const b=selectedBook(),{chs,label}=getTargetExportChapters(b.id);
+  const bodyXml=[];
+  const pXml=(text,bold=false,sizeHalfPt=24,color='')=>{
+    const rPr=(bold?'<w:b/>':'')+`<w:sz w:val="${sizeHalfPt}"/><w:szCs w:val="${sizeHalfPt}"/>`+(color?`<w:color w:val="${color}"/>`:'');
+    return `<w:p><w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
+  };
+  bodyXml.push(pXml(b.title,true,34,'1F2937'));
+  bodyXml.push('<w:p/>');
+  chs.forEach(c=>{
+    bodyXml.push(pXml(c.title,true,26,'1F2937'));
+    const chapterFootnotes=[];
+    if(typeof c.continuousMy==='string' && c.continuousMy.trim().length>0){
+      getCleanBurmeseParagraphs(c).forEach(para=>bodyXml.push(pXml(para,false,24,'111827')));
+    }else{
+      (c.items||[]).forEach(p=>{
+        const txt=(p.my||'').trim();
+        if(!txt)return;
+        if(p.footnote && p.footnote.trim()){
+          chapterFootnotes.push(p.footnote.trim());
+          bodyXml.push(pXml(`${txt} [${chapterFootnotes.length}]`,false,24,'111827'));
+        }else{
+          bodyXml.push(pXml(txt,false,24,'111827'));
+        }
+      });
+    }
+    if(chapterFootnotes.length){
+      bodyXml.push('<w:p/>');
+      bodyXml.push(pXml('အောက်ခြေမှတ်စုများ (Footnotes)',true,20,'4B5563'));
+      chapterFootnotes.forEach((fn,i)=>bodyXml.push(pXml(`[${i+1}] ${fn}`,false,20,'4B5563')));
+    }
+    bodyXml.push('<w:p/>');
+  });
+  const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const docXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+  const blob=buildZip([
+    {name:'[Content_Types].xml',data:contentTypes},
+    {name:'_rels/.rels',data:rels},
+    {name:'word/document.xml',data:docXml}
+  ]);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const slug=b.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')||'manuscript';
+  a.download=`${slug}-${label}-typeset-burmese.docx`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`Exported Typeset .docx for ${b.title}`);
+}
+function exportTypesetTxt(){
+  const b=selectedBook(),{chs,label}=getTargetExportChapters(b.id);
+  const lines=[b.title,''];
+  chs.forEach(c=>{
+    lines.push(c.title,'');
+    const chapterFootnotes=[];
+    if(typeof c.continuousMy==='string' && c.continuousMy.trim().length>0){
+      getCleanBurmeseParagraphs(c).forEach(para=>lines.push(para,''));
+    }else{
+      (c.items||[]).forEach(p=>{
+        const txt=(p.my||'').trim();
+        if(!txt)return;
+        if(p.footnote && p.footnote.trim()){
+          chapterFootnotes.push(p.footnote.trim());
+          lines.push(`${txt} [${chapterFootnotes.length}]`,'');
+        }else{
+          lines.push(txt,'');
+        }
+      });
+    }
+    if(chapterFootnotes.length){
+      lines.push('--- Footnotes ---');
+      chapterFootnotes.forEach((fn,i)=>lines.push(`[${i+1}] ${fn}`));
+      lines.push('');
+    }
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const slug=b.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')||'manuscript';
+  a.download=`${slug}-${label}-typeset-burmese.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`Exported Typeset .txt for ${b.title}`);
+}
+
+function exportManuscriptDocx(bilingual){
+  const b=selectedBook(),{chs,label}=getTargetExportChapters(b.id);
+  const bodyXml=[];
+  const pXml=(text,bold=false,sizeHalfPt=24,color='')=>{
+    const rPr=(bold?'<w:b/>':'')+`<w:sz w:val="${sizeHalfPt}"/><w:szCs w:val="${sizeHalfPt}"/>`+(color?`<w:color w:val="${color}"/>`:'');
+    return `<w:p><w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${xmlEsc(text)}</w:t></w:r></w:p>`;
+  };
+  bodyXml.push(pXml(b.title,true,36,'1F2937'));
+  bodyXml.push(pXml(b.author||'',false,22,'6B7280'));
+  bodyXml.push('<w:p/>');
+  chs.forEach(c=>{
+    bodyXml.push(pXml(c.title,true,28,'2B4C7E'));
+    const chapterFootnotes=[];
+    (c.items||[]).forEach((p,idx)=>{
+      let myOut=p.my||'';
+      if(p.footnote && p.footnote.trim()){
+        chapterFootnotes.push(p.footnote.trim());
+        if(myOut) myOut+=` [${chapterFootnotes.length}]`;
+      }
+      if(bilingual){
+        bodyXml.push(pXml(`[${idx+1}] ${p.en}`,false,22,'374151'));
+        bodyXml.push(pXml(myOut||'(No translation yet)',false,24,'111827'));
+        bodyXml.push('<w:p/>');
+      }else{
+        if(myOut) bodyXml.push(pXml(myOut,false,24,'111827'));
+      }
+    });
+    if(chapterFootnotes.length){
+      bodyXml.push('<w:p/>');
+      bodyXml.push(pXml('Footnotes',true,20,'4B5563'));
+      chapterFootnotes.forEach((fn,i)=>bodyXml.push(pXml(`[${i+1}] ${fn}`,false,20,'4B5563')));
+    }
+    bodyXml.push('<w:p/>');
+  });
+  const contentTypes=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+  const docXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`;
+  const blob=buildZip([
+    {name:'[Content_Types].xml',data:contentTypes},
+    {name:'_rels/.rels',data:rels},
+    {name:'word/document.xml',data:docXml}
+  ]);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const slug=b.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')||'manuscript';
+  a.download=`${slug}-${label}-${bilingual?'bilingual':'burmese'}.docx`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`Exported ${b.title} (${bilingual?'Bilingual':'Burmese'} .docx)`);
+}
+async function readDocxText(arrayBuffer){
+  const bytes=new Uint8Array(arrayBuffer);
+  const view=new DataView(arrayBuffer);
+  const dec=new TextDecoder('utf-8');
+  let pos=0;
+  while(pos+30<bytes.length){
+    const sig=view.getUint32(pos,true);
+    if(sig!==0x04034b50)break;
+    const method=view.getUint16(pos+8,true);
+    const compSize=view.getUint32(pos+18,true);
+    const nameLen=view.getUint16(pos+26,true);
+    const extraLen=view.getUint16(pos+28,true);
+    const name=dec.decode(bytes.subarray(pos+30,pos+30+nameLen));
+    const dataStart=pos+30+nameLen+extraLen;
+    const compData=bytes.subarray(dataStart,dataStart+compSize);
+    if(name==='word/document.xml'){
+      let xmlBytes=compData;
+      if(method===8 && typeof DecompressionStream!=='undefined'){
+        const ds=new DecompressionStream('deflate-raw');
+        const writer=ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        const outBuf=await new Response(ds.readable).arrayBuffer();
+        xmlBytes=new Uint8Array(outBuf);
+      }
+      const xmlStr=dec.decode(xmlBytes);
+      const doc=new DOMParser().parseFromString(xmlStr,'application/xml');
+      const paras=Array.from(doc.getElementsByTagNameNS('*','p')).map(p=>{
+        return Array.from(p.getElementsByTagNameNS('*','t')).map(t=>t.textContent).join('');
+      }).map(s=>s.trim()).filter(Boolean);
+      return paras.join('\n\n');
+    }
+    pos=dataStart+compSize;
+  }
+  throw new Error('Could not locate word/document.xml in DOCX');
+}
+
+function exportManuscriptTxt(bilingual){
+  const b=selectedBook(),{chs,label}=getTargetExportChapters(b.id);
+  const lines=[b.title.toUpperCase(),b.author,''];
+  chs.forEach(c=>{
+    lines.push('=== '+c.title+' ===','');
+    const chapterFootnotes=[];
+    (c.items||[]).forEach((p,idx)=>{
+      let myOut=p.my||'';
+      if(p.footnote && p.footnote.trim()){
+        chapterFootnotes.push(p.footnote.trim());
+        if(myOut) myOut+=` [${chapterFootnotes.length}]`;
+      }
+      if(bilingual){
+        lines.push(`[${idx+1}] ${p.en}`);
+        lines.push(myOut||'(No translation yet)','');
+      }else{
+        if(myOut)lines.push(myOut,'');
+      }
+    });
+    if(chapterFootnotes.length){
+      lines.push('--- Footnotes ---');
+      chapterFootnotes.forEach((fn,i)=>lines.push(`[${i+1}] ${fn}`));
+      lines.push('');
+    }
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const slug=b.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')||'manuscript';
+  a.download=`${slug}-${label}-${bilingual?'bilingual':'burmese'}.txt`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`Exported ${b.title} (${bilingual?'Bilingual':'Burmese'} .txt)`);
+}
+
+function exportWorkspaceFile(){
+  const stamp=new Date().toISOString().slice(0,10);
+  const filename=`feather-studio-${APP_VERSION}-${stamp}.json`;
+  const blob=new Blob([buildWorkspacePayload()],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(`Downloaded ${filename}`);
+}
+function importWorkspaceFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const loaded=applyWorkspacePayload(reader.result);
+      if(!loaded||!Array.isArray(loaded.books)){showToast('Invalid backup JSON file.');return;}
+      if(loaded.theme)state.theme=loaded.theme;
+      state.books=loaded.books;
+      state.selected=loaded.selected||loaded.books[0]?.id||1;
+      state.chaptersByBook=loaded.chaptersByBook||{};
+      state.activeChapterByBook=loaded.activeChapterByBook||{};
+      if(Array.isArray(loaded.assignments))state.assignments=loaded.assignments;
+      if(Array.isArray(loaded.glossary))state.glossary=loaded.glossary;
+      if(Array.isArray(loaded.teamMembers))state.teamMembers=loaded.teamMembers;
+      if(Array.isArray(loaded.announcements))state.announcements=loaded.announcements;
+      if(loaded.officeData && typeof loaded.officeData==='object')state.officeData={...state.officeData,...loaded.officeData};
+      if(typeof loaded.notes==='string')state.notes=loaded.notes;
+      if(loaded.aiConfig && typeof loaded.aiConfig==='object')state.aiConfig={...state.aiConfig,...loaded.aiConfig};
+      saveData();
+      render();
+      showToast('Workspace restored from JSON file.');
+    }catch(err){showToast('Could not read JSON file.');}
+  };
+  reader.readAsText(file);
+}
+const saved=loadSavedData();
+let state={
+  page:'projects',
+  selected:saved?.selected||1,
+  view:'list',
+  search:'',
+  inspector:true,
+  focus:false,
+  theme:saved?.theme||'light',
+  compact:false,
+  books:saved?.books||[...samples],
+  editorLayout:'paragraphs',
+  columnView:'both',
+  chaptersByBook:saved?.chaptersByBook||{},
+  activeChapterByBook:saved?.activeChapterByBook||{},
+  assignmentFilter:'all',
+  assignments:saved?.assignments||[
+    {id:1,title:'Hudson Taylor · Ch. 1–2 Myanmar polish',book:'Hudson Taylor',due:'Today',done:false},
+    {id:2,title:'The Normal Christian Life · Parallel check',book:'The Normal Christian Life',due:'This week',done:true},
+    {id:3,title:'Import remaining chapters from manuscript',book:'The Spiritual Man',due:'Next week',done:false}
+  ],
+  glossary:saved?.glossary||[
+    {id:1,en:'perseverance',my:'ဇွဲလုံ့လ'},
+    {id:2,en:'conviction',my:'ယုံကြည်ချက်'},
+    {id:3,en:'ministry',my:'အမှုတော်'}
+  ],
+  teamMembers:saved?.teamMembers||[
+    {id:1,name:'Roger (Sa Khant Hsein Hei)',role:'Lead Translator & Editor',assignedBook:'Hudson Taylor',contact:'Local Studio',status:'Active'},
+    {id:2,name:'Adisorn',role:'Proofreader & Coordinator',assignedBook:'The Normal Christian Life',contact:'Collaborator',status:'Active'}
+  ],
+  announcements:saved?.announcements||[
+    {id:1,title:'Burmese Literary Style Standard',tag:'Style Guide',pinned:true,date:'Nov 27, 2026',body:'Use consistent literary Burmese particles (သည် / ၏ / ၌) across all biography chapters unless quoting direct spoken dialogue.'},
+    {id:2,title:'Weekly JSON Backup Reminder',tag:'Workflow',pinned:false,date:'Nov 25, 2026',body:'Download a .json backup snapshot every Friday after completing chapter proofreading.'}
+  ],
+  officeData:saved?.officeData||{
+    studioName:'Feather Translation Studio',
+    publisherName:'Personal & Freelance Publishing Desk',
+    defaultRatePerWord:'0.04',
+    currency:'USD',
+    invoices:[
+      {id:1,project:'Hudson Taylor (Ch. 1–2)',client:'Book Publication',words:2450,rate:0.04,status:'In Progress'},
+      {id:2,project:'Website Localization Batch',client:'Crowdin / Client',words:1800,rate:0.05,status:'Paid'}
+    ]
+  },
+  notes:saved?.notes||'Feather Studio notes: Keep Burmese literary tone consistent and back up JSON weekly.',
+  aiConfig:saved?.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''}
+};
+function getChapters(bookId){
+  if(!state.chaptersByBook[bookId]||!state.chaptersByBook[bookId].length){
+    state.chaptersByBook[bookId]=makeDefaultChapters(bookId);
+  }
+  const chs=state.chaptersByBook[bookId];
+  chs.forEach(c=>{
+    (c.items||[]).forEach(p=>{
+      if(p.note===undefined)p.note='';
+      if(p.footnote===undefined)p.footnote='';
+      if(!p.reviewStatus)p.reviewStatus='Draft';
+    });
+  });
+  const book=state.books.find(b=>b.id===bookId);
+  if(book)book.chapters=chs.length;
+  return chs;
+}
+function getActiveChapter(bookId){
+  const chs=getChapters(bookId);
+  const activeId=state.activeChapterByBook[bookId];
+  return chs.find(c=>c.id===activeId)||chs[0];
+}
+try{state.theme=localStorage.getItem('feather-studio-theme')||'light';state.view=localStorage.getItem('feather-studio-view')||'list';state.compact=localStorage.getItem('feather-studio-compact')==='true';}catch(e){}
+
+const $=s=>document.querySelector(s), shell=$('#appShell'),body=$('#appBody'),toolbar=$('#mainToolbar'),page=$('#pageContent');
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function applyTheme(){const t=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;document.documentElement.dataset.theme=t;try{localStorage.setItem('feather-studio-theme',state.theme);}catch(e){}shell.classList.toggle('compact',state.compact);}
+function selectedBook(){return state.books.find(b=>b.id===state.selected)||state.books[0];}
+function editorLayoutControls(){return `<div class="editor-layout-switch" role="group" aria-label="Editor layout"><button class="${state.editorLayout==='paragraphs'?'active':''}" data-action="layout-paragraphs" aria-pressed="${state.editorLayout==='paragraphs'}">Paragraph pairs</button><button class="${state.editorLayout==='continuous'?'active':''}" data-action="layout-continuous" aria-pressed="${state.editorLayout==='continuous'}">Continuous</button></div>`;}
+function editorColumnHeader(language){const en=language==='english',isSingle=state.columnView!=='both';return `<div class="col-caption"><div class="col-label">${en?'English':'မြန်မာ'} <span class="col-note">${en?'Original text · Read only':'Translation · Auto-saved'}</span></div>${isSingle?`<button class="split-view-button" data-action="split-view" title="Return to both languages">${icon('columns')} Split view</button>`:`<button class="view-only-button" data-action="view-${language}" title="Read ${en?'English':'Myanmar'} in full width" aria-label="Full view: ${en?'English':'Myanmar'}">${icon('expand')}</button>`}</div>`;}
+function renderToolbar(){
+ const isProject=state.page==='projects',isChapters=state.page==='chapters',isEditor=state.page==='editor';
+ const title=isProject?'Books':isChapters?selectedBook().title:isEditor?'Translation Editor':({settings:'Settings',import:'Import & Alignment',export:'Export',backup:'Backup & Restore',glossary:'Glossary Terms',teams:'Teams',assignments:'Assignments',reports:'Reports',announcements:'Announcements',office:'Office'})[state.page]||'Feather';
+ $('#windowTitle').innerHTML=`${icon(isEditor||isChapters?'book-open':'layers')}<span>${isEditor?'Editing · Auto-Save & Snapshots':isChapters?'Chapters · '+escapeHtml(selectedBook().title):'Personal Workspace'}</span>`;
+  if(isEditor && state.focus){
+    toolbar.innerHTML=`<div class="focus-heading"><span class="chapter-name">${escapeHtml(getActiveChapter(selectedBook().id).title)}</span></div><div class="toolbar-actions">${editorLayoutControls()}<button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button><button class="secondary-btn" data-action="focus">${icon('exitfocus')} Exit Focus</button></div>`;
+    return;
+  }
+  const eyebrowText=isChapters
+    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(selectedBook().title)}</span>${icon('chevron')}<span>Chapters</span>`
+    :isEditor
+    ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(selectedBook().title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(selectedBook().id).title)}</span>`
+    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.0';
+  toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}${isProject?`<button class="icon-btn" data-action="inspector" title="${state.inspector?'Hide':'Show'} Inspector" aria-label="Toggle inspector">${icon('panel-right')}</button>`:''}</div>`;
+ const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
+}
+function render(){
+ applyTheme();body.classList.toggle('focus-active',state.focus && state.page==='editor');body.classList.toggle('inspector-hidden',!state.inspector || state.page!=='projects');
+ document.querySelectorAll('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===state.page || ((state.page==='editor'||state.page==='chapters')&&el.dataset.page==='projects')));
+ renderToolbar();
+ if(state.page==='projects')renderLibrary();
+ else if(state.page==='chapters')renderChaptersPage();
+ else if(state.page==='editor')renderEditor();
+ else if(state.page==='settings')renderSettings();
+ else if(state.page==='import')renderImportAlignment();
+ else if(state.page==='teams')renderTeamsPage();
+ else if(state.page==='announcements')renderAnnouncementsPage();
+ else if(state.page==='office')renderOfficePage();
+ else if(state.page==='assignments')renderAssignments();
+ else if(state.page==='reports')renderReports();
+ else if(state.page==='glossary')renderGlossaryPage();
+ else renderPlaceholder();
+ if(state.page==='projects'&&state.inspector)renderInspector();
+}
+function cover(b,kind){if(kind==='poster'){return `<div class="poster-cover" style="background:${b.color};--book-ink:${b.ink}"><div class="poster-top">${escapeHtml(b.coverTop)}</div><div class="poster-title">${escapeHtml(b.coverTitle)}<div class="poster-mark"></div></div><div class="poster-bottom">${escapeHtml(b.coverBottom)}</div></div>`;}
+ return `<div class="${kind==='small'?'small-cover':'inspector-cover'}" style="background:${b.color};--book-ink:${b.ink}"><span>${escapeHtml(b.coverTitle)}</span></div>`;}
+function renderLibrary(){
+ const data=state.books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(state.search.toLowerCase()));
+ const sec=`<div class="section-row"><div><div class="section-title">All manuscripts</div><div class="section-meta">${data.length} ${data.length===1?'book':'books'} · Auto-saved locally &amp; rolling snapshots</div></div><button class="sort-button" data-action="sort">Recently modified ${icon('down')}</button></div>`;
+ let content='';
+ if(!data.length)content=`<div class="empty-state">${icon('search')}<strong>No books found</strong><span>Try a different title or author.</span></div>`;
+ else if(state.view==='list')content=`<div class="table-card"><div class="table-head"><span>Book</span><span>Status</span><span>Modified</span><span>Chapters</span><span></span></div>${data.map(b=>`<div class="book-row ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}"><div class="book-main">${cover(b,'small')}<div class="book-details"><div class="book-title">${escapeHtml(b.title)}</div><div class="book-subtitle">${escapeHtml(b.author)}</div></div></div><div class="book-td"><span class="status-label ${b.status==='Draft'?'draft':b.status==='Complete'?'complete':''}"><i></i>${escapeHtml(b.status)}</span></div><div class="book-td updated">${escapeHtml(b.updated)}</div><div class="book-td chapters">${b.chapters} chapters</div>${icon('chevron','book-chevron')}</div>`).join('')}</div>`;
+ else content=`<div class="grid-books">${data.map(b=>`<div class="grid-item ${state.selected===b.id?'selected':''}" data-book="${b.id}" tabindex="0" role="button" aria-label="Select ${escapeHtml(b.title)}">${cover(b,'poster')}<div class="grid-item-name">${escapeHtml(b.title)}</div><div class="grid-item-meta">${b.chapters} chapters · ${escapeHtml(b.status)}</div></div>`).join('')}</div>`;
+ page.innerHTML=`<div class="library-content">${sec}${content}<div class="notice-strip">${icon('info')}<span>Auto-save active: Books, chapters, footnotes, and Burmese translations save automatically with rolling snapshots.</span></div></div>`;
+ page.querySelectorAll('[data-book]').forEach(el=>{el.addEventListener('click',()=>{state.selected=Number(el.dataset.book);saveData();renderLibrary();renderInspector();});el.addEventListener('dblclick',()=>openChaptersPage(Number(el.dataset.book)));el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openChaptersPage(Number(el.dataset.book));}});});
+}
+function renderInspector(){const b=selectedBook();if(!b)return;
+ $('#inspectorContent').innerHTML=`${cover(b,'inspector')}<div class="inspector-booktitle">${escapeHtml(b.title)}</div><div class="inspector-author">${escapeHtml(b.author)}</div><button class="primary-btn inspector-primary" data-action="open-chapters">${icon('book-open')} View Chapters</button><div class="inspector-group"><h3>Book Information</h3><div class="kv"><span>Status</span><strong>${escapeHtml(b.status)}</strong></div><div class="kv"><span>Chapters</span><strong>${b.chapters}</strong></div><div class="kv"><span>Paragraph pairs</span><strong>${b.paragraphs}</strong></div><div class="kv"><span>Last edited</span><strong>${escapeHtml(b.updated)}</strong></div><div class="kv"><span>Status toggle</span><button class="secondary-btn" style="height:24px;padding:0 8px;font-size:10.5px" data-action="cycle-status">Cycle status</button></div><div class="kv"><span>Storage</span><strong>${isTauriApp()?'Tauri Disk + Snapshots':'Browser + JSON'}</strong></div></div><div class="inspector-group"><h3>Chapters</h3>${getChapters(b.id).map(c=>`<div class="inspector-chapter">${icon('file')} ${escapeHtml(c.title)}</div>`).join('')}</div><div class="footer-note">${escapeHtml(b.desc)}</div>`;
+}
+function openChaptersPage(id){if(id)state.selected=id;saveData();state.page='chapters';render();}
+function openChapterEditor(chapterId){if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
+function openEditor(id,chapterId){if(id)state.selected=id;if(chapterId)state.activeChapterByBook[selectedBook().id]=chapterId;saveData();state.page='editor';render();}
+
+const AI_PROVIDERS={
+  gemini:{label:'Google Gemini',models:[{id:'gemini-2.5-flash',name:'gemini-2.5-flash (Fast & Balanced)'},{id:'gemini-2.5-pro',name:'gemini-2.5-pro (Deep Literary Reasoning)'},{id:'gemini-2.0-flash',name:'gemini-2.0-flash'}]},
+  openai:{label:'OpenAI (ChatGPT)',models:[{id:'gpt-4o-mini',name:'gpt-4o-mini (Fast & Economical)'},{id:'gpt-4o',name:'gpt-4o (Flagship Literary)'},{id:'o3-mini',name:'o3-mini (Reasoning)'}]},
+  anthropic:{label:'Anthropic Claude',models:[{id:'claude-sonnet-4-20250514',name:'Claude Sonnet 4 (Best for Books)'},{id:'claude-3-7-sonnet-latest',name:'Claude 3.7 Sonnet'},{id:'claude-3-5-haiku-latest',name:'Claude 3.5 Haiku (Fast)'}]},
+  deepseek:{label:'DeepSeek',models:[{id:'deepseek-chat',name:'deepseek-chat (DeepSeek-V3)'},{id:'deepseek-reasoner',name:'deepseek-reasoner (DeepSeek-R1)'}]},
+  groq:{label:'Groq (Ultra Fast)',models:[{id:'llama-3.3-70b-versatile',name:'Llama 3.3 70B Versatile'},{id:'mixtral-8x7b-32768',name:'Mixtral 8x7B'}]},
+  openrouter:{label:'OpenRouter (Multi-Model)',models:[{id:'google/gemini-2.5-flash',name:'google/gemini-2.5-flash'},{id:'anthropic/claude-sonnet-4',name:'anthropic/claude-sonnet-4'},{id:'openai/gpt-4o',name:'openai/gpt-4o'},{id:'deepseek/deepseek-chat',name:'deepseek/deepseek-chat'}]}
+};
+
+const BURMESE_TONES=[
+  {id:'literary',label:'Literary & Classic Burmese (စာပေအရေးအသား · သည်/၏)',desc:'Formal literary Burmese suitable for published books and biographies (using သည်/၏/၌).'},
+  {id:'narrative',label:'Warm Narrative / Storytelling (ဝတ္ထု/ဇာတ်လမ်းဟန်)',desc:'Engaging, smooth storytelling Burmese prose suitable for novels and memoirs.'},
+  {id:'conversational',label:'Natural Conversational Burmese (စကားပြောဟန် · တယ်/ရဲ့)',desc:'Modern, natural spoken-style Burmese (using တယ်/ရဲ့/မှာ) for dialogue or accessible non-fiction.'},
+  {id:'christian',label:'Christian / Spiritual Literature (ခရစ်ယာန်စာပေအသုံးအနှုန်း)',desc:'Reverent, faithful Burmese Christian theological and devotional terminology.'},
+  {id:'academic',label:'Academic & Historical (သမိုင်းနှင့် ပညာရပ်ဆိုင်ရာ)',desc:'Precise, objective historical and scholarly Burmese prose.'},
+  {id:'custom',label:'Custom / Own Idea (ကိုယ်ပိုင်စိတ်ကြိုက် ရေးထည့်ရန်)',desc:''}
+];
+
+function resolveToneInstruction(cfg){
+  if(cfg.tonePreset==='custom')return (cfg.customTone||'').trim()||'Natural, publication-ready Burmese';
+  const found=BURMESE_TONES.find(t=>t.id===cfg.tonePreset)||BURMESE_TONES[0];
+  return `${found.label} — ${found.desc}`;
+}
+
+function getPrecedingContext(paraIdx){
+  const b=selectedBook(), ch=getActiveChapter(b.id), items=ch.items||[];
+  const start=Math.max(0,paraIdx-2);
+  const slice=items.slice(start,paraIdx).filter(p=>(p.my||'').trim());
+  if(!slice.length)return '';
+  return 'Preceding translated context (maintain consistent names, pronouns, and literary flow—do NOT re-translate this context):\n'
+    + slice.map((p,i)=>`[Prev ${i+1} EN]: ${p.en}\n[Prev ${i+1} MY]: ${p.my}`).join('\n')+'\n\n';
+}
+
+async function callDirectAi(englishText, existingBurmese, mode, contextText=''){
+  const cfg=state.aiConfig||{};
+  const key=(cfg.apiKey||'').trim();
+  if(!key){
+    showToast('Please enter your API key in the AI card first.');
+    openFloatingAi({tab:'settings',en:englishText,my:existingBurmese});
+    return null;
+  }
+  const matched=state.glossary.filter(g=>g.en && englishText.toLowerCase().includes(g.en.toLowerCase()));
+  const glossaryNote=matched.length?'Use these exact Burmese glossary terms where applicable: '+matched.map(m=>`${m.en} = ${m.my}`).join(', ')+'.':'';
+  const toneText=resolveToneInstruction(cfg);
+  const taskInstruction=mode==='polish'
+    ? `Refine and polish the following Burmese translation so it sounds natural, clear, and publication-ready. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the improved Burmese text without explanations.\n\nEnglish original:\n${englishText}\n\nCurrent Burmese draft:\n${existingBurmese||'(none)'}`
+    : `Translate the following English book paragraph into Burmese suitable for book publication. Style/Tone requirement: ${toneText}. ${glossaryNote} ${contextText}Return ONLY the Burmese translation without extra notes.\n\nEnglish text:\n${englishText}`;
+
+  const prov=cfg.provider||'gemini';
+  const model=cfg.model||(AI_PROVIDERS[prov]?.models?.[0]?.id)||'gemini-2.5-flash';
+
+  if(prov==='gemini'){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:taskInstruction}]}]})});
+    const data=await resp.json();
+    if(!resp.ok)throw new Error(data.error?.message||'Gemini API error');
+    return (data.candidates?.[0]?.content?.parts?.[0]?.text||'').trim();
+  }else if(prov==='anthropic'){
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:2048,messages:[{role:'user',content:taskInstruction}]})
+    });
+    const data=await resp.json();
+    if(!resp.ok)throw new Error(data.error?.message||'Anthropic API error');
+    return (data.content?.[0]?.text||'').trim();
+  }else{
+    const endpoints={openai:'https://api.openai.com/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',groq:'https://api.groq.com/openai/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'};
+    const url=endpoints[prov]||endpoints.openai;
+    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content:taskInstruction}],temperature:0.3})});
+    const data=await resp.json();
+    if(!resp.ok)throw new Error(data.error?.message||`${prov} API error`);
+    return (data.choices?.[0]?.message?.content||'').trim();
+  }
+}
+
+async function batchTranslateChapter(b, ch){
+  if(!(state.aiConfig?.apiKey||'').trim()){
+    openFloatingAi({tab:'settings'});
+    showToast('Add your API key first to use Batch AI Translate.');
+    return;
+  }
+  const items=ch.items||[];
+  const targets=items.map((p,idx)=>({p,idx})).filter(({p})=>p.en && p.en.trim() && !(p.my||'').trim());
+  if(!targets.length){showToast('All paragraphs in this chapter already have translations.');return;}
+  let done=0;
+  for(const {p,idx} of targets){
+    showToast(`Batch translating paragraph ${idx+1} of ${items.length} (with context)...`);
+    const ctx=getPrecedingContext(idx);
+    const out=await callDirectAi(p.en,'','translate',ctx);
+    if(out){
+      p.my=out;
+      if(!p.reviewStatus)p.reviewStatus='Draft';
+      done++;
+    }
+  }
+  ch.continuousMy=null;
+  b.updated='Just now';
+  saveData();
+  renderEditor();
+  showToast(`Batch translated ${done} paragraph(s) with context.`);
+}
+
+let floatingAiState={open:false,tab:'translate',paraIdx:0,en:'',my:''};
+function closeFloatingAi(){
+  floatingAiState.open=false;
+  const card=$('#aiFloatCard');
+  if(card)card.classList.remove('open');
+}
+function openFloatingAi(opts={}){
+  const b=selectedBook(), ch=getActiveChapter(b.id), items=ch.items||[];
+  const idx=typeof opts.paraIdx==='number'?opts.paraIdx:floatingAiState.paraIdx;
+  const item=items[idx]||items[0]||{en:'',my:''};
+  floatingAiState={open:true,tab:opts.tab||floatingAiState.tab||'translate',paraIdx:idx,en:opts.en!==undefined?opts.en:(item.en||''),my:opts.my!==undefined?opts.my:(item.my||'')};
+  renderFloatingAiCard();
+}
+function renderFloatingAiCard(){
+  const card=$('#aiFloatCard');
+  if(!card)return;
+  if(!floatingAiState.open || state.page!=='editor'){card.classList.remove('open');return;}
+  card.classList.add('open');
+  const cfg=state.aiConfig||{provider:'gemini',apiKey:'',model:'gemini-2.5-flash',tonePreset:'literary',customTone:''};
+  const provObj=AI_PROVIDERS[cfg.provider]||AI_PROVIDERS.gemini;
+  const modelOptions=provObj.models.map(m=>`<option value="${escapeHtml(m.id)}" ${cfg.model===m.id?'selected':''}>${escapeHtml(m.name)}</option>`).join('');
+  const toneOptions=BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${cfg.tonePreset===t.id?'selected':''}>${escapeHtml(t.label)}</option>`).join('');
+
+  card.innerHTML=`
+    <div class="ai-float-head">
+      <div class="ai-float-title">${icon('sparkle')} AI Assistant · Paragraph ${String(floatingAiState.paraIdx+1).padStart(2,'0')}</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="ai-float-tabs">
+          <button type="button" class="${floatingAiState.tab==='translate'?'active':''}" data-ftab="translate">Translate</button>
+          <button type="button" class="${floatingAiState.tab==='settings'?'active':''}" data-ftab="settings">API &amp; Tone</button>
+        </div>
+        <button type="button" class="plain-icon" id="closeAiFloatBtn" title="Close">${icon('close')}</button>
+      </div>
+    </div>
+    ${floatingAiState.tab==='settings'?`
+      <div><label class="ai-field-label">AI Provider</label><select class="ai-select" id="fAiProv">${Object.entries(AI_PROVIDERS).map(([k,v])=>`<option value="${k}" ${cfg.provider===k?'selected':''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
+      <div><label class="ai-field-label">Supported AI Model</label><select class="ai-select" id="fAiModel">${modelOptions}</select></div>
+      <div><label class="ai-field-label">API Key (Saved locally)</label><input class="ai-input" id="fAiKey" type="password" value="${escapeHtml(cfg.apiKey||'')}" placeholder="Paste API key..."/></div>
+      <div><label class="ai-field-label">Burmese Style / Tone</label><select class="ai-select" id="fAiTonePreset">${toneOptions}</select></div>
+      <div id="fAiCustomToneWrap" style="display:${cfg.tonePreset==='custom'?'block':'none'}"><label class="ai-field-label">Your Custom Style / Tone Idea</label><input class="ai-input" id="fAiCustomTone" type="text" value="${escapeHtml(cfg.customTone||'')}" placeholder="e.g. Simple Burmese for youth, poetic tone..."/></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button type="button" class="primary-btn" id="fAiSaveCfgBtn">Save &amp; Back to Translate</button></div>
+    `:`
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted)"><span>Provider: <strong>${escapeHtml(provObj.label)}</strong> · Context-aware</span><button type="button" class="sort-button" data-ftab="settings" style="padding:0;font-size:10.5px;color:var(--accent-deep)">Change API / Tone</button></div>
+      <div><label class="ai-field-label">English Source</label><textarea class="ai-textarea" id="fAiEnBox" rows="3">${escapeHtml(floatingAiState.en)}</textarea></div>
+      <div><label class="ai-field-label">Burmese Translation / Draft</label><textarea class="ai-textarea" id="fAiMyBox" rows="4" style="font-family:var(--font-myanmar);font-size:13.5px;line-height:1.8" placeholder="Click Translate below or type Burmese draft to polish...">${escapeHtml(floatingAiState.my)}</textarea></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" class="primary-btn" id="fAiRunTransBtn">${icon('sparkle')} Translate</button><button type="button" class="secondary-btn" id="fAiRunPolishBtn">Polish</button><button type="button" class="secondary-btn" id="fAiApplyBtn" style="margin-left:auto">Insert into Paragraph</button></div>
+    `}
+  `;
+  $('#closeAiFloatBtn').onclick=closeFloatingAi;
+  card.querySelectorAll('[data-ftab]').forEach(b=>b.onclick=()=>{floatingAiState.tab=b.dataset.ftab;renderFloatingAiCard();});
+  if(floatingAiState.tab==='settings'){
+    $('#fAiProv').onchange=e=>{const models=AI_PROVIDERS[e.target.value]?.models||[];$('#fAiModel').innerHTML=models.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');};
+    $('#fAiTonePreset').onchange=e=>{$('#fAiCustomToneWrap').style.display=e.target.value==='custom'?'block':'none';};
+    $('#fAiSaveCfgBtn').onclick=()=>{
+      state.aiConfig={provider:$('#fAiProv').value,model:$('#fAiModel').value,apiKey:$('#fAiKey').value.trim(),tonePreset:$('#fAiTonePreset').value,customTone:$('#fAiCustomTone').value.trim()};
+      saveData();floatingAiState.tab='translate';renderFloatingAiCard();showToast('AI settings saved.');
+    };
+  }else{
+    $('#fAiRunTransBtn').onclick=async()=>{
+      const en=$('#fAiEnBox').value.trim();if(!en){showToast('Enter English text first.');return;}
+      floatingAiState.en=en;
+      const btn=$('#fAiRunTransBtn');btn.disabled=true;btn.textContent='Translating...';
+      try{
+        const ctx=getPrecedingContext(floatingAiState.paraIdx);
+        const out=await callDirectAi(en,'','translate',ctx);
+        if(out){floatingAiState.my=out;$('#fAiMyBox').value=out;showToast('Context-aware translation ready.');}
+      }catch(err){showToast('AI Error: '+err.message);}
+      finally{btn.disabled=false;btn.innerHTML=icon('sparkle')+' Translate';}
+    };
+    $('#fAiRunPolishBtn').onclick=async()=>{
+      const en=$('#fAiEnBox').value.trim(), my=$('#fAiMyBox').value.trim();
+      if(!my && !en){showToast('Enter Burmese draft or English text first.');return;}
+      floatingAiState.en=en; floatingAiState.my=my;
+      const btn=$('#fAiRunPolishBtn');btn.disabled=true;btn.textContent='Polishing...';
+      try{
+        const ctx=getPrecedingContext(floatingAiState.paraIdx);
+        const out=await callDirectAi(en,my,'polish',ctx);
+        if(out){floatingAiState.my=out;$('#fAiMyBox').value=out;showToast('Burmese draft polished.');}
+      }catch(err){showToast('AI Error: '+err.message);}
+      finally{btn.disabled=false;btn.textContent='Polish';}
+    };
+    $('#fAiApplyBtn').onclick=()=>{
+      const myVal=$('#fAiMyBox').value;
+      const b=selectedBook(), ch=getActiveChapter(b.id), items=ch.items||[];
+      if(items[floatingAiState.paraIdx]){
+        items[floatingAiState.paraIdx].my=myVal;
+        ch.continuousMy=null;
+        b.updated='Just now';
+        saveData();renderEditor();
+        showToast(`Inserted into Paragraph ${floatingAiState.paraIdx+1}.`);
+      }
+    };
+  }
+}
+
+/* === PRE-EXPORT QA CHECK === */
+function runPreExportQa(){
+  const b=selectedBook(), chs=getChapters(b.id);
+  const issues=[];
+  chs.forEach(c=>{
+    (c.items||[]).forEach((p,idx)=>{
+      const my=(p.my||'').trim();
+      const en=(p.en||'').trim();
+      if(!my){
+        issues.push({ch:c.title,para:idx+1,type:'Untranslated',detail:'Burmese translation is empty.'});
+      }else{
+        if((p.reviewStatus||'Draft')==='Draft'){
+          issues.push({ch:c.title,para:idx+1,type:'Unreviewed Draft',detail:'Status is still Draft (not Reviewed or Final).'});
+        }
+        state.glossary.forEach(g=>{
+          if(g.en && g.my && en.toLowerCase().includes(g.en.toLowerCase()) && !my.includes(g.my)){
+            issues.push({ch:c.title,para:idx+1,type:'Glossary Mismatch',detail:`Source has "${g.en}", expected "${g.my}" in Burmese.`});
+          }
+        });
+      }
+    });
+  });
+  const bodyHtml=issues.length
+    ? `<div style="max-height:290px;overflow-y:auto">${issues.slice(0,40).map(it=>`<div class="qa-item"><span class="qa-badge">${escapeHtml(it.type)}</span><strong>${escapeHtml(it.ch)} · Para ${it.para}</strong><div style="color:var(--muted);margin-top:3px">${escapeHtml(it.detail)}</div></div>`).join('')}${issues.length>40?`<div style="font-size:11px;color:var(--muted)">...and ${issues.length-40} more item(s).</div>`:''}</div>`
+    : `<div class="qa-item" style="border-color:var(--positive);color:var(--positive)"><strong>All checks passed!</strong> Every paragraph is translated, reviewed, and matches your glossary terms.</div>`;
+  modal(`Pre-Export QA Report · ${escapeHtml(b.title)}`,`Found ${issues.length} item(s) to review across ${chs.length} chapter(s).`,bodyHtml,'Close');
+  $('#modalForm').onsubmit=e=>{e.preventDefault();closeModal();};
+}
+
+/* === BOOK-WIDE FIND & REPLACE === */
+function openFindReplaceModal(){
+  const b=selectedBook();
+  modal(`Find & Replace · ${escapeHtml(b.title)}`,'Search and replace Burmese or English phrasing across all chapters of this book.',`
+    <label for="frTarget">Target Language</label>
+    <select id="frTarget"><option value="my">Burmese Translation (မြန်မာ)</option><option value="en">English Source</option></select>
+    <label for="frFind">Find text</label>
+    <input id="frFind" required placeholder="Enter text to find..."/>
+    <label for="frReplace">Replace with</label>
+    <input id="frReplace" placeholder="Enter replacement text..."/>
+  `,'Replace Across All Chapters');
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const field=$('#frTarget').value;
+    const findStr=$('#frFind').value;
+    const repStr=$('#frReplace').value;
+    if(!findStr)return;
+    const chs=getChapters(b.id);
+    let count=0;
+    chs.forEach(c=>{
+      (c.items||[]).forEach(p=>{
+        const val=p[field]||'';
+        if(val.includes(findStr)){
+          const parts=val.split(findStr);
+          count+=parts.length-1;
+          p[field]=parts.join(repStr);
+        }
+      });
+      if(field==='my' && typeof c.continuousMy==='string' && c.continuousMy.includes(findStr)){
+        c.continuousMy=c.continuousMy.split(findStr).join(repStr);
+      }
+    });
+    if(count>0){
+      b.updated='Just now';
+      saveData();
+      if(state.page==='editor')renderEditor();
+    }
+    closeModal();
+    showToast(`Replaced ${count} occurrence(s) across ${chs.length} chapter(s).`);
+  };
+}
+
+function renderChaptersPage(){
+ const b=selectedBook(), chs=getChapters(b.id);
+ const rows=chs.map((c,idx)=>{
+   const items=c.items||[];
+   const doneCount=(typeof c.continuousMy==='string' && c.continuousMy.trim().length>0)?items.length:items.filter(p=>p.my && p.my.trim().length>0).length;
+   const pct=items.length>0?Math.round((doneCount/items.length)*100):0;
+   return `<div class="book-row" data-open-ch="${escapeHtml(c.id)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(c.title)}"><div class="book-main"><div class="small-cover" style="background:${b.color};--book-ink:${b.ink}"><span>CH ${idx+1}</span></div><div class="book-details"><div class="book-title">${escapeHtml(c.title)}</div><div class="book-subtitle">${items.length} ${items.length===1?'paragraph':'paragraphs'} · ${doneCount}/${items.length} translated (${pct}%)</div></div></div><div class="book-td"><span class="status-label ${pct===100?'complete':pct>0?'':'draft'}"><i></i>${pct===100?'Translated':pct>0?'In progress':'Draft'}</span></div><div class="book-td updated">${pct}%</div><div class="book-td chapters">${items.length} para</div>${icon('chevron','book-chevron')}</div>`;
+ }).join('');
+ page.innerHTML=`<div class="library-content"><div class="section-row"><div><div class="section-title">${escapeHtml(b.title)} · Chapters</div><div class="section-meta">${chs.length} ${chs.length===1?'chapter':'chapters'} · Tap a chapter to open the Translation Editor</div></div><div style="display:flex;gap:8px"><button class="secondary-btn" data-action="find-replace">${icon('search')} Find &amp; Replace</button><button class="secondary-btn" data-action="open-add-chapter">${icon('plus')} Add Chapter</button></div></div><div class="table-card"><div class="table-head"><span>Chapter</span><span>Status</span><span>Progress</span><span>Length</span><span></span></div>${rows}</div></div>`;
+ page.querySelectorAll('[data-open-ch]').forEach(el=>{el.addEventListener('click',()=>openChapterEditor(el.dataset.openCh));el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openChapterEditor(el.dataset.openCh);}});});
+}
+
+function renderEditor(){
+ const b=selectedBook(),ch=getActiveChapter(b.id),pTitle=ch.title;
+ const items=ch.items||[];
+ b.paragraphs=items.length;
+ const single=state.columnView!=='both',isContinuous=state.editorLayout==='continuous';
+ const head=single?editorColumnHeader(state.columnView):`${editorColumnHeader('english')}${editorColumnHeader('myanmar')}`;
+ const viewClass=single?`read-${state.columnView}`:'';
+ const currentContinuous=ch.continuousMy??items.map(x=>x.my||'').join('\n\n');
+
+ const paired=items.map((p,i)=>{
+   const matchedGloss=state.glossary.filter(g=>g.en && (p.en||'').toLowerCase().includes(g.en.toLowerCase()));
+   const glossBadges=matchedGloss.length?`<div style="margin-top:6px">${matchedGloss.map(g=>`<span class="glossary-hit">Glossary: ${escapeHtml(g.en)} → ${escapeHtml(g.my)}</span>`).join('')}</div>`:'';
+   const rStat=p.reviewStatus||'Draft';
+   const statusCls=rStat==='Final'?'final':rStat==='Reviewed'?'reviewed':'';
+   const noteHtml=p.note?`<div class="para-note-box"><strong>Note:</strong> ${escapeHtml(p.note)}</div>`:'';
+   const footHtml=p.footnote?`<div class="para-footnote-box"><strong>Footnote:</strong> ${escapeHtml(p.footnote)}</div>`:'';
+   return `<div class="pair">
+     <div class="text-panel">
+       <span class="para-num">${String(i+1).padStart(2,'0')}</span>
+       <div class="source-text">${escapeHtml(p.en)}</div>
+       ${glossBadges}
+     </div>
+     <div class="text-panel">
+       <span class="para-num">${String(i+1).padStart(2,'0')}</span>
+       <div class="target-text" contenteditable="true" data-paragraph="${i}" role="textbox" aria-label="Burmese translation for paragraph ${i+1}" spellcheck="false">${escapeHtml(p.my||'')}</div>
+       <div class="para-meta-bar">
+         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+           <button type="button" class="para-status-pill ${statusCls}" data-cycle-review="${i}" title="Click to cycle Draft / Reviewed / Final">${escapeHtml(rStat)}</button>
+           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-edit-note="${i}">${p.note?'Edit Note':'+ Note'}</button>
+           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-edit-footnote="${i}">${p.footnote?'Edit Footnote':'+ Footnote'}</button>
+         </div>
+         <div style="display:flex;gap:5px">
+           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-ai-para="${i}" data-ai-mode="translate">${icon('sparkle')} AI Translate</button>
+           <button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-ai-para="${i}" data-ai-mode="polish">Polish</button>
+         </div>
+       </div>
+       ${noteHtml}
+       ${footHtml}
+     </div>
+   </div>`;
+ }).join('');
+
+ const original=items.map(p=>p.en).join('\n\n');
+ const continuous=`<div class="continuous-columns"><div class="continuous-pane source-pane"><textarea class="continuous-source" aria-label="Continuous English source text" readonly spellcheck="false">${escapeHtml(original)}</textarea></div><div class="continuous-pane target-pane"><textarea class="continuous-target" aria-label="Continuous Burmese translation, without paragraph pairing" spellcheck="false">${escapeHtml(currentContinuous)}</textarea></div></div>`;
+
+ page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name">${escapeHtml(pTitle)}</div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'} · Context-Aware AI</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="secondary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="primary-btn" data-action="open-ai-float">${icon('sparkle')} AI Assistant</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
+
+ page.querySelectorAll('.target-text').forEach(el=>{
+   el.addEventListener('input',()=>{
+     const idx=Number(el.dataset.paragraph);
+     if(items[idx]){
+       items[idx].my=el.innerText;
+       ch.continuousMy=null;
+       b.updated='Just now';
+       saveData();
+       const mark=$('.editor-bottom-status');
+       if(mark)mark.firstElementChild.innerHTML='<span class="save-dot"></span>Saved to disk & browser';
+     }
+   });
+   el.addEventListener('blur',()=>{
+     const idx=Number(el.dataset.paragraph);
+     if(items[idx] && isProbablyZawgyi(items[idx].my)){
+       items[idx].my=zawgyiToUnicode(items[idx].my);
+       el.innerText=items[idx].my;
+       saveData();
+       showToast('Auto-converted Zawgyi text to Unicode.');
+     }
+   });
+ });
+ page.querySelectorAll('[data-cycle-review]').forEach(btn=>btn.addEventListener('click',()=>{
+   const idx=Number(btn.dataset.cycleReview), item=items[idx];
+   if(!item)return;
+   const order=['Draft','Reviewed','Final'];
+   item.reviewStatus=order[(order.indexOf(item.reviewStatus||'Draft')+1)%order.length];
+   b.updated='Just now';saveData();renderEditor();
+ }));
+ page.querySelectorAll('[data-edit-note]').forEach(btn=>btn.addEventListener('click',()=>{
+   const idx=Number(btn.dataset.editNote), item=items[idx];
+   if(!item)return;
+   modal(`Translator Note · Paragraph ${idx+1}`,'Add a private note about phrasing, idioms, or proofreading checks (not exported in Typeset mode).',`<label for="paraNoteInput">Note</label><textarea id="paraNoteInput" rows="4" placeholder="Write your note...">${escapeHtml(item.note||'')}</textarea>`,'Save Note');
+   $('#modalForm').onsubmit=e=>{
+     e.preventDefault();
+     item.note=($('#paraNoteInput').value||'').trim();
+     b.updated='Just now';saveData();closeModal();renderEditor();showToast('Paragraph note saved.');
+   };
+ }));
+ page.querySelectorAll('[data-edit-footnote]').forEach(btn=>btn.addEventListener('click',()=>{
+   const idx=Number(btn.dataset.editFootnote), item=items[idx];
+   if(!item)return;
+   modal(`Chapter Footnote · Paragraph ${idx+1}`,'Add a reader footnote (exports automatically as numbered endnotes at the end of this chapter).',`<label for="paraFootInput">Footnote text</label><textarea id="paraFootInput" rows="4" placeholder="e.g. Historical background or Bible reference...">${escapeHtml(item.footnote||'')}</textarea>`,'Save Footnote');
+   $('#modalForm').onsubmit=e=>{
+     e.preventDefault();
+     item.footnote=normalizeBurmesePunctuation(($('#paraFootInput').value||'').trim());
+     b.updated='Just now';saveData();closeModal();renderEditor();showToast('Footnote saved.');
+   };
+ }));
+ const cleanBtn=$('#cleanBurmeseBtn');
+ if(cleanBtn){
+   cleanBtn.onclick=()=>{
+     let changed=0;
+     items.forEach(p=>{
+       if(p.my){
+         const cleaned=normalizeBurmesePunctuation(p.my);
+         if(cleaned!==p.my){p.my=cleaned;changed++;}
+       }
+     });
+     if(typeof ch.continuousMy==='string'){
+       ch.continuousMy=normalizeBurmesePunctuation(ch.continuousMy);
+     }
+     b.updated='Just now';
+     saveData();
+     renderEditor();
+     showToast(`Cleaned Burmese punctuation & spacing in ${changed} paragraph(s).`);
+   };
+ }
+ const batchBtn=$('#batchAiBtn');
+ if(batchBtn){
+   batchBtn.onclick=async()=>{
+     batchBtn.disabled=true;
+     try{await batchTranslateChapter(b,ch);}
+     catch(err){showToast('Batch AI Error: '+err.message);}
+     finally{if($('#batchAiBtn'))$('#batchAiBtn').disabled=false;}
+   };
+ }
+ const continuousTarget=page.querySelector('.continuous-target');
+ if(continuousTarget){
+   continuousTarget.addEventListener('input',e=>{
+     ch.continuousMy=e.target.value;b.updated='Just now';saveData();
+     const mark=$('.editor-bottom-status');
+     if(mark)mark.firstElementChild.innerHTML='<span class="save-dot"></span>Saved continuous draft';
+   });
+ }
+ page.querySelectorAll('[data-ai-para]').forEach(btn=>btn.addEventListener('click',()=>{
+   const idx=Number(btn.dataset.aiPara), mode=btn.dataset.aiMode, item=items[idx];
+   if(!item)return;
+   openFloatingAi({tab:'translate',paraIdx:idx,en:item.en,my:item.my||''});
+   if(!(state.aiConfig?.apiKey||'').trim()){openFloatingAi({tab:'settings',paraIdx:idx,en:item.en,my:item.my||''});return;}
+   const runBtn=mode==='polish'?$('#fAiRunPolishBtn'):$('#fAiRunTransBtn');
+   if(runBtn)runBtn.click();
+ }));
+}
+
+function renderSettings(){
+ page.innerHTML=`<div class="settings-content"><div class="settings-heading">Appearance</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Theme</div><div class="setting-info">Use your preferred appearance throughout the interface.</div></div><div class="theme-options" style="flex-wrap:wrap"><button data-theme="light" class="${state.theme==='light'?'active':''}">Light</button><button data-theme="dark" class="${state.theme==='dark'?'active':''}">Dark</button><button data-theme="pink-light" class="${state.theme==='pink-light'?'active':''}">Pink Light</button><button data-theme="pink-dark" class="${state.theme==='pink-dark'?'active':''}">Pink Dark</button><button data-theme="system" class="${state.theme==='system'?'active':''}">System</button></div></div><div class="setting-row"><div><div class="setting-title">Compact library rows</div><div class="setting-info">Keep books closer together in List View.</div></div><button class="toggle ${state.compact?'':'off'}" aria-label="Toggle compact book rows" id="compactToggle"></button></div></div><div class="settings-heading" style="margin-top:30px">Storage &amp; Reset</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Reset demo data</div><div class="setting-info">Restore the original 6 sample books and clear browser edits.</div></div><button class="secondary-btn" data-action="reset-data">Reset to defaults</button></div></div></div>`;
+ page.querySelectorAll('[data-theme]').forEach(b=>{if(b.tagName==='BUTTON')b.addEventListener('click',()=>{state.theme=b.dataset.theme;saveData();render();});});
+ $('#compactToggle').addEventListener('click',()=>{state.compact=!state.compact;try{localStorage.setItem('feather-studio-compact',String(state.compact));}catch(e){}render();});
+}
+
+function computeStats(){
+  let totalChapters=0, totalParagraphs=0, translatedParagraphs=0;
+  const bookRows=state.books.map(b=>{
+    const chs=getChapters(b.id);
+    let bParas=0, bDone=0;
+    chs.forEach(c=>{
+      const items=c.items||[];
+      bParas+=items.length;
+      if(typeof c.continuousMy==='string' && c.continuousMy.trim().length>0)bDone+=items.length;
+      else bDone+=items.filter(p=>p.my && p.my.trim().length>0).length;
+    });
+    totalChapters+=chs.length; totalParagraphs+=bParas; translatedParagraphs+=bDone;
+    const pct=bParas>0?Math.round((bDone/bParas)*100):0;
+    return {book:b, chapters:chs.length, paragraphs:bParas, translated:bDone, pct};
+  });
+  const overallPct=totalParagraphs>0?Math.round((translatedParagraphs/totalParagraphs)*100):0;
+  return {totalBooks:state.books.length, totalChapters, totalParagraphs, translatedParagraphs, overallPct, bookRows};
+}
+
+function renderImportAlignment(){
+  const b=selectedBook(), chs=getChapters(b.id), active=getActiveChapter(b.id);
+  page.innerHTML=`<div class="settings-content" style="max-width:860px"><div class="settings-heading">Import &amp; Paragraph Alignment</div><div class="settings-box"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><div class="setting-title">Target Book &amp; Chapter</div><div class="setting-info">Split source text into aligned paragraphs (auto-converts Zawgyi to Unicode if detected).</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="impBookSel" style="height:33px;padding:0 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px">${state.books.map(bk=>`<option value="${bk.id}" ${bk.id===b.id?'selected':''}>${escapeHtml(bk.title)}</option>`).join('')}</select><select id="impChSel" style="height:33px;padding:0 10px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px">${chs.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===active.id?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select><label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Load .docx / .txt<input id="impTxtFile" type="file" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label></div></div><textarea id="impTextArea" rows="8" style="width:100%;padding:12px;border-radius:9px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12.5px;line-height:1.65;resize:vertical" placeholder="Paste English paragraphs here (leave a blank line between paragraphs)..."></textarea><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><label style="font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="impAppendChk"/> Append to existing paragraphs instead of replacing</label><div style="display:flex;gap:8px"><button class="primary-btn" id="impApplyBtn">${icon('file-in')} Align &amp; Save</button><button class="secondary-btn" data-action="open-editor">${icon('book-open')} Open in Editor</button></div></div></div></div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+  $('#impBookSel').addEventListener('change',e=>{state.selected=Number(e.target.value);saveData();renderImportAlignment();});
+  $('#impChSel').addEventListener('change',e=>{state.activeChapterByBook[b.id]=e.target.value;saveData();});
+  $('#impTxtFile').addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    try{
+      let rawText='';
+      if(f.name.toLowerCase().endsWith('.docx')) rawText=await readDocxText(await f.arrayBuffer());
+      else rawText=await f.text();
+      const norm=maybeNormalizeIncomingBurmese(rawText);
+      $('#impTextArea').value=norm.text;
+      showToast(norm.converted?'Imported & auto-converted Zawgyi → Unicode!':'Loaded '+f.name);
+    }catch(err){showToast('Could not read file: '+err.message);}
+  });
+  $('#impApplyBtn').addEventListener('click',()=>{
+    const raw=$('#impTextArea').value.trim();if(!raw){showToast('Please paste or load text first.');return;}
+    const norm=maybeNormalizeIncomingBurmese(raw);
+    const targetBk=state.books.find(x=>x.id===Number($('#impBookSel').value))||b;
+    const targetCh=getChapters(targetBk.id).find(c=>c.id===$('#impChSel').value)||getActiveChapter(targetBk.id);
+    const parts=norm.text.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    const append=$('#impAppendChk').checked;
+    const existing=targetCh.items||[];
+    const newPairs=parts.map(en=>({en,my:'',note:'',footnote:'',reviewStatus:'Draft'}));
+    targetCh.items=append?[...existing,...newPairs]:newPairs;
+    targetCh.continuousMy=null; targetBk.paragraphs=targetCh.items.length; targetBk.updated='Just now';
+    state.selected=targetBk.id; state.activeChapterByBook[targetBk.id]=targetCh.id;
+    saveData();showToast(`Aligned ${parts.length} paragraphs into ${targetCh.title}`);
+  });
+}
+
+function renderAssignments(){
+  const list=state.assignments.filter(a=>state.assignmentFilter==='all'||(state.assignmentFilter==='pending'&&!a.done)||(state.assignmentFilter==='done'&&a.done));
+  page.innerHTML=`<div class="settings-content" style="max-width:820px"><div class="settings-heading" style="display:flex;justify-content:space-between;align-items:center"><span>Assignments &amp; Translation Tasks</span><div class="editor-layout-switch"><button class="${state.assignmentFilter==='all'?'active':''}" data-af="all">All (${state.assignments.length})</button><button class="${state.assignmentFilter==='pending'?'active':''}" data-af="pending">Pending</button><button class="${state.assignmentFilter==='done'?'active':''}" data-af="done">Done</button></div></div><div class="settings-box" style="margin-bottom:18px"><div class="setting-row" style="gap:10px;flex-wrap:wrap"><input id="newTaskTitle" type="text" placeholder="Add a new translation task..." style="flex:1;min-width:200px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><input id="newTaskBook" type="text" value="${escapeHtml(selectedBook().title)}" style="width:185px;height:35px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><button class="primary-btn" id="addTaskBtn">${icon('plus')} Add Task</button></div></div><div class="settings-box">${list.length?list.map(t=>`<div class="setting-row"><div style="display:flex;align-items:center;gap:12px"><input type="checkbox" data-task-toggle="${t.id}" ${t.done?'checked':''} style="width:16px;height:16px;cursor:pointer"/><div><div class="setting-title" style="${t.done?'text-decoration:line-through;opacity:.65':''}">${escapeHtml(t.title)}</div><div class="setting-info">${escapeHtml(t.book)} · Due: ${escapeHtml(t.due)}</div></div></div><button class="secondary-btn" data-task-del="${t.id}" style="height:28px;padding:0 9px;font-size:11px">Remove</button></div>`).join(''):`<div class="setting-row"><div class="setting-info">No tasks in this view.</div></div>`}</div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+  page.querySelectorAll('[data-af]').forEach(btn=>btn.addEventListener('click',()=>{state.assignmentFilter=btn.dataset.af;renderAssignments();}));
+  $('#addTaskBtn').addEventListener('click',()=>{const title=$('#newTaskTitle').value.trim();if(!title)return;state.assignments.unshift({id:Date.now(),title,book:$('#newTaskBook').value.trim()||selectedBook().title,due:'Upcoming',done:false});saveData();renderAssignments();showToast('Task added.');});
+  page.querySelectorAll('[data-task-toggle]').forEach(cb=>cb.addEventListener('change',()=>{const item=state.assignments.find(x=>x.id===Number(cb.dataset.taskToggle));if(item){item.done=cb.checked;saveData();renderAssignments();}}));
+  page.querySelectorAll('[data-task-del]').forEach(btn=>btn.addEventListener('click',()=>{state.assignments=state.assignments.filter(x=>x.id!==Number(btn.dataset.taskDel));saveData();renderAssignments();showToast('Task removed.');}));
+}
+
+function renderReports(){
+  const st=computeStats();
+  page.innerHTML=`<div class="settings-content" style="max-width:860px"><div class="settings-heading">Translation Progress &amp; Reports</div><div class="settings-box" style="margin-bottom:22px"><div class="setting-row"><div><div class="setting-title">Overall Completion</div><div class="setting-info">${st.translatedParagraphs} of ${st.totalParagraphs} paragraphs translated across ${st.totalBooks} books (${st.totalChapters} chapters).</div></div><strong>${st.overallPct}%</strong></div><div style="padding:0 18px 18px"><div style="height:8px;border-radius:99px;background:var(--sidebar);overflow:hidden;border:1px solid var(--rule)"><div style="height:100%;width:${st.overallPct}%;background:var(--accent)"></div></div></div></div><div class="table-card"><div class="table-head" style="grid-template-columns:minmax(200px,1.5fr) 85px 95px 85px 95px"><span>Book</span><span>Status</span><span>Chapters</span><span>Translated</span><span>Progress</span></div>${st.bookRows.map(r=>`<div class="book-row" style="grid-template-columns:minmax(200px,1.5fr) 85px 95px 85px 95px;min-height:56px" data-book="${r.book.id}"><div class="book-title">${escapeHtml(r.book.title)}</div><div class="book-td">${escapeHtml(r.book.status)}</div><div class="book-td">${r.chapters}</div><div class="book-td">${r.translated}/${r.paragraphs}</div><div class="book-td"><strong>${r.pct}%</strong></div></div>`).join('')}</div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+  page.querySelectorAll('[data-book]').forEach(el=>el.addEventListener('click',()=>openEditor(Number(el.dataset.book))));
+}
+
+function renderGlossaryPage(){
+  page.innerHTML=`<div class="settings-content" style="max-width:820px"><div class="settings-heading">Glossary Terms (English → မြန်မာ)</div><div class="settings-box" style="margin-bottom:18px"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px"><div><div class="setting-title">Add Consistent Book Terminology</div><div class="setting-info">Matched terms highlight automatically in the Editor and guide AI translations.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="glossEn" type="text" placeholder="English term (e.g. perseverance)" style="flex:1;min-width:170px;height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-size:12px"/><input id="glossMy" type="text" placeholder="မြန်မာ အသုံးအနှုန်း (ဥပမာ- ဇွဲလုံ့လ)" style="flex:1;min-width:170px;height:36px;padding:0 11px;border-radius:8px;border:1px solid var(--controlborder);background:var(--sidebar);color:var(--strong);font-family:var(--font-myanmar);font-size:13px"/><button class="primary-btn" id="addGlossBtn">${icon('plus')} Save Term</button></div></div></div><div class="settings-box">${state.glossary.length?state.glossary.map(g=>`<div class="setting-row" style="min-height:52px;padding:11px 18px"><div><strong>${escapeHtml(g.en)}</strong> → <span style="font-family:var(--font-myanmar);font-size:13.5px">${escapeHtml(g.my)}</span></div><button class="secondary-btn" data-del-gloss="${g.id}" style="height:28px;padding:0 10px;font-size:11px">Delete</button></div>`).join(''):`<div class="setting-row"><div class="setting-info">No glossary terms added yet.</div></div>`}</div><div style="margin-top:18px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+  $('#addGlossBtn').addEventListener('click',()=>{const en=$('#glossEn').value.trim(),my=normalizeBurmesePunctuation($('#glossMy').value.trim());if(!en||!my){showToast('Enter both English and Burmese terms.');return;}state.glossary.unshift({id:Date.now(),en,my});saveData();renderGlossaryPage();showToast('Glossary term saved.');});
+  page.querySelectorAll('[data-del-gloss]').forEach(btn=>btn.addEventListener('click',()=>{state.glossary=state.glossary.filter(x=>x.id!==Number(btn.dataset.delGloss));saveData();renderGlossaryPage();showToast('Term deleted.');}));
+}
+
+function renderTeamsPage(){
+  const members=state.teamMembers||[];
+  page.innerHTML=`<div class="settings-content" style="max-width:860px"><div class="settings-heading">Editorial Team &amp; Collaborators</div><div class="settings-box" style="margin-bottom:20px"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px"><div><div class="setting-title">Add Translator, Proofreader, or Layout Editor</div><div class="setting-info">Assign collaborators to specific manuscripts and track their editorial roles.</div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px"><input id="tmName" class="ai-input" type="text" placeholder="Full name / Alias"/><select id="tmRole" class="ai-select"><option value="Lead Translator">Lead Translator</option><option value="Burmese Proofreader">Burmese Proofreader</option><option value="Theological / Term Reviewer">Theological / Term Reviewer</option><option value="PageMaker Layout Editor">PageMaker Layout Editor</option></select><select id="tmBook" class="ai-select">${state.books.map(b=>`<option value="${escapeHtml(b.title)}">${escapeHtml(b.title)}</option>`).join('')}</select><input id="tmContact" class="ai-input" type="text" placeholder="Email / Handle (optional)"/></div><div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="addMemberBtn">${icon('plus')} Add Collaborator</button></div></div></div><div class="table-card"><div class="table-head" style="grid-template-columns:minmax(180px,1.4fr) 150px 165px 95px 75px"><span>Member</span><span>Role</span><span>Assigned Book</span><span>Status</span><span></span></div>${members.length?members.map(m=>`<div class="book-row" style="grid-template-columns:minmax(180px,1.4fr) 150px 165px 95px 75px;min-height:60px;cursor:default"><div><div class="book-title">${escapeHtml(m.name)}</div><div class="book-subtitle">${escapeHtml(m.contact||'Team member')}</div></div><div class="book-td">${escapeHtml(m.role)}</div><div class="book-td">${escapeHtml(m.assignedBook)}</div><div class="book-td"><button type="button" class="secondary-btn" style="height:25px;padding:0 8px;font-size:10.5px" data-tm-status="${m.id}">${escapeHtml(m.status)}</button></div><div class="book-td" style="text-align:right"><button type="button" class="secondary-btn" style="height:25px;padding:0 8px;font-size:10.5px" data-tm-del="${m.id}">Remove</button></div></div>`).join(''):`<div class="setting-row"><div class="setting-info">No team members added yet.</div></div>`}</div></div>`;
+  $('#addMemberBtn').addEventListener('click',()=>{const name=$('#tmName').value.trim();if(!name){showToast('Enter a collaborator name.');return;}state.teamMembers.unshift({id:Date.now(),name,role:$('#tmRole').value,assignedBook:$('#tmBook').value,contact:$('#tmContact').value.trim()||'Collaborator',status:'Active'});saveData();renderTeamsPage();showToast('Collaborator added.');});
+  page.querySelectorAll('[data-tm-status]').forEach(btn=>btn.addEventListener('click',()=>{const m=state.teamMembers.find(x=>x.id===Number(btn.dataset.tmStatus));if(m){m.status=m.status==='Active'?'On Hold':'Active';saveData();renderTeamsPage();}}));
+  page.querySelectorAll('[data-tm-del]').forEach(btn=>btn.addEventListener('click',()=>{state.teamMembers=state.teamMembers.filter(x=>x.id!==Number(btn.dataset.tmDel));saveData();renderTeamsPage();showToast('Collaborator removed.');}));
+}
+
+function renderAnnouncementsPage(){
+  const list=[...(state.announcements||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  page.innerHTML=`<div class="settings-content" style="max-width:840px"><div class="settings-heading">Editorial Announcements &amp; Style Bulletins</div><div class="settings-box" style="margin-bottom:20px"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:10px"><div><div class="setting-title">Post New Studio Bulletin</div><div class="setting-info">Record translation style rules, milestone updates, or reminders for your books.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="annTitle" class="ai-input" style="flex:1;min-width:210px" type="text" placeholder="Announcement title..."/><select id="annTag" class="ai-select" style="width:165px"><option value="Style Guide">Style Guide</option><option value="Milestone">Milestone</option><option value="Workflow">Workflow</option><option value="Terminology">Terminology</option></select></div><textarea id="annBody" class="ai-textarea" rows="3" placeholder="Write bulletin details or Burmese translation guidelines..."></textarea><div style="display:flex;justify-content:space-between;align-items:center"><label style="font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="annPinned"/> Pin to top</label><button class="primary-btn" id="postAnnBtn">${icon('plus')} Post Bulletin</button></div></div></div><div class="settings-box">${list.length?list.map(a=>`<div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;${a.pinned?'background:var(--accent-tint);':''}"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="preview-pill" style="font-size:9.5px">${escapeHtml(a.tag)}</span><strong style="font-size:13px;color:var(--strong)">${escapeHtml(a.title)}</strong>${a.pinned?'<span style="font-size:10px;color:var(--accent-deep);font-weight:700">· PINNED</span>':''}</div><div style="display:flex;align-items:center;gap:6px"><span style="font-size:10.5px;color:var(--muted)">${escapeHtml(a.date)}</span><button type="button" class="secondary-btn" style="height:25px;padding:0 8px;font-size:10.5px" data-ann-pin="${a.id}">${a.pinned?'Unpin':'Pin'}</button><button type="button" class="secondary-btn" style="height:25px;padding:0 8px;font-size:10.5px" data-ann-del="${a.id}">Delete</button></div></div><div style="font-size:12px;line-height:1.65;color:var(--text);white-space:pre-wrap">${escapeHtml(a.body)}</div></div>`).join(''):`<div class="setting-row"><div class="setting-info">No announcements posted yet.</div></div>`}</div></div>`;
+  $('#postAnnBtn').addEventListener('click',()=>{const title=$('#annTitle').value.trim(),bodyTxt=$('#annBody').value.trim();if(!title||!bodyTxt){showToast('Enter both a title and message.');return;}const today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});state.announcements.unshift({id:Date.now(),title,tag:$('#annTag').value,pinned:$('#annPinned').checked,date:today,body:bodyTxt});saveData();renderAnnouncementsPage();showToast('Bulletin posted.');});
+  page.querySelectorAll('[data-ann-pin]').forEach(btn=>btn.addEventListener('click',()=>{const a=state.announcements.find(x=>x.id===Number(btn.dataset.annPin));if(a){a.pinned=!a.pinned;saveData();renderAnnouncementsPage();}}));
+  page.querySelectorAll('[data-ann-del]').forEach(btn=>btn.addEventListener('click',()=>{state.announcements=state.announcements.filter(x=>x.id!==Number(btn.dataset.annDel));saveData();renderAnnouncementsPage();showToast('Bulletin deleted.');}));
+}
+
+function renderOfficePage(){
+  const off=state.officeData||{studioName:'Feather Translation Studio',publisherName:'',defaultRatePerWord:'0.04',currency:'USD',invoices:[]};
+  const invs=off.invoices||[];
+  const totalEarned=invs.reduce((acc,x)=>acc+(Number(x.words||0)*Number(x.rate||0)),0);
+  page.innerHTML=`<div class="settings-content" style="max-width:860px"><div class="settings-heading">Office Administration &amp; Translation Ledger</div><div class="settings-box" style="margin-bottom:20px"><div class="setting-row" style="flex-direction:column;align-items:stretch;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><div class="setting-title">Studio &amp; Publishing Identity</div><div class="setting-info">Configure your imprint details and default freelance word rate.</div></div><span class="preview-pill"><span class="dot"></span>Ledger Total: ${escapeHtml(off.currency||'USD')} ${totalEarned.toFixed(2)}</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"><div><label class="ai-field-label">Studio Name</label><input id="offStudioName" class="ai-input" type="text" value="${escapeHtml(off.studioName||'')}"/></div><div><label class="ai-field-label">Publisher / Imprint</label><input id="offPubName" class="ai-input" type="text" value="${escapeHtml(off.publisherName||'')}"/></div><div><label class="ai-field-label">Currency</label><select id="offCurrency" class="ai-select"><option value="USD" ${off.currency==='USD'?'selected':''}>USD ($)</option><option value="THB" ${off.currency==='THB'?'selected':''}>THB (฿)</option><option value="MMK" ${off.currency==='MMK'?'selected':''}>MMK (Ks)</option></select></div><div><label class="ai-field-label">Default Rate / Word</label><input id="offRate" class="ai-input" type="number" step="0.01" value="${escapeHtml(off.defaultRatePerWord||'0.04')}"/></div></div><div style="display:flex;justify-content:flex-end"><button class="primary-btn" id="saveOfficeProfileBtn">Save Office Settings</button></div></div></div><div class="settings-heading">Project Billing &amp; Word-Count Ledger</div><div class="settings-box" style="margin-bottom:16px"><div class="setting-row" style="gap:8px;flex-wrap:wrap"><input id="invProj" class="ai-input" style="flex:1;min-width:180px" type="text" placeholder="Project / Chapter description"/><input id="invClient" class="ai-input" style="width:150px" type="text" placeholder="Client / Publisher"/><input id="invWords" class="ai-input" style="width:115px" type="number" placeholder="Word count"/><button class="primary-btn" id="addInvBtn">${icon('plus')} Add Entry</button></div></div><div class="table-card"><div class="table-head" style="grid-template-columns:minmax(180px,1.5fr) 130px 95px 105px 95px 65px"><span>Project</span><span>Client</span><span>Words</span><span>Amount</span><span>Status</span><span></span></div>${invs.length?invs.map(item=>{const amt=(Number(item.words||0)*Number(item.rate||0)).toFixed(2);return `<div class="book-row" style="grid-template-columns:minmax(180px,1.5fr) 130px 95px 105px 95px 65px;min-height:56px;cursor:default"><div class="book-title">${escapeHtml(item.project)}</div><div class="book-td">${escapeHtml(item.client)}</div><div class="book-td">${Number(item.words||0).toLocaleString()}</div><div class="book-td"><strong>${escapeHtml(off.currency||'USD')} ${amt}</strong></div><div class="book-td"><button type="button" class="secondary-btn" style="height:24px;padding:0 8px;font-size:10px" data-inv-status="${item.id}">${escapeHtml(item.status)}</button></div><div class="book-td" style="text-align:right"><button type="button" class="secondary-btn" style="height:24px;padding:0 7px;font-size:10px" data-inv-del="${item.id}">Del</button></div></div>`;}).join(''):`<div class="setting-row"><div class="setting-info">No ledger entries yet.</div></div>`}</div></div>`;
+  $('#saveOfficeProfileBtn').addEventListener('click',()=>{state.officeData.studioName=$('#offStudioName').value.trim();state.officeData.publisherName=$('#offPubName').value.trim();state.officeData.currency=$('#offCurrency').value;state.officeData.defaultRatePerWord=$('#offRate').value||'0.04';saveData();renderOfficePage();showToast('Office settings saved.');});
+  $('#addInvBtn').addEventListener('click',()=>{const project=$('#invProj').value.trim(),words=Number($('#invWords').value||0);if(!project||words<=0){showToast('Enter project name and word count.');return;}state.officeData.invoices.unshift({id:Date.now(),project,client:$('#invClient').value.trim()||'Direct Client',words,rate:Number(state.officeData.defaultRatePerWord||0.04),status:'In Progress'});saveData();renderOfficePage();showToast('Ledger entry added.');});
+  page.querySelectorAll('[data-inv-status]').forEach(btn=>btn.addEventListener('click',()=>{const inv=state.officeData.invoices.find(x=>x.id===Number(btn.dataset.invStatus));if(inv){const order=['In Progress','Invoiced','Paid'];inv.status=order[(order.indexOf(inv.status)+1)%order.length];saveData();renderOfficePage();}}));
+  page.querySelectorAll('[data-inv-del]').forEach(btn=>btn.addEventListener('click',()=>{state.officeData.invoices=state.officeData.invoices.filter(x=>x.id!==Number(btn.dataset.invDel));saveData();renderOfficePage();showToast('Entry deleted.');}));
+}
+
+function renderPlaceholder(){
+ if(state.page==='export'){
+   const b=selectedBook(), chs=getChapters(b.id);
+   const selectedChId=state.exportChapterByBook?.[b.id]||'all';
+   const activeChLabel=selectedChId==='all'?`All Chapters (${chs.length})`:(chs.find(c=>c.id===selectedChId)?.title||chs[0]?.title||'Chapter 1');
+   page.innerHTML=`<div class="settings-content" style="max-width:860px">
+     <div class="settings-heading">Export Book &amp; Chapters</div>
+     <div class="settings-box">
+       <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:14px">
+         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+           <div>
+             <div class="setting-title">Select Book &amp; Chapter</div>
+             <div class="setting-info">Run a QA check first to verify no paragraphs or glossary terms were missed.</div>
+           </div>
+           <button class="secondary-btn" data-action="run-qa">${icon('check')} Run Pre-Export QA Check</button>
+         </div>
+         <div style="display:flex;gap:10px;flex-wrap:wrap">
+           <div style="flex:1;min-width:200px"><label class="ai-field-label" for="expBookSel">Book</label><select id="expBookSel" class="ai-select">${state.books.map(bk=>`<option value="${bk.id}" ${bk.id===b.id?'selected':''}>${escapeHtml(bk.title)}</option>`).join('')}</select></div>
+           <div style="flex:1;min-width:220px"><label class="ai-field-label" for="expChSel">Chapter</label><select id="expChSel" class="ai-select"><option value="all" ${selectedChId==='all'?'selected':''}>All Chapters (${chs.length})</option>${chs.map(c=>`<option value="${escapeHtml(c.id)}" ${c.id===selectedChId?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select></div>
+         </div>
+       </div>
+       <div class="setting-row">
+         <div>
+           <div class="setting-title">Typesetting / PageMaker Clean Export (${escapeHtml(b.title)})</div>
+           <div class="setting-info">Clean Burmese prose with chapter endnotes—ideal for Adobe PageMaker &amp; layout software.</div>
+         </div>
+         <div style="display:flex;gap:8px;flex-wrap:wrap">
+           <button class="primary-btn" data-action="export-typeset-docx">${icon('file-out')} Typeset .docx</button>
+           <button class="secondary-btn" data-action="export-typeset-txt">${icon('file-out')} Typeset .txt</button>
+         </div>
+       </div>
+       <div class="setting-row">
+         <div>
+           <div class="setting-title">Standard Manuscript Export (${escapeHtml(activeChLabel)})</div>
+           <div class="setting-info">Download Word (.docx) or plain text (.txt) in Burmese only or Bilingual (English + Burmese).</div>
+         </div>
+         <div style="display:flex;gap:8px;flex-wrap:wrap">
+           <button class="secondary-btn" data-action="export-docx-my">${icon('file-out')} Burmese .docx</button>
+           <button class="secondary-btn" data-action="export-docx-bi">${icon('file-out')} Bilingual .docx</button>
+           <button class="secondary-btn" data-action="export-txt-my">${icon('file-out')} Burmese .txt</button>
+           <button class="secondary-btn" data-action="export-txt-bi">${icon('file-out')} Bilingual .txt</button>
+         </div>
+       </div>
+     </div>
+   </div>`;
+   $('#expBookSel').addEventListener('change',e=>{state.selected=Number(e.target.value);if(!state.exportChapterByBook)state.exportChapterByBook={};state.exportChapterByBook[state.selected]='all';saveData();renderPlaceholder();});
+   $('#expChSel').addEventListener('change',e=>{if(!state.exportChapterByBook)state.exportChapterByBook={};state.exportChapterByBook[b.id]=e.target.value;renderPlaceholder();});
+   return;
+ }
+ if(state.page==='backup'){
+   const modeLabel=isTauriApp()?'Tauri Native Disk + Rolling 5-Version Snapshots':'Browser Storage + Version-Tagged JSON Snapshot';
+   page.innerHTML=`<div class="settings-content"><div class="settings-heading">Backup &amp; Restore (${APP_VERSION})</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Save mode</div><div class="setting-info">Active target: ${escapeHtml(modeLabel)}</div></div><span class="preview-pill"><span class="dot"></span>${isTauriApp()?'Tauri Connected':'Browser Ready'}</span></div><div class="setting-row"><div><div class="setting-title">Direct Save Snapshot to R:\\ Drive</div><div class="setting-info">Writes a timestamped JSON snapshot directly to R:\\feather-backups\\ (falls back to browser download if R:\\ is offline).</div></div><button class="primary-btn" data-action="save-drive-json">${icon('database')} Save to R:\\</button></div><div class="setting-row"><div><div class="setting-title">Download version-tagged JSON snapshot</div><div class="setting-info">Downloads feather-studio-${APP_VERSION}-YYYY-MM-DD.json to your Downloads folder.</div></div><button class="secondary-btn" data-action="export-json">${icon('file-out')} Download .json</button></div><div class="setting-row"><div><div class="setting-title">Restore from JSON file</div><div class="setting-info">Load a previously saved .json backup file from your computer or external drive.</div></div><label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Choose .json<input id="restoreJsonInput" type="file" accept=".json,application/json" style="display:none"/></label></div></div><div style="margin-top:20px"><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div>`;
+   const inp=$('#restoreJsonInput');
+   if(inp)inp.addEventListener('change',e=>{if(e.target.files?.[0])importWorkspaceFile(e.target.files[0]);});
+   return;
+ }
+ page.innerHTML=`<div class="settings-content"><div class="settings-heading">Workspace</div><div class="settings-box"><div class="setting-row"><div><div class="setting-title">Return to Books</div><div class="setting-info">Open your manuscripts and chapters.</div></div><button class="secondary-btn" data-action="back">${icon('arrow-left')} Return to Books</button></div></div></div>`;
+}
+
+function showToast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('visible');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('visible'),3400);}
+function modal(title,description,form,action){const back=$('#modalBackdrop');$('#modalContent').innerHTML=`<button class="modal-close" id="modalClose" title="Close">${icon('close')}</button><h2>${title}</h2><p>${description}</p><form id="modalForm">${form}<div class="modal-actions"><button class="secondary-btn" type="button" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">${action}</button></div></form>`;back.classList.add('open');$('#modalClose').onclick=closeModal;$('#cancelModal').onclick=closeModal;setTimeout(()=>{$('#modalContent input,#modalContent textarea')?.focus();},60);}
+function closeModal(){$('#modalBackdrop').classList.remove('open');}
+function newBook(){modal('New book','Create a new book. It will be saved automatically on disk and in browser.',`<label for="newTitle">Book title</label><input id="newTitle" required maxlength="75" placeholder="Enter a book title"/><label for="newAuthor">Description (optional)</label><input id="newAuthor" maxlength="75" placeholder="Personal translation project"/>`,'Create Book');$('#modalForm').onsubmit=e=>{e.preventDefault();const title=$('#newTitle').value.trim(),author=$('#newAuthor').value.trim()||'Personal translation project';if(!title)return;const id=Math.max(...state.books.map(b=>b.id),0)+1;state.books.unshift({id,title,author,coverTitle:title,coverTop:'FEATHER WORKSPACE',coverBottom:'PERSONAL EDITION',color:'linear-gradient(145deg,#5c6a76,#293640)',ink:'#eef1f4',status:'Draft',chapters:1,updated:'Just now',paragraphs:1,desc:'Saved in your local workspace.'});state.selected=id;state.chaptersByBook[id]=[{id:'ch-1',title:'Chapter 1 · Beginnings',items:[{en:'Click Import English to paste your source paragraphs for this chapter.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null}];state.activeChapterByBook[id]='ch-1';saveData();state.page='projects';state.search='';closeModal();render();showToast('New book created and saved.');};}
+function openChapterMenu(){
+  const b=selectedBook(),chs=getChapters(b.id),active=getActiveChapter(b.id);
+  const rows=chs.map(c=>`<button type="button" class="secondary-btn" style="width:100%;justify-content:space-between;margin-bottom:8px;${c.id===active.id?'border-color:var(--accent);background:var(--accent-tint);color:var(--accent-deep);':''}" data-pick-chapter="${escapeHtml(c.id)}"><span>${escapeHtml(c.title)}</span><span style="font-size:10px;opacity:.75">${(c.items||[]).length} para</span></button>`).join('');
+  modal('Chapters · '+escapeHtml(b.title),'Switch chapters or add a new chapter to this book.',`<div>${rows}</div><label for="newChapterName">Add new chapter</label><input id="newChapterName" maxlength="80" placeholder="e.g. Chapter 2 · The Journey"/><div style="margin-top:10px"><button type="button" class="secondary-btn" id="addChapterBtn">+ Add Chapter</button></div>`,'Done');
+  $('#modalContent').querySelectorAll('[data-pick-chapter]').forEach(btn=>{btn.onclick=()=>{state.activeChapterByBook[b.id]=btn.dataset.pickChapter;saveData();closeModal();render();};});
+  $('#addChapterBtn').onclick=()=>{const name=($('#newChapterName').value.trim())||`Chapter ${chs.length+1} · New Section`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[{en:'Paste or import English paragraphs for '+name+'.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null});state.activeChapterByBook[b.id]=newId;b.chapters=chs.length;b.updated='Just now';saveData();closeModal();render();showToast('Added '+name);};
+  $('#modalForm').onsubmit=e=>{e.preventDefault();closeModal();};
+}
+function openImportEnglish(){
+  const b=selectedBook(),ch=getActiveChapter(b.id);
+  modal('Import English Text','Paste English paragraphs below (separate paragraphs with a blank line). Existing Burmese drafts in matching paragraphs will stay.',`<label for="importEnglishArea">English source paragraphs</label><textarea id="importEnglishArea" rows="8" placeholder="First paragraph...&#10;&#10;Second paragraph..."></textarea>`,'Import Paragraphs');
+  $('#modalForm').onsubmit=e=>{
+    e.preventDefault();
+    const raw=$('#importEnglishArea').value.trim();if(!raw)return;
+    const parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    const oldItems=ch.items||[];
+    ch.items=parts.map((enText,idx)=>({en:enText,my:oldItems[idx]?.my||'',note:oldItems[idx]?.note||'',footnote:oldItems[idx]?.footnote||'',reviewStatus:oldItems[idx]?.reviewStatus||'Draft'}));
+    ch.continuousMy=null; b.paragraphs=ch.items.length; b.updated='Just now';
+    saveData();closeModal();render();showToast(`Imported ${parts.length} English ${parts.length===1?'paragraph':'paragraphs'}.`);
+  };
+}
+
+function action(name){switch(name){case 'list':case 'grid':state.view=name;try{localStorage.setItem('feather-studio-view',name);}catch(e){}render();return;case 'inspector':state.inspector=!state.inspector;render();return;case 'new-book':newBook();return;case 'back':state.page='projects';state.focus=false;closeFloatingAi();render();return;case 'open-chapters':openChaptersPage();state.focus=false;closeFloatingAi();render();return;
+case 'open-add-chapter':{const b=selectedBook(),chs=getChapters(b.id);const name=`Chapter ${chs.length+1} · New Section`;const newId='ch-'+Date.now();chs.push({id:newId,title:name,items:[{en:'Paste or import English paragraphs for '+name+'.',my:'',note:'',footnote:'',reviewStatus:'Draft'}],continuousMy:null});state.activeChapterByBook[b.id]=newId;b.chapters=chs.length;b.updated='Just now';saveData();renderChaptersPage();showToast('Added '+name);return;}
+case 'open-editor':openEditor();return;
+case 'open-ai-float':openFloatingAi({tab:'translate'});return;case 'focus':state.focus=!state.focus;render();return;
+case 'layout-paragraphs':if(state.editorLayout!=='paragraphs'){state.editorLayout='paragraphs';render();}return;
+case 'layout-continuous':if(state.editorLayout!=='continuous'){const b=selectedBook(),ch=getActiveChapter(b.id);if(ch.continuousMy===undefined||ch.continuousMy===null)ch.continuousMy=(ch.items||[]).map(x=>x.my||'').join('\n\n');state.editorLayout='continuous';render();}return;
+case 'view-english':state.columnView='english';render();return;
+case 'view-myanmar':state.columnView='myanmar';render();return;
+case 'split-view':state.columnView='both';render();return;case 'reset-data':try{localStorage.removeItem(STORAGE_KEY);}catch(e){}state.books=[...samples];state.selected=1;state.chaptersByBook={};state.activeChapterByBook={};render();showToast('Reset to original sample books.');return;case 'sort':showToast('Sorted by recently modified.');return;case 'chapter-menu':openChapterMenu();return;case 'import-english':openImportEnglish();return;
+case 'find-replace':openFindReplaceModal();return;
+case 'run-qa':runPreExportQa();return;
+case 'save-drive-json':saveSnapshotToDrive();return;
+case 'export-json':exportWorkspaceFile();return;
+case 'export-typeset-docx':exportTypesetDocx();return;
+case 'export-typeset-txt':exportTypesetTxt();return;
+case 'export-docx-my':exportManuscriptDocx(false);return;
+case 'export-docx-bi':exportManuscriptDocx(true);return;
+case 'export-txt-my':exportManuscriptTxt(false);return;
+case 'export-txt-bi':exportManuscriptTxt(true);return;
+case 'cycle-status':{const b=selectedBook(),order=['Draft','In progress','Complete'];b.status=order[(order.indexOf(b.status)+1)%order.length];b.updated='Just now';saveData();render();showToast('Status: '+b.status);return;}case 'editor-settings':openEditor();return;}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(a){action(a.dataset.action);return;}const nav=e.target.closest('.nav-item[data-page]');if(nav){state.page=nav.dataset.page;state.focus=false;closeFloatingAi();render();return;}});
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});
+document.addEventListener('keydown',e=>{const ctrl=e.ctrlKey||e.metaKey;if(e.key==='Escape'){closeModal();if(state.focus){state.focus=false;render();}}if(ctrl&&e.key.toLowerCase()==='k'){e.preventDefault();if(state.page!=='projects'){state.page='projects';render();}$('#bookSearch')?.focus();}if(ctrl&&e.key.toLowerCase()==='n'){e.preventDefault();newBook();}});
+if(window.matchMedia)window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(state.theme==='system')applyTheme();});
+activateIcons();render();
+if(isTauriApp()){
+  tauriReadWorkspace().then(diskRaw=>{
+    const diskData=applyWorkspacePayload(diskRaw);
+    if(diskData && Array.isArray(diskData.books)){
+      state.books=diskData.books;
+      state.selected=diskData.selected||diskData.books[0]?.id||1;
+      state.chaptersByBook=diskData.chaptersByBook||{};
+      state.activeChapterByBook=diskData.activeChapterByBook||{};
+      if(Array.isArray(diskData.teamMembers))state.teamMembers=diskData.teamMembers;
+      if(Array.isArray(diskData.announcements))state.announcements=diskData.announcements;
+      if(diskData.officeData)state.officeData={...state.officeData,...diskData.officeData};
+      render();
+    }
+  });
+}
+})();
+</script>
+</body>
+</html>
