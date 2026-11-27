@@ -1986,6 +1986,38 @@ function updateUserUi(){
   }
 }
 
+const PROFILE_PHOTO_KEY='feather-profile-photo';
+function loadProfilePhotoOverride(uid){
+  if(!uid)return {has:false,value:null};
+  try{
+    const saved=JSON.parse(localStorage.getItem(PROFILE_PHOTO_KEY)||'null');
+    if(saved && saved.uid===uid && Object.prototype.hasOwnProperty.call(saved,'photoURL')){
+      return {has:true,value:saved.photoURL||null};
+    }
+  }catch(e){}
+  return {has:false,value:null};
+}
+function saveProfilePhotoOverride(uid,photoURL){
+  if(!uid)return;
+  try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid,photoURL:photoURL||null}));}catch(e){}
+}
+function setCurrentUserFromAuth(user){
+  if(!user){
+    state.currentUser=null;
+    try{localStorage.removeItem('feather-user');}catch(e){}
+    return;
+  }
+  const cached=state.currentUser?.uid===user.uid?state.currentUser:null;
+  const override=loadProfilePhotoOverride(user.uid);
+  state.currentUser={
+    uid:user.uid,
+    displayName:user.displayName||user.email?.split('@')[0]||'User',
+    email:user.email,
+    photoURL:override.has?override.value:(cached?.photoURL||user.photoURL||null)
+  };
+  try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+}
+
 async function loginWithGoogle(){
   if(!window.featherAuth){
     if(window.featherAuthError){
@@ -1998,14 +2030,7 @@ async function loginWithGoogle(){
   showToast('Connecting to Google...');
   try{
     const res=await window.featherAuth.signInWithGoogle();
-    const user=res.user;
-    state.currentUser={
-      uid:user.uid,
-      displayName:user.displayName||user.email?.split('@')[0]||'User',
-      email:user.email,
-      photoURL:user.photoURL
-    };
-    try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+    setCurrentUserFromAuth(res.user);
     updateUserUi();
     closeModal();
     render();
@@ -2076,14 +2101,7 @@ async function loginWithEmail(email, password, isSignUp=false){
     const res = isSignUp
       ? await window.featherAuth.createUserWithEmail(eVal, pVal)
       : await window.featherAuth.signInWithEmail(eVal, pVal);
-    const user = res.user;
-    state.currentUser = {
-      uid: user.uid,
-      displayName: user.displayName || user.email.split('@')[0],
-      email: user.email,
-      photoURL: user.photoURL
-    };
-    try{localStorage.setItem('feather-user', JSON.stringify(state.currentUser));}catch(e){}
+    setCurrentUserFromAuth(res.user);
     updateUserUi();
     closeModal();
     render();
@@ -2142,13 +2160,14 @@ async function saveProfileEdits(){
   }
   state.currentUser.displayName=newName;
   state.currentUser.photoURL=newPhoto;
+  saveProfilePhotoOverride(state.currentUser.uid,newPhoto);
   try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
 
   if(window.featherAuth?.updateProfile){
     try{
       await window.featherAuth.updateProfile({
         displayName:newName,
-        photoURL:(newPhoto && newPhoto.startsWith('http'))?newPhoto:undefined
+        photoURL:(newPhoto && newPhoto.startsWith('http'))?newPhoto:(newPhoto===null?null:undefined)
       });
     }catch(err){
       console.warn('Firebase updateProfile notice:',err);
@@ -2289,13 +2308,7 @@ function initAuthListener(){
   if(!window.featherAuth)return;
   window.featherAuth.getRedirectResult().then(res=>{
     if(res && res.user){
-      state.currentUser={
-        uid:res.user.uid,
-        displayName:res.user.displayName||res.user.email?.split('@')[0]||'User',
-        email:res.user.email,
-        photoURL:res.user.photoURL
-      };
-      try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+      setCurrentUserFromAuth(res.user);
       updateUserUi();
       render();
       showToast('Signed in as '+(state.currentUser.displayName||state.currentUser.email));
@@ -2304,16 +2317,9 @@ function initAuthListener(){
 
   window.featherAuth.onAuthStateChanged(user=>{
     if(user){
-      state.currentUser={
-        uid:user.uid,
-        displayName:user.displayName||user.email?.split('@')[0]||'User',
-        email:user.email,
-        photoURL:user.photoURL
-      };
-      try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
+      setCurrentUserFromAuth(user);
     }else{
-      state.currentUser=null;
-      try{localStorage.removeItem('feather-user');}catch(e){}
+      setCurrentUserFromAuth(null);
     }
     updateUserUi();
     if(state.page==='settings')renderSettings();
