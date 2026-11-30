@@ -1,10 +1,16 @@
 {
   "name": "feather-studio",
-  "version": "1.0.0",
+  "version": "0.2.6",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run test:data && npm run test:manuscripts && npm run test:validation",
+    "lint": "npm run lint:frontend && npm run lint:rust",
+    "lint:frontend": "node --experimental-vm-modules scripts/check-frontend.js",
+    "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings",
+    "test:data": "node scripts/test-data-safety.js",
+    "test:manuscripts": "node scripts/test-manuscripts.js",
+    "test:validation": "node scripts/test-validation.js"
   },
   "keywords": [],
   "author": "",
@@ -12,5 +18,11 @@
   "type": "commonjs",
   "devDependencies": {
     "@tauri-apps/cli": "^2.12.6"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-fs": "^2.7.1",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   }
 }

@@ -1,0 +1,280 @@
+use crate::services::backups;
+use crate::sqlite::{SqliteRepository, SqliteStatus};
+use serde::Serialize;
+use std::fs::{self, OpenOptions};
+use std::path::{Path, PathBuf};
+use tauri::{AppHandle, Manager};
+
+fn backup_path(path: &Path) -> PathBuf {
+    PathBuf::from(format!("{}.bak", path.to_string_lossy()))
+}
+
+fn atomic_write_json(path: &Path, content: &str) -> Result<(), String> {
+    serde_json::from_str::<serde_json::Value>(content)
+        .map_err(|e| format!("Refusing to save invalid JSON: {}", e))?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| "JSON file has no parent directory".to_string())?;
+    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    let file_name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("feather-data.json");
+    let temp_path = parent.join(format!(".{}.tmp", file_name));
+    fs::write(&temp_path, content).map_err(|e| e.to_string())?;
+    OpenOptions::new()
+        .read(true)
+        .open(&temp_path)
+        .and_then(|file| file.sync_all())
+        .map_err(|e| e.to_string())?;
+
+    let backup = backup_path(path);
+    if path.exists() {
+        fs::copy(path, &backup).map_err(|e| e.to_string())?;
+        fs::remove_file(path).map_err(|e| e.to_string())?;
+    }
+    if let Err(error) = fs::rename(&temp_path, path) {
+        if !path.exists() && backup.exists() {
+            let _ = fs::copy(&backup, path);
+        }
+        let _ = fs::remove_file(&temp_path);
+        return Err(error.to_string());
+    }
+    Ok(())
+}
+
+fn read_json_with_backup(path: &Path) -> Result<String, String> {
+    let backup = backup_path(path);
+    match fs::read_to_string(path) {
+        Ok(content) if serde_json::from_str::<serde_json::Value>(&content).is_ok() => Ok(content),
+        Ok(_) | Err(_) if backup.exists() => fs::read_to_string(&backup).map_err(|e| e.to_string()),
+        Ok(_) => Err("Primary JSON file is invalid and no backup exists".to_string()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+pub struct JsonRepository {
+    path: PathBuf,
+}
+
+impl JsonRepository {
+    fn new(path: PathBuf) -> Result<Self, String> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        Ok(Self { path })
+    }
+
+    fn load(&self) -> Result<String, String> {
+        read_json_with_backup(&self.path)
+    }
+
+    fn save(&self, content: &str) -> Result<String, String> {
+        atomic_write_json(&self.path, content)?;
+        Ok(self.path.to_string_lossy().to_string())
+    }
+
+    fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+pub struct WorkspaceRepository {
+    json: JsonRepository,
+    sqlite: SqliteRepository,
+}
+
+impl WorkspaceRepository {
+    pub fn for_app(app: &AppHandle) -> Result<Self, String> {
+        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        Ok(Self {
+            json: JsonRepository::new(dir.join("feather-workspace.json"))?,
+            sqlite: SqliteRepository::for_app(app)?,
+        })
+    }
+
+    pub fn load(&self) -> Result<String, String> {
+        match self.sqlite.load_payload() {
+            Ok(Some(content)) if !content.trim().is_empty() => Ok(content),
+            Ok(_) => self.load_json_and_migrate(),
+            Err(sqlite_error) => match self.load_json_and_migrate() {
+                Ok(content) if !content.trim().is_empty() => {
+                    eprintln!(
+                        "Feather SQLite workspace recovery used JSON mirror: {}",
+                        sqlite_error
+                    );
+                    Ok(content)
+                }
+                Ok(_) => Err(sqlite_error),
+                Err(json_error) => Err(format!(
+                    "SQLite workspace load failed: {}; JSON mirror load failed: {}",
+                    sqlite_error, json_error
+                )),
+            },
+        }
+    }
+
+    pub fn save(&self, content: &str) -> Result<String, String> {
+        // SQLite is the authoritative workspace store. The JSON file is an
+        // atomic mirror used for recovery, migration, and portable backups.
+        self.sqlite.sync_workspace(content)?;
+        if let Err(error) = self.json.save(content) {
+            eprintln!(
+                "Feather JSON recovery mirror write failed after SQLite save: {}",
+                error
+            );
+        }
+        if let Some(parent) = self.json.path().parent() {
+            let seconds = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|duration| duration.as_secs())
+                .unwrap_or(0);
+            backups::write_rolling_snapshot(parent, content, seconds / 300, 5);
+        }
+        Ok(self.json.path().to_string_lossy().to_string())
+    }
+
+    fn load_json_and_migrate(&self) -> Result<String, String> {
+        let content = self.json.load()?;
+        if content.trim().is_empty() {
+            return Ok(content);
+        }
+
+        // Existing installations may only have feather-workspace.json. Bring
+        // that data into SQLite before returning it to the frontend.
+        if let Err(error) = self.sqlite.sync_workspace(&content) {
+            eprintln!("Feather SQLite workspace migration deferred: {}", error);
+        }
+        Ok(content)
+    }
+
+    pub fn status(&self) -> StorageStatus {
+        StorageStatus::from_paths(self.json.path(), self.sqlite.status())
+    }
+
+    pub fn record_import(
+        &self,
+        source_kind: &str,
+        source_name: &str,
+        chapter_count: i64,
+        paragraph_count: i64,
+    ) -> Result<(), String> {
+        self.sqlite
+            .record_import(source_kind, source_name, chapter_count, paragraph_count)
+    }
+
+    pub fn record_alignment(
+        &self,
+        chapter_id: &str,
+        strategy: &str,
+        pair_count: i64,
+    ) -> Result<(), String> {
+        self.sqlite
+            .record_alignment(chapter_id, strategy, pair_count)
+    }
+
+    pub fn list_books(&self) -> Result<Vec<crate::services::queries::BookRow>, String> {
+        self.sqlite.list_books()
+    }
+
+    pub fn list_chapters(
+        &self,
+        book_id: &str,
+    ) -> Result<Vec<crate::services::queries::ChapterRow>, String> {
+        self.sqlite.list_chapters(book_id)
+    }
+
+    pub fn list_paragraphs(
+        &self,
+        chapter_id: &str,
+    ) -> Result<Vec<crate::services::queries::ParagraphRow>, String> {
+        self.sqlite.list_paragraphs(chapter_id)
+    }
+
+    pub fn update_paragraph(
+        &self,
+        request: &crate::services::paragraphs::ParagraphUpdateRequest,
+    ) -> Result<(), String> {
+        self.sqlite.update_paragraph(request)
+    }
+
+    pub fn save_chapter_transaction(
+        &self,
+        request: &crate::services::transactions::SaveChapterRequest,
+    ) -> Result<(), String> {
+        self.sqlite.save_chapter_transaction(request)
+    }
+
+    pub fn import_chapters_transaction(
+        &self,
+        request: &crate::services::transactions::ImportChaptersRequest,
+    ) -> Result<(), String> {
+        self.sqlite.import_chapters_transaction(request)
+    }
+
+    pub fn apply_alignment_transaction(
+        &self,
+        request: &crate::services::transactions::ApplyAlignmentRequest,
+    ) -> Result<(), String> {
+        self.sqlite.apply_alignment_transaction(request)
+    }
+}
+
+pub struct SettingsRepository {
+    json: JsonRepository,
+}
+
+impl SettingsRepository {
+    pub fn for_app(app: &AppHandle) -> Result<Self, String> {
+        let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+        Ok(Self {
+            json: JsonRepository::new(dir.join("feather-settings.json"))?,
+        })
+    }
+
+    pub fn load(&self) -> Result<String, String> {
+        self.json.load()
+    }
+
+    pub fn save(&self, content: &str) -> Result<String, String> {
+        self.json.save(content)
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct StorageStatus {
+    pub workspace_path: String,
+    pub workspace_exists: bool,
+    pub workspace_backup_path: String,
+    pub workspace_backup_exists: bool,
+    pub sqlite_path: String,
+    pub sqlite_exists: bool,
+}
+
+impl StorageStatus {
+    fn from_paths(path: &Path, sqlite: SqliteStatus) -> Self {
+        let backup = backup_path(path);
+        Self {
+            workspace_path: path.to_string_lossy().to_string(),
+            workspace_exists: path.exists(),
+            workspace_backup_path: backup.to_string_lossy().to_string(),
+            workspace_backup_exists: backup.exists(),
+            sqlite_path: sqlite.path,
+            sqlite_exists: sqlite.exists,
+        }
+    }
+}
+
+pub fn load_legacy_workspace(app: &AppHandle) -> Result<String, String> {
+    let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
+    let path = dir.join("feather-workspace.json");
+    if !path.exists() {
+        return Ok(String::new());
+    }
+    fs::read_to_string(path).map_err(|e| e.to_string())
+}
+
+pub fn save_backup_to_drive(filename: &str, content: &str) -> Result<String, String> {
+    backups::write_to_drive(filename, content)
+}

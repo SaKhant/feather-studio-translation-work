@@ -1,13 +1,14 @@
 {
     "$schema":  "../node_modules/@tauri-apps/cli/config.schema.json",
     "productName":  "feather-studio",
-    "version": "0.2.0",
+    "version": "0.2.6",
     "identifier":  "com.sakhant.feather",
     "build":  {
                   "frontendDist":  "../dist",
                   "devUrl":  "http://localhost:1420"
               },
     "app":  {
+                "withGlobalTauri": true,
                 "windows":  [
                                 {
                                     "title":  "feather-studio",
@@ -23,6 +24,7 @@
             },
     "bundle":  {
                    "active":  true,
+                   "createUpdaterArtifacts": true,
                    "targets":  "all",
                    "icon":  [
                                 "icons/32x32.png",
@@ -34,6 +36,14 @@
                    "android":  {
                                    "debugApplicationIdSuffix":  ".debug"
                                }
-               }
+               },
+    "plugins": {
+        "updater": {
+            "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA0NzIyMDdFRDJCNzRFNzQKUldSMFRyZlNmaUJ5QlBMMHhqV2ZSMFlXN1BVc2FFeHRIL2lTVXd4UCsvck5FNk50SkM1TzZ3eFYK",
+            "endpoints": [
+                "https://github.com/SaKhant/feather-studio-translation-work/releases/latest/download/latest.json"
+            ]
+        }
+    }
 }
 
