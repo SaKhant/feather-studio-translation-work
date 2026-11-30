@@ -48,6 +48,7 @@ export function validateSettingsPayload(payload) {
   const errors = [];
   if (!payload || typeof payload !== 'object') errors.push('settings must be an object');
   if (payload?.theme !== undefined && !['light', 'dark', 'pink-light', 'pink-dark', 'system'].includes(payload.theme)) errors.push('settings.theme is invalid');
+  if (payload?.stylePreset !== undefined && !['original', 'sakura'].includes(payload.stylePreset)) errors.push('settings.stylePreset is invalid');
   if (payload?.soundEnabled !== undefined && typeof payload.soundEnabled !== 'boolean') errors.push('settings.soundEnabled must be boolean');
   return { valid: errors.length === 0, errors };
 }

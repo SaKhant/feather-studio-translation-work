@@ -65,7 +65,9 @@ test('migrates legacy workspace into the current validated shape', () => {
 
 test('accepts safe settings and rejects invalid theme values', () => {
   assert.equal(validateSettingsPayload({ theme: 'pink-dark', soundEnabled: true }).valid, true);
+  assert.equal(validateSettingsPayload({ theme: 'pink-light', stylePreset: 'sakura' }).valid, true);
   assert.equal(validateSettingsPayload({ theme: 'neon-green' }).valid, false);
+  assert.equal(validateSettingsPayload({ stylePreset: 'neon' }).valid, false);
 });
 
 test('accepts complete updater metadata and rejects missing version', () => {

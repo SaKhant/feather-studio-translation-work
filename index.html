@@ -45,6 +45,22 @@
       --shadow: 0 35px 90px rgba(0,0,0,.52), 0 4px 16px rgba(0,0,0,.25);
       --cover-ink:#33232b; --cover-stroke:#4d3843; --positive:#81c49f; --warn:#e8ab58;
     }
+    html[data-style="sakura"][data-theme="light"], html[data-style="sakura"][data-theme="pink-light"] {
+      --stage:#f7e7ee; --stage-glow:#fff9fc; --surface:#fffafd; --sidebar:#fce8f0; --titlebar:#fff1f6;
+      --text:#49333f; --strong:#382532; --muted:#987888; --soft:#b38e9d; --rule:#f0d5e1;
+      --hover:#f9dce8; --active:#f5cadc; --accent:#d65a89; --accent-deep:#b64270; --accent-tint:#fbe4ee;
+      --control:#fffcfd; --controlborder:#ebcbd9; --chip:#f6e0e9; --positive:#4b9b79; --warn:#c67d22;
+      --shadow:0 28px 75px rgba(155,71,111,.15),0 4px 16px rgba(155,71,111,.07);
+      --cover-ink:#fff8fb; --cover-stroke:#f1d6e1;
+    }
+    html[data-style="sakura"][data-theme="dark"], html[data-style="sakura"][data-theme="pink-dark"] {
+      --stage:#241a21; --stage-glow:#3b2631; --surface:#2b2027; --sidebar:#34232d; --titlebar:#382630;
+      --text:#f5e8ee; --strong:#fff7fa; --muted:#c3a4b2; --soft:#9d7d8b; --rule:#563c4b;
+      --hover:#49313f; --active:#5c3b4d; --accent:#f39aba; --accent-deep:#ffc6de; --accent-tint:#4b2d3c;
+      --control:#382a33; --controlborder:#69495a; --chip:#49313f; --positive:#8bc8a8; --warn:#edb76f;
+      --shadow:0 35px 90px rgba(0,0,0,.48),0 4px 16px rgba(0,0,0,.2);
+      --cover-ink:#fff3f7; --cover-stroke:#69495a;
+    }
     * { box-sizing: border-box; user-select: none; }
     html, body { margin:0; min-height:100%; font-family:var(--font); color:var(--text); user-select:none; cursor:default; }
     body { background: radial-gradient(ellipse at 15% 0%,var(--stage-glow),transparent 49%),var(--stage); overflow:hidden; }
@@ -55,6 +71,9 @@
     button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 28%,transparent); outline-offset:2px; }
     svg { display:block; width:18px; height:18px; flex:none; }
     .app-shell {position:absolute; inset:0; width:100%; height:100%; max-width:none; margin:0; border:0; box-shadow:none; background:var(--surface); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-radius:0; overflow:hidden; display:flex; flex-direction:column; min-height:0;}
+    .app-shell::before,.app-shell::after{content:"";position:absolute;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s ease;}
+    html[data-style="sakura"] .app-shell::before{content:"✿  ·  ❀";right:28px;top:92px;color:var(--accent);font-size:18px;letter-spacing:8px;opacity:.22;transform:rotate(8deg);}
+    html[data-style="sakura"] .app-shell::after{content:"✧";right:76px;top:119px;color:var(--accent-deep);font-size:13px;opacity:.35;}
     .windowbar { display:none; }
     .window-center { position:absolute; left:50%; transform:translateX(-50%); display:flex; gap:8px; align-items:center; font-size:12px; letter-spacing:.015em; color:var(--muted); font-weight:620; }
     .window-center svg { width:14px; height:14px; opacity:.72; }
@@ -63,7 +82,8 @@
     .preview-pill .dot {width:6px;height:6px;background:var(--positive);border-radius:50%;}
     .app-body {display:grid; grid-template-columns:228px minmax(0,1fr); flex:1; min-height:0; transition:grid-template-columns .2s ease;}
     .app-body.focus-active {grid-template-columns:0px minmax(0,1fr);}
-    .sidebar {background:var(--sidebar); border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+    .sidebar {background:var(--sidebar); border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;overflow:hidden;position:relative;}
+    html[data-style="sakura"] .sidebar::after{content:"❀  ✿";position:absolute;right:16px;bottom:22px;color:var(--accent);font-size:15px;letter-spacing:7px;opacity:.2;pointer-events:none;transform:rotate(-10deg);}
     .sidebar-top {display:flex;align-items:center;gap:11px;padding:21px 19px 17px;}
     .lune-icon {width:34px;height:34px;border-radius:10px;background:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 80%,#000);display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14);flex:none;}
     .lune-icon svg {width:17px;height:17px;}
@@ -283,6 +303,10 @@
     .settings-content{padding:29px 34px;max-width:760px;width:100%;margin:0 auto;}
     .settings-heading{font-size:12px;font-weight:720;color:var(--strong);margin:13px 0 14px;}
     .settings-box{border:1px solid var(--rule);border-radius:11px;overflow:hidden;background:var(--surface);}
+    html[data-style="sakura"] .settings-box{border-radius:15px;box-shadow:0 7px 24px rgba(155,71,111,.06);}
+    html[data-style="sakura"] .primary-btn{box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 18%,transparent);}
+    html[data-style="sakura"] .poster-cover{border:1px solid color-mix(in srgb,var(--accent) 24%,var(--cover-stroke));}
+    html[data-style="sakura"] .book-row:hover,html[data-style="sakura"] .grid-item:hover{box-shadow:0 5px 18px rgba(155,71,111,.08);}
     .setting-row{min-height:72px;display:flex;align-items:center;gap:18px;padding:17px 18px;border-bottom:1px solid var(--rule);justify-content:space-between;}
     .setting-row:last-child{border-bottom:none;}
     .setting-title{font-size:12px;font-weight:660;color:var(--strong);}
@@ -349,7 +373,7 @@
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.6 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.7 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
@@ -448,7 +472,7 @@ import { createAiService } from './frontend/services/ai.js';
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.6';
+const APP_VERSION='v0.2.7';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -522,7 +546,7 @@ const STORAGE_KEY='feather-studio-data';
 const TAURI_SAVE_FILE='feather-workspace.json';
 const TAURI_SETTINGS_FILE='feather-settings.json';
 const CURRENT_WORKSPACE_SCHEMA=6;
-const CURRENT_SETTINGS_SCHEMA=2;
+const CURRENT_SETTINGS_SCHEMA=3;
 let latestWorkspacePayload='';
 function isTauriApp(){return typeof window!=='undefined'&&Boolean(window.__TAURI__);}
 const JsonStorageService=createJsonStorageService({workspaceFile:TAURI_SAVE_FILE,settingsFile:TAURI_SETTINGS_FILE,isTauriApp});
@@ -532,7 +556,7 @@ const ManuscriptService=createManuscriptService();
 function buildSettingsPayload(){
   let profilePhoto=null;
   try{profilePhoto=JSON.parse(localStorage.getItem(PROFILE_PHOTO_KEY)||'null');}catch(e){}
-  return JSON.stringify({version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA,savedAt:new Date().toISOString(),theme:state.theme,view:state.view,compact:state.compact,soundEnabled,currentUser:state.currentUser,profilePhoto},null,2);
+  return JSON.stringify({version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA,savedAt:new Date().toISOString(),theme:state.theme,stylePreset:state.stylePreset||'original',view:state.view,compact:state.compact,soundEnabled,currentUser:state.currentUser,profilePhoto},null,2);
 }
 function saveSettingsData(){
   const payload=FeatherArchitecture.storage.buildSettings();
@@ -558,11 +582,12 @@ function readLegacySettings(){
   let currentUser=null,profilePhoto=null;
   try{currentUser=JSON.parse(localStorage.getItem('feather-user')||'null');}catch(e){}
   try{profilePhoto=JSON.parse(localStorage.getItem(PROFILE_PHOTO_KEY)||'null');}catch(e){}
-  return {theme:localStorage.getItem('feather-studio-theme')||null,view:localStorage.getItem('feather-studio-view')||null,compact:localStorage.getItem('feather-studio-compact')==='true',soundEnabled:localStorage.getItem(SOUND_STORAGE_KEY)!=='off',currentUser,profilePhoto};
+  return {theme:localStorage.getItem('feather-studio-theme')||null,stylePreset:localStorage.getItem('feather-studio-style')||'original',view:localStorage.getItem('feather-studio-view')||null,compact:localStorage.getItem('feather-studio-compact')==='true',soundEnabled:localStorage.getItem(SOUND_STORAGE_KEY)!=='off',currentUser,profilePhoto};
 }
 function applyStoredSettingsData(data){
   if(!data||typeof data!=='object')return false;
   if(data.theme)state.theme=data.theme;
+  if(data.stylePreset==='sakura'||data.stylePreset==='original')state.stylePreset=data.stylePreset;
   if(data.view)state.view=data.view;
   if(typeof data.compact==='boolean')state.compact=data.compact;
   if(typeof data.soundEnabled==='boolean')soundEnabled=data.soundEnabled;
@@ -727,6 +752,7 @@ function migrateSettingsPayload(data){
   if(!data||typeof data!=='object')return null;
   const sourceVersion=Number(data.schemaVersion??data.version??1),migrated={...data};
   if(sourceVersion<2&&migrated.soundEnabled===undefined)migrated.soundEnabled=true;
+  if(sourceVersion<3&&migrated.stylePreset===undefined)migrated.stylePreset='original';
   return {...migrated,version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA};
 }
 function applySettingsPayload(raw){
@@ -1161,6 +1187,7 @@ const appStore=createAppStore({
   search:'',
   focus:false,
   theme:saved?.theme||'light',
+  stylePreset:'original',
   compact:false,
   books:saved?.books||[...samples],
   editorLayout:'paragraphs',
@@ -1230,7 +1257,7 @@ function getActiveChapter(bookId){
   const activeId=state.activeChapterByBook[bookId];
   return chs.find(c=>c.id===activeId)||chs[0];
 }
-try{state.theme=localStorage.getItem('feather-studio-theme')||'light';state.view=localStorage.getItem('feather-studio-view')||'list';state.compact=localStorage.getItem('feather-studio-compact')==='true';}catch(e){}
+try{state.theme=localStorage.getItem('feather-studio-theme')||'light';state.stylePreset=localStorage.getItem('feather-studio-style')||'original';state.view=localStorage.getItem('feather-studio-view')||'list';state.compact=localStorage.getItem('feather-studio-compact')==='true';}catch(e){}
 
 const $=s=>document.querySelector(s), shell=$('#appShell'),body=$('#appBody'),toolbar=$('#mainToolbar'),page=$('#pageContent');
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -1281,7 +1308,7 @@ function soundKindForElement(el){
  if(el?.matches('[data-ai-suggest],[data-action="batch-ai"],[data-action="ai-alignment"],[data-action="apply-alignment"],[data-action="save"],[data-action="save-key"],[data-action="save-settings"]')||/save|apply alignment|batch ai|ai suggest|ai align|generate suggestion/.test(text))return 'primary';
  return 'tap';
 }
-function applyTheme(){const t=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;document.documentElement.dataset.theme=t;try{localStorage.setItem('feather-studio-theme',state.theme);}catch(e){}shell.classList.toggle('compact',state.compact);if(typeof state==='object')saveSettingsData();}
+function applyTheme(){const t=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;document.documentElement.dataset.theme=t;document.documentElement.dataset.style=state.stylePreset==='sakura'?'sakura':'original';try{localStorage.setItem('feather-studio-theme',state.theme);localStorage.setItem('feather-studio-style',state.stylePreset==='sakura'?'sakura':'original');}catch(e){}shell.classList.toggle('compact',state.compact);if(typeof state==='object')saveSettingsData();}
 function selectedBook(){return state.books.find(b=>b.id===state.selected)||state.books[0]||null;}
 function getTranslationKindLabel(kindId){
   const found=BURMESE_TONES.find(t=>t.id===kindId);
@@ -1302,7 +1329,7 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.6';
+    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.7';
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
@@ -2247,6 +2274,15 @@ function decorateSoundSettings(){
  $('#soundToggle').addEventListener('click',()=>{setSoundEnabled(!soundEnabled);render();});
 }
 const soundSettingsObserver=new MutationObserver(decorateSoundSettings);soundSettingsObserver.observe(page,{childList:true});
+function decorateStyleSettings(){
+ if(state.page!=='settings'||$('#stylePresetSelect'))return;
+ const heading=[...page.querySelectorAll('.settings-heading')].find(el=>el.textContent.trim()==='Appearance'),box=heading?.nextElementSibling;
+ if(!box||!box.classList.contains('settings-box'))return;
+ const row=document.createElement('div');row.className='setting-row';row.innerHTML='<div><div class="setting-title">Workspace Style</div><div class="setting-info">Keep the professional Feather look or add a soft Sakura Edition library atmosphere.</div></div><select class="ai-select" id="stylePresetSelect" aria-label="Workspace style" style="width:220px"><option value="original" '+(state.stylePreset!=='sakura'?'selected':'')+'>Original · Professional</option><option value="sakura" '+(state.stylePreset==='sakura'?'selected':'')+'>🌸 Sakura Edition · Cute</option></select>';
+ box.insertBefore(row,box.children[1]||null);
+ $('#stylePresetSelect').addEventListener('change',e=>{state.stylePreset=e.target.value==='sakura'?'sakura':'original';applyTheme();saveData();render();});
+}
+const styleSettingsObserver=new MutationObserver(decorateStyleSettings);styleSettingsObserver.observe(page,{childList:true});
 function decorateUpdateSettings(){
  if(state.page!=='settings'||$('#checkForUpdatesBtn'))return;
  const content=page.querySelector('.settings-content'),storageHeading=[...page.querySelectorAll('.settings-heading')].find(el=>el.textContent.trim()==='Storage & Reset');
