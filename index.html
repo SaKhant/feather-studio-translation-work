@@ -377,7 +377,7 @@
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.10 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.11 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
@@ -476,7 +476,7 @@ import { createAiService } from './frontend/services/ai.js';
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.10';
+const APP_VERSION='v0.2.11';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -560,7 +560,9 @@ const ManuscriptService=createManuscriptService();
 function buildSettingsPayload(){
   let profilePhoto=null;
   try{profilePhoto=JSON.parse(localStorage.getItem(PROFILE_PHOTO_KEY)||'null');}catch(e){}
-  if(state.currentUser?.uid&&Object.prototype.hasOwnProperty.call(state.currentUser,'photoURL')){
+  if(state.profilePhoto?.uid){
+    profilePhoto={uid:state.profilePhoto.uid,photoURL:state.profilePhoto.photoURL||null};
+  }else if(state.currentUser?.uid&&Object.prototype.hasOwnProperty.call(state.currentUser,'photoURL')){
     profilePhoto={uid:state.currentUser.uid,photoURL:state.currentUser.photoURL||null};
   }
   return JSON.stringify({version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA,savedAt:new Date().toISOString(),theme:state.theme,stylePreset:state.stylePreset||'original',view:state.view,compact:state.compact,soundEnabled,currentUser:state.currentUser,profilePhoto},null,2);
@@ -599,8 +601,8 @@ function applyStoredSettingsData(data){
   if(typeof data.compact==='boolean')state.compact=data.compact;
   if(typeof data.soundEnabled==='boolean')soundEnabled=data.soundEnabled;
   if(data.currentUser!==undefined)state.currentUser=data.currentUser;
-  if(data.profilePhoto?.uid&&state.currentUser?.uid===data.profilePhoto.uid){state.currentUser={...state.currentUser,photoURL:data.profilePhoto.photoURL||null};try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid:data.profilePhoto.uid,photoURL:data.profilePhoto.photoURL||null}));}catch(e){}}
-  else if(state.currentUser?.uid&&state.currentUser.photoURL){try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid:state.currentUser.uid,photoURL:state.currentUser.photoURL}));}catch(e){}}
+  if(data.profilePhoto?.uid){state.profilePhoto={uid:data.profilePhoto.uid,photoURL:data.profilePhoto.photoURL||null};if(state.currentUser?.uid===data.profilePhoto.uid)state.currentUser={...state.currentUser,photoURL:state.profilePhoto.photoURL};try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify(state.profilePhoto));}catch(e){}}
+  else if(state.currentUser?.uid&&state.currentUser.photoURL){state.profilePhoto={uid:state.currentUser.uid,photoURL:state.currentUser.photoURL};try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify(state.profilePhoto));}catch(e){}}
   return true;
 }
 async function hydrateChapterFromSqlite(chapter){
@@ -1194,6 +1196,7 @@ const appStore=createAppStore({
   page:'projects',
   selected:saved?.selected||1,
   currentUser:(function(){try{return JSON.parse(localStorage.getItem('feather-user'));}catch(e){return null;}})(),
+  profilePhoto:null,
   view:'list',
   search:'',
   focus:false,
@@ -1340,7 +1343,7 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.10';
+    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.11';
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
@@ -2750,9 +2753,9 @@ function applyFourLobeAvatarShape(){
 }
 function updateBrandAvatarUi(){
  applyFourLobeAvatarShape();
- const img=$('#brandAvatarImage'),fallback=$('#brandAvatarFallback'),u=state.currentUser;if(!img||!fallback)return;
+ const img=$('#brandAvatarImage'),fallback=$('#brandAvatarFallback'),u=state.currentUser,photo=u&&state.profilePhoto?.uid===u.uid?state.profilePhoto.photoURL:(u?.photoURL||null);if(!img||!fallback)return;
  const initials=(u?.displayName||u?.email||'F').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'F';
- if(u?.photoURL){img.setAttribute('href',u.photoURL);img.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',u.photoURL);img.style.display='block';fallback.style.display='none';}
+ if(photo){img.setAttribute('href',photo);img.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',photo);img.style.display='block';fallback.style.display='none';}
  else{img.style.display='none';fallback.style.display='block';fallback.textContent=initials;}
 }
 function updateUserUi(){
@@ -2762,9 +2765,10 @@ function updateUserUi(){
   const u=state.currentUser;
   if(u){
     const initials=(u.displayName||u.email||'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    if(u.photoURL){
+    const photo=state.profilePhoto?.uid===u.uid?state.profilePhoto.photoURL:u.photoURL;
+    if(photo){
       avSlot.style.background='transparent';
-      avSlot.innerHTML=`<img src="${escapeHtml(u.photoURL)}" alt="Avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
+      avSlot.innerHTML=`<img src="${escapeHtml(photo)}" alt="Avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"/>`;
     }else{
       avSlot.style.background='linear-gradient(135deg,#9ba6ba,#5f718e)';
       avSlot.textContent=initials;
@@ -2792,7 +2796,8 @@ function loadProfilePhotoOverride(uid){
 }
 function saveProfilePhotoOverride(uid,photoURL){
   if(!uid)return;
-  try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid,photoURL:photoURL||null}));}catch(e){}
+  state.profilePhoto={uid,photoURL:photoURL||null};
+  try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify(state.profilePhoto));}catch(e){}
   if(typeof state==='object')saveSettingsData();
 }
 function setCurrentUserFromAuth(user){
@@ -2808,11 +2813,12 @@ function setCurrentUserFromAuth(user){
   }
   const cached=state.currentUser?.uid===user.uid?state.currentUser:null;
   const override=loadProfilePhotoOverride(user.uid);
+  const savedPhoto=state.profilePhoto?.uid===user.uid?state.profilePhoto:null;
   state.currentUser={
     uid:user.uid,
     displayName:user.displayName||user.email?.split('@')[0]||'User',
     email:user.email,
-    photoURL:override.has?override.value:(cached?.photoURL||user.photoURL||null)
+    photoURL:savedPhoto?savedPhoto.photoURL:(override.has?override.value:(cached?.photoURL||user.photoURL||null))
   };
   try{localStorage.setItem('feather-user',JSON.stringify(state.currentUser));}catch(e){}
   saveSettingsData();
