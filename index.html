@@ -377,7 +377,7 @@
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.11 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.12 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
@@ -476,7 +476,7 @@ import { createAiService } from './frontend/services/ai.js';
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.11';
+const APP_VERSION='v0.2.12';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -1343,7 +1343,7 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.11';
+    :'LOCAL WORKSPACE · FEATHER STUDIO v0.2.12';
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
@@ -2946,9 +2946,6 @@ async function loginWithEmail(email, password, isSignUp=false){
 }
 
 async function logoutGoogle(){
-  if(window.featherAuth){
-    try{await window.featherAuth.signOut();}catch(e){}
-  }
   state.currentUser=null;
   try{localStorage.removeItem('feather-user');}catch(e){}
   saveSettingsData();
@@ -2956,6 +2953,9 @@ async function logoutGoogle(){
   closeModal();
   render();
   showToast('Signed out of Google account.');
+  if(window.featherAuth){
+    try{await window.featherAuth.signOut();}catch(e){}
+  }
 }
 
 async function saveProfileEdits(){

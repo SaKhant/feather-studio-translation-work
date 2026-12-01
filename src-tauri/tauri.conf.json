@@ -1,7 +1,7 @@
 {
     "$schema":  "../node_modules/@tauri-apps/cli/config.schema.json",
     "productName":  "feather-studio",
-    "version": "0.2.11",
+    "version": "0.2.12",
     "identifier":  "com.sakhant.feather",
     "build":  {
                   "frontendDist":  "../dist",
