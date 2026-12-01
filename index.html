@@ -560,6 +560,9 @@ const ManuscriptService=createManuscriptService();
 function buildSettingsPayload(){
   let profilePhoto=null;
   try{profilePhoto=JSON.parse(localStorage.getItem(PROFILE_PHOTO_KEY)||'null');}catch(e){}
+  if(state.currentUser?.uid&&Object.prototype.hasOwnProperty.call(state.currentUser,'photoURL')){
+    profilePhoto={uid:state.currentUser.uid,photoURL:state.currentUser.photoURL||null};
+  }
   return JSON.stringify({version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA,savedAt:new Date().toISOString(),theme:state.theme,stylePreset:state.stylePreset||'original',view:state.view,compact:state.compact,soundEnabled,currentUser:state.currentUser,profilePhoto},null,2);
 }
 function saveSettingsData(){
@@ -596,7 +599,8 @@ function applyStoredSettingsData(data){
   if(typeof data.compact==='boolean')state.compact=data.compact;
   if(typeof data.soundEnabled==='boolean')soundEnabled=data.soundEnabled;
   if(data.currentUser!==undefined)state.currentUser=data.currentUser;
-  if(data.profilePhoto?.uid&&state.currentUser?.uid===data.profilePhoto.uid){state.currentUser={...state.currentUser,photoURL:data.profilePhoto.photoURL||null};}
+  if(data.profilePhoto?.uid&&state.currentUser?.uid===data.profilePhoto.uid){state.currentUser={...state.currentUser,photoURL:data.profilePhoto.photoURL||null};try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid:data.profilePhoto.uid,photoURL:data.profilePhoto.photoURL||null}));}catch(e){}}
+  else if(state.currentUser?.uid&&state.currentUser.photoURL){try{localStorage.setItem(PROFILE_PHOTO_KEY,JSON.stringify({uid:state.currentUser.uid,photoURL:state.currentUser.photoURL}));}catch(e){}}
   return true;
 }
 async function hydrateChapterFromSqlite(chapter){
@@ -756,7 +760,6 @@ function migrateSettingsPayload(data){
   if(!data||typeof data!=='object')return null;
   const sourceVersion=Number(data.schemaVersion??data.version??1),migrated={...data};
   if(sourceVersion<2&&migrated.soundEnabled===undefined)migrated.soundEnabled=true;
-  if(sourceVersion<3&&migrated.stylePreset===undefined)migrated.stylePreset='original';
   return {...migrated,version:CURRENT_SETTINGS_SCHEMA,schemaVersion:CURRENT_SETTINGS_SCHEMA};
 }
 function applySettingsPayload(raw){
@@ -772,7 +775,11 @@ function applySettingsPayload(raw){
 function mergeSettingsPayload(primary,fallback){
   const a=applySettingsPayload(primary),b=applySettingsPayload(fallback);if(!a)return b;if(!b)return a;
   const newer=(Date.parse(a.savedAt||'')||0)>=(Date.parse(b.savedAt||'')||0)?a:b,older=newer===a?b:a;
-  return applySettingsPayload({...older,...newer,currentUser:newer.currentUser||older.currentUser,profilePhoto:newer.profilePhoto?.photoURL?newer.profilePhoto:older.profilePhoto,theme:newer.theme||older.theme,view:newer.view||older.view});
+  const mergedUser={...(older.currentUser||{}),...(newer.currentUser||{})};
+  const newerPhoto=newer.profilePhoto&&Object.prototype.hasOwnProperty.call(newer.profilePhoto,'photoURL')?newer.profilePhoto:null;
+  const olderPhoto=older.profilePhoto&&Object.prototype.hasOwnProperty.call(older.profilePhoto,'photoURL')?older.profilePhoto:null;
+  const profilePhoto=newerPhoto?.photoURL||newerPhoto?.photoURL===null?newerPhoto:olderPhoto||newerPhoto;
+  return applySettingsPayload({...older,...newer,currentUser:Object.keys(mergedUser).length?mergedUser:null,profilePhoto,theme:newer.theme||older.theme,stylePreset:newer.stylePreset||older.stylePreset,view:newer.view||older.view});
 }
 const FeatherArchitecture=createFeatherArchitecture({
   schemaVersion:CURRENT_WORKSPACE_SCHEMA,
@@ -2166,8 +2173,8 @@ function renderAccountSettingsCard(){
 }
 function wireAccountSettingsCard(){
   const u=state.currentUser;$('#settingsSignInBtn')?.addEventListener('click',loginWithGoogle);$('#settingsSignOutBtn')?.addEventListener('click',logoutGoogle);if(!u)return;
-  $('#profilePhotoFile')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>3*1024*1024){showToast('Please choose an image under 3MB.');return;}const reader=new FileReader();reader.onload=()=>{const preview=$('#profileAvatarPreview');if(preview){preview.innerHTML='<img src="'+reader.result+'" alt="Avatar" style="width:100%;height:100%;object-fit:cover;"/>';preview.dataset.newPhoto=reader.result;}state.currentUser.photoURL=reader.result;updateBrandAvatarUi();const remove=$('#removePhotoBtn');if(remove)remove.style.display='inline-flex';};reader.readAsDataURL(file);});
-  $('#removePhotoBtn')?.addEventListener('click',()=>{const preview=$('#profileAvatarPreview'),name=$('#profileNameInput')?.value||u.displayName||u.email||'U',initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'U';if(preview){preview.textContent=initials;preview.dataset.newPhoto='';}state.currentUser.photoURL=null;updateBrandAvatarUi();$('#removePhotoBtn').style.display='none';});
+  $('#profilePhotoFile')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>3*1024*1024){showToast('Please choose an image under 3MB.');return;}const reader=new FileReader();reader.onload=()=>{const preview=$('#profileAvatarPreview');if(preview){preview.innerHTML='<img src="'+reader.result+'" alt="Avatar" style="width:100%;height:100%;object-fit:cover;"/>';preview.dataset.newPhoto=reader.result;}state.currentUser.photoURL=reader.result;saveProfilePhotoOverride(state.currentUser.uid,reader.result);updateBrandAvatarUi();const remove=$('#removePhotoBtn');if(remove)remove.style.display='inline-flex';};reader.readAsDataURL(file);});
+  $('#removePhotoBtn')?.addEventListener('click',()=>{const preview=$('#profileAvatarPreview'),name=$('#profileNameInput')?.value||u.displayName||u.email||'U',initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)||'U';if(preview){preview.textContent=initials;preview.dataset.newPhoto='';}state.currentUser.photoURL=null;saveProfilePhotoOverride(state.currentUser.uid,null);updateBrandAvatarUi();$('#removePhotoBtn').style.display='none';});
   $('#saveProfileBtn')?.addEventListener('click',saveProfileEdits);
 }
 function renderSettings(){
@@ -2790,6 +2797,10 @@ function saveProfilePhotoOverride(uid,photoURL){
 }
 function setCurrentUserFromAuth(user){
   if(!user){
+    if(state.currentUser?.uid){
+      saveProfilePhotoOverride(state.currentUser.uid,state.currentUser.photoURL||null);
+      return;
+    }
     state.currentUser=null;
     try{localStorage.removeItem('feather-user');}catch(e){}
     saveSettingsData();
