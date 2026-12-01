@@ -45,13 +45,56 @@ fn atomic_write_json(path: &Path, content: &str) -> Result<(), String> {
 
 fn read_json_with_backup(path: &Path) -> Result<String, String> {
     let backup = backup_path(path);
-    match fs::read_to_string(path) {
-        Ok(content) if serde_json::from_str::<serde_json::Value>(&content).is_ok() => Ok(content),
-        Ok(_) | Err(_) if backup.exists() => fs::read_to_string(&backup).map_err(|e| e.to_string()),
-        Ok(_) => Err("Primary JSON file is invalid and no backup exists".to_string()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(error) => Err(error.to_string()),
+    let file_name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("feather-data.json");
+    let temp = path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join(format!(".{}.tmp", file_name));
+    let candidates = [path, temp.as_path(), backup.as_path()]
+        .into_iter()
+        .filter_map(|candidate| {
+            let content = fs::read_to_string(candidate).ok()?;
+            serde_json::from_str::<serde_json::Value>(&content).ok()?;
+            let saved_at = serde_json::from_str::<serde_json::Value>(&content)
+                .ok()
+                .and_then(|value| {
+                    value
+                        .get("savedAt")
+                        .and_then(|saved| saved.as_str())
+                        .map(str::to_owned)
+                });
+            Some((candidate, content, saved_at))
+        })
+        .collect::<Vec<_>>();
+
+    if candidates.is_empty() {
+        return if path.exists() || temp.exists() || backup.exists() {
+            Err("No valid JSON workspace or settings snapshot exists".to_string())
+        } else {
+            Ok(String::new())
+        };
     }
+
+    let newest = candidates
+        .iter()
+        .filter(|(_, _, saved_at)| saved_at.is_some())
+        .max_by(|left, right| left.2.cmp(&right.2))
+        .or_else(|| {
+            candidates
+                .iter()
+                .find(|(candidate, _, _)| *candidate == path)
+        })
+        .unwrap_or(&candidates[0]);
+    if newest.0 == temp.as_path() {
+        eprintln!(
+            "Feather storage recovered newer JSON from temporary snapshot: {}",
+            temp.display()
+        );
+    }
+    Ok(newest.1.clone())
 }
 
 pub struct JsonRepository {
