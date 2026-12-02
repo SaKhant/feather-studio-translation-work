@@ -31,8 +31,13 @@ export function createWorkspaceMutationService({ gateway, isTauriApp, buildWorks
     const item = chapter?.items?.[index];
     if (!item) return Promise.resolve(false);
     const patch = { chapterId: String(chapter.id || ''), paragraphId: String(item.id || ''), paragraphOrder: index, burmese: String(item.my ?? ''), note: String(item.note ?? ''), footnote: String(item.footnote ?? ''), reviewStatus: String(item.reviewStatus || 'Draft') };
-    cacheWorkspace(buildWorkspace());
-    return Promise.resolve(gateway.updateParagraph(patch)).then(ok => { if (!ok) saveData(); return ok; }).catch(() => { saveData(); return false; });
+    if (!isTauriApp()) {
+      saveData();
+      return Promise.resolve(true);
+    }
+    return Promise.resolve(gateway.updateParagraph(patch))
+      .then(async ok => ok || Boolean(await saveData()))
+      .catch(async () => Boolean(await saveData()));
   };
   const persistBook = async (operation, book) => {
     if (!isTauriApp()) { await saveSettingsData(); return true; }

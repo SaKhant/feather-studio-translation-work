@@ -809,8 +809,9 @@ async function hydrateTauriStorage({allowFallback=true}={}){
   await hydrateAiSecret(currentAccountId());
 }
 async function flushPersistentStorage(){
+  flushPendingEditorInputs();
   if(!isTauriApp())return;
-  const workspacePayload=latestWorkspacePayload||WorkspaceGateway.buildWorkspace();
+  const workspacePayload=WorkspaceGateway.buildWorkspace();
   latestWorkspacePayload=workspacePayload;
   await Promise.all([
     WorkspaceGateway.writeWorkspace(workspacePayload),
@@ -1009,6 +1010,7 @@ function loadSavedData(){
   try{return applyWorkspacePayload(localStorage.getItem(STORAGE_KEY));}catch(e){return null;}
 }
 function saveData(){
+  flushPendingEditorInputs();
   const payload=WorkspaceGateway.buildWorkspace();
   latestWorkspacePayload=payload;
   try{localStorage.setItem(STORAGE_KEY,payload);}catch(e){}
@@ -1029,6 +1031,14 @@ const WorkspaceMutations=createWorkspaceMutationService({gateway:WorkspaceGatewa
 const persistParagraphToSqlite=WorkspaceMutations.persistParagraph;
 const persistBookMutation=WorkspaceMutations.persistBook;
 const persistChapterMutation=WorkspaceMutations.persistChapter;
+const pendingEditorInputs=new Set();
+let flushingEditorInputs=false;
+function flushPendingEditorInputs(){
+  if(flushingEditorInputs)return;
+  flushingEditorInputs=true;
+  try{for(const commit of [...pendingEditorInputs])commit();}
+  finally{flushingEditorInputs=false;}
+}
 const persistChapterTransaction=WorkspaceMutations.persistChapterTransaction;
 const persistImportedChaptersTransaction=WorkspaceMutations.persistImportedChaptersTransaction;
 const persistAlignmentTransaction=WorkspaceMutations.persistAlignmentTransaction;
@@ -1599,7 +1609,9 @@ function wireRowMenus(){
 }
 function renderLibrary(){
  const data=state.books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(state.search.toLowerCase()));
- const sec=`<div class="section-row"><div><div class="section-title">All manuscripts</div><div class="section-meta">${data.length} ${data.length===1?'book':'books'} · Auto-saved locally &amp; rolling snapshots</div></div><button class="sort-button" data-action="sort">Recently modified ${icon('down')}</button></div>`;
+ if(state.bookSort==='title')data.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||'')));
+ else data.sort((a,b)=>(Date.parse(b.updatedAt||b.updated)||0)-(Date.parse(a.updatedAt||a.updated)||0));
+ const sec=`<div class="section-row"><div><div class="section-title">All manuscripts</div><div class="section-meta">${data.length} ${data.length===1?'book':'books'} · Auto-saved locally &amp; rolling snapshots</div></div><button class="sort-button" data-action="sort">${state.bookSort==='title'?'Title A–Z':'Recently modified'} ${icon('down')}</button></div>`;
  let content='';
  if(!state.books.length)content=`<div class="empty-state">${icon('book-open')}<strong>No books yet</strong><span>Click "+ New Book" to create a book and set up Chapter 1.</span><button type="button" class="primary-btn" style="margin-top:6px" data-action="new-book">${icon('plus')} New Book</button></div>`;
  else if(!data.length)content=`<div class="empty-state">${icon('search')}<strong>No books found</strong><span>Try a different title or author.</span></div>`;
@@ -1613,6 +1625,8 @@ function renderLibrary(){
 }
 function openChaptersPage(id){if(id)state.selected=id;saveData();state.page='chapters';render();}
 async function openChapterEditor(chapterId){
+  flushPendingEditorInputs();
+  if(isTauriApp())await JsonStorageService.pendingWrites();
   const b=selectedBook();if(!b)return;
   if(chapterId)state.activeChapterByBook[b.id]=chapterId;
   const ch=getActiveChapter(b.id);
@@ -2215,6 +2229,7 @@ function renderChaptersPage(){
 }
 
 function renderEditor(){
+ flushPendingEditorInputs();
  const b=selectedBook();if(!b){state.page='projects';render();return;}
  const ch=getActiveChapter(b.id),pTitle=ch.title;
  const items=ch.items||[];
@@ -2262,32 +2277,43 @@ function renderEditor(){
  page.innerHTML=`<div class="editor-content"><div class="chapter-toolbar"><div class="chapter-label"><div class="chapter-indicator">${icon('book-open')}</div><div><div class="chapter-name" style="display:flex;align-items:center;gap:6px"><span>${escapeHtml(pTitle)}</span><button type="button" class="ios-row-action" data-action="rename-active-chapter" title="Rename chapter" aria-label="Rename chapter">${icon('type')}</button></div><div class="chapter-desc">${escapeHtml(b.title)} · ${items.length} ${items.length===1?'paragraph':'paragraphs'}${escapeHtml(kindDesc)}</div></div></div><div class="chapter-toolbar-actions">${editorLayoutControls()}<button class="secondary-btn" id="cleanBurmeseBtn" title="Normalize Burmese ၊ ။ spacing & Zawgyi->Unicode for PageMaker">${icon('wand')} Clean Burmese</button><button class="primary-btn" id="batchAiBtn">${icon('sparkle')} Batch AI</button><button class="secondary-btn" data-action="ai-alignment">AI Alignment</button><button class="secondary-btn" data-action="import-english">${icon('file-in')} Import English</button><button class="secondary-btn" data-action="chapter-menu">${icon('list')} Chapters ${icon('down')}</button></div></div><div class="editor-scroll ${isContinuous?'continuous-editor':''} ${viewClass}"><div class="editor-colhead">${head}</div>${isContinuous?continuous:paired}</div><div class="editor-bottom-status"><span><span class="save-dot"></span>Saved automatically · ${APP_VERSION}</span><span>${isContinuous?'Continuous mode · Independent text flow':'Paragraph pairs · Auto-Glossary, Footnotes & Notes'} · ${single?(state.columnView==='english'?'English only':'Myanmar only'):'EN ↔ MY'}</span></div></div>`;
 
  page.querySelectorAll('.target-text').forEach(el=>{
+   let commitTimer=null;
+   let composing=false;
    const persistTargetParagraph=()=>{
+     clearTimeout(commitTimer);commitTimer=null;pendingEditorInputs.delete(persistTargetParagraph);
      const idx=Number(el.dataset.paragraph);
      if(!items[idx])return;
      const nextText=String(el.innerText??el.textContent??'').replace(/\u00a0/g,' ');
      const changed=items[idx].my!==nextText||ch.burmeseParagraphs?.[idx]!==nextText;
      items[idx].my=nextText;
      ch.items=items;
-     ch.burmeseParagraphs=items.map(item=>String(item?.my??''));
-     ch.englishParagraphs=items.map(item=>String(item?.en??''));
+     if(!Array.isArray(ch.burmeseParagraphs)||ch.burmeseParagraphs.length!==items.length)ch.burmeseParagraphs=items.map(item=>String(item?.my??''));
+     else ch.burmeseParagraphs[idx]=nextText;
      if(!changed)return;
      ch.continuousMy=null;
      b.updated='Just now';
-     void persistParagraphToSqlite(ch,idx);
+     const write=persistParagraphToSqlite(ch,idx);
      const mark=$('.editor-bottom-status');
-     if(mark)mark.firstElementChild.innerHTML='<span class="save-dot"></span>Saved to disk & browser';
+     if(mark)mark.firstElementChild.textContent='Saving translation…';
+     void Promise.resolve(write).then(ok=>{if(mark?.isConnected)mark.firstElementChild.textContent=ok?'Saved automatically':'Save needs attention';});
+     if(state.syncConfig?.enabled&&state.workspaceScope!=='local'){
+       clearTimeout(renderEditor.cloudSaveTimer);
+       renderEditor.cloudSaveTimer=setTimeout(()=>saveData(),1200);
+     }
    };
-   el.addEventListener('input',persistTargetParagraph);
-   el.addEventListener('keyup',persistTargetParagraph);
+   const scheduleCommit=()=>{clearTimeout(commitTimer);pendingEditorInputs.add(persistTargetParagraph);commitTimer=setTimeout(persistTargetParagraph,180);};
+   el.addEventListener('compositionstart',()=>{composing=true;clearTimeout(commitTimer);});
+   el.addEventListener('compositionend',()=>{composing=false;scheduleCommit();});
+   el.addEventListener('input',()=>{if(!composing)scheduleCommit();});
    el.addEventListener('blur',()=>{
+     persistTargetParagraph();
      const idx=Number(el.dataset.paragraph);
      if(items[idx] && isProbablyZawgyi(items[idx].my)){
        items[idx].my=zawgyiToUnicode(items[idx].my);
        el.innerText=items[idx].my;
        showToast('Auto-converted Zawgyi text to Unicode.');
+       persistTargetParagraph();
      }
-     persistTargetParagraph();
    });
  });
  page.querySelectorAll('[data-cycle-review]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2342,11 +2368,14 @@ function renderEditor(){
  }
  const continuousTarget=page.querySelector('.continuous-target');
  if(continuousTarget){
+   let commitTimer=null;
+   const commitContinuous=()=>{clearTimeout(commitTimer);commitTimer=null;pendingEditorInputs.delete(commitContinuous);ch.continuousMy=continuousTarget.value;b.updated='Just now';void saveData();};
    continuousTarget.addEventListener('input',e=>{
-     ch.continuousMy=e.target.value;b.updated='Just now';saveData();
+     ch.continuousMy=e.target.value;b.updated='Just now';clearTimeout(commitTimer);pendingEditorInputs.add(commitContinuous);commitTimer=setTimeout(commitContinuous,300);
      const mark=$('.editor-bottom-status');
-     if(mark)mark.firstElementChild.innerHTML='<span class="save-dot"></span>Saved continuous draft';
+     if(mark)mark.firstElementChild.textContent='Saving continuous draft…';
    });
+   continuousTarget.addEventListener('blur',commitContinuous);
  }
 }
 
@@ -2926,7 +2955,7 @@ function openImportEnglish(){
     e.preventDefault();
     const raw=$('#importEnglishArea').value||'';if(!raw.trim())return;
     const parts=splitImportedParagraphs(raw),oldItems=ch.items||[];
-    ch.items=parts.map((enText,idx)=>({en:enText,my:oldItems[idx]?.my||'',note:oldItems[idx]?.note||'',footnote:oldItems[idx]?.footnote||'',reviewStatus:oldItems[idx]?.reviewStatus||'Draft'}));
+    ch.items=parts.map((enText,idx)=>({id:oldItems[idx]?.id||`paragraph-${ch.id}-${idx+1}`,en:enText,my:oldItems[idx]?.my||'',note:oldItems[idx]?.note||'',footnote:oldItems[idx]?.footnote||'',reviewStatus:oldItems[idx]?.reviewStatus||'Draft'}));
     ch.continuousMy=null;syncBookCounts(b.id);b.updated='Just now';saveData();closeModal();render();showToast(`Imported ${parts.length} English ${parts.length===1?'paragraph':'paragraphs'}.`);
   };
 }
@@ -2942,7 +2971,7 @@ case 'layout-paragraphs':if(state.editorLayout!=='paragraphs'){state.editorLayou
 case 'layout-continuous':if(state.editorLayout!=='continuous'){const b=selectedBook(),ch=getActiveChapter(b.id);if(ch.continuousMy===undefined||ch.continuousMy===null)ch.continuousMy=(ch.items||[]).map(x=>x.my||'').join('\n\n');state.editorLayout='continuous';render();}return;
 case 'view-english':state.columnView='english';render();return;
 case 'view-myanmar':state.columnView='myanmar';render();return;
-case 'split-view':state.columnView='both';render();return;case 'reset-data':try{localStorage.removeItem(STORAGE_KEY);}catch(e){}state.books=[...samples];state.selected=1;state.chaptersByBook={};state.activeChapterByBook={};saveData();render();showToast('Reset to original sample books.');return;case 'sort':showToast('Sorted by recently modified.');return;case 'chapter-menu':openChapterMenu();return;case 'import-english':openImportEnglish();return;
+case 'split-view':state.columnView='both';render();return;case 'reset-data':try{localStorage.removeItem(STORAGE_KEY);}catch(e){}state.books=[...samples];state.selected=1;state.chaptersByBook={};state.activeChapterByBook={};saveData();render();showToast('Reset to original sample books.');return;case 'sort':state.bookSort=state.bookSort==='title'?'recent':'title';renderLibrary();return;case 'chapter-menu':openChapterMenu();return;case 'import-english':openImportEnglish();return;
 case 'find-replace':openFindReplaceModal();return;
 case 'run-qa':runPreExportQa();return;
 case 'save-drive-json':saveSnapshotToDrive();return;
