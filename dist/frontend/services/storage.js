@@ -138,7 +138,13 @@ export function createJsonStorageService({ workspaceFile, settingsFile, isTauriA
     readSqliteBooks: () => invokeSqliteRead('list_books'),
     readSqliteChapters: bookId => invokeSqliteRead('list_chapters', { bookId: String(bookId) }),
     readSqliteParagraphs: chapterId => invokeSqliteRead('list_paragraphs', { chapterId: String(chapterId) }),
-    switchWorkspaceScope: accountId => nativeMutationQueue.enqueue(() => invokeSqlite('switch_workspace_scope', { request: { accountId: String(accountId || 'local') } })),
+    switchWorkspaceScope: accountId => {
+      const scope = String(accountId || 'local');
+      return nativeMutationQueue.enqueue(async () => {
+        await invokeSqlite('switch_workspace_scope', { request: { accountId: scope } });
+        return scope;
+      });
+    },
     workspaceStorageStatus: () => invokeSqliteRead('workspace_storage_status'),
     listWorkspaceRevisions: () => invokeSqliteRead('list_workspace_revisions'),
     loadWorkspaceRevision: revisionId => invokeSqliteRead('load_workspace_revision', { revisionId: Number(revisionId) }),
