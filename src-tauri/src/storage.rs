@@ -418,6 +418,25 @@ impl StorageStatus {
 }
 
 pub fn load_legacy_workspace(app: &AppHandle) -> Result<String, String> {
+    // Prefer the newest valid non-empty recovery snapshot. Older versions
+    // wrote their workspace under app_data_dir before scoped SQLite existed.
+    let data_dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let snapshots = data_dir.join("snapshots");
+    if let Ok(entries) = fs::read_dir(&snapshots) {
+        let mut candidates = entries.flatten().filter_map(|entry| {
+            let path = entry.path();
+            if !path.file_name()?.to_str()?.starts_with("feather-snap-")
+                || path.extension()?.to_str()? != "json" { return None; }
+            let content = fs::read_to_string(&path).ok()?;
+            let value: serde_json::Value = serde_json::from_str(&content).ok()?;
+            if value.get("books")?.as_array()?.is_empty() { return None; }
+            Some((value.get("savedAt")?.as_str()?.to_owned(), content))
+        }).collect::<Vec<_>>();
+        candidates.sort_by(|a, b| b.0.cmp(&a.0));
+        if let Some((_, content)) = candidates.into_iter().next() { return Ok(content); }
+    }
+    let original = data_dir.join("feather-workspace.json");
+    if original.exists() { return fs::read_to_string(original).map_err(|e| e.to_string()); }
     let dir = app.path().app_local_data_dir().map_err(|e| e.to_string())?;
     let path = dir.join("feather-workspace.json");
     if !path.exists() {
