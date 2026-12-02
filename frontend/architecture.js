@@ -15,7 +15,7 @@ export function createFeatherArchitecture({ schemaVersion, storage, documents, a
   });
 }
 
-export function createAiJobs() {
+export function createAiJobs({ persistence = null } = {}) {
   let nextId = 0;
   const active = new Map();
 
@@ -24,6 +24,7 @@ export function createAiJobs() {
     const jobState = {
       id: `ai-${++nextId}`,
       label,
+      status: 'running',
       total: Math.max(0, total),
       loaded: 0,
       cancelled: false,
@@ -39,15 +40,24 @@ export function createAiJobs() {
       update: (loaded, detail = '') => {
         jobState.loaded = Math.max(0, Number(loaded) || 0);
         jobState.detail = detail;
+        persistence?.update?.({ ...jobState });
       },
       cancel: () => {
         if (jobState.cancelled) return;
         jobState.cancelled = true;
+        jobState.status = 'cancelling';
         controller?.abort();
+        persistence?.cancel?.({ ...jobState });
       },
-      finish: () => active.delete(jobState.id)
+      finish: (status = 'completed', error = '') => {
+        jobState.status = status;
+        jobState.error = error;
+        persistence?.update?.({ ...jobState });
+        active.delete(jobState.id);
+      }
     };
     active.set(jobState.id, job);
+    persistence?.start?.({ ...jobState });
     return job;
   };
 

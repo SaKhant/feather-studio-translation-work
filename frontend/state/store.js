@@ -10,7 +10,7 @@
  * @property {string} search
  * @property {boolean} focus
  * @property {string} theme
- * @property {'original'|'sakura'} stylePreset
+ * @property {'original'|'sakura'|'strawberry'|'lavender'|'teddy'|'moonlight'} stylePreset
  * @property {boolean} compact
  * @property {FeatherBook[]} books
  * @property {string} editorLayout

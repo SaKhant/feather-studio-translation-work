@@ -1,16 +1,20 @@
 {
   "name": "feather-studio",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "npm run test:data && npm run test:manuscripts && npm run test:validation",
+    "test": "npm run test:data && npm run test:manuscripts && npm run test:validation && npm run test:large && npm run test:ui && npm run test:release",
+    "test:ui": "node scripts/test-ui-regression.js",
+    "verify": "npm run lint && npm test",
     "lint": "npm run lint:frontend && npm run lint:rust",
     "lint:frontend": "node --experimental-vm-modules scripts/check-frontend.js",
     "lint:rust": "cargo fmt --manifest-path src-tauri/Cargo.toml -- --check && cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings",
     "test:data": "node scripts/test-data-safety.js",
     "test:manuscripts": "node scripts/test-manuscripts.js",
-    "test:validation": "node scripts/test-validation.js"
+    "test:validation": "node scripts/test-validation.js",
+    "test:large": "node scripts/test-large-workspace.js",
+    "test:release": "node scripts/check-release.js"
   },
   "keywords": [],
   "author": "",

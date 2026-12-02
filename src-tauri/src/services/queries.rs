@@ -30,9 +30,33 @@ pub struct ParagraphRow {
     pub review_status: String,
 }
 
+#[derive(Debug, Serialize)]
+pub struct WorkspaceRevisionRow {
+    pub id: i64,
+    pub scope_id: String,
+    pub saved_at: String,
+    pub created_at: i64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct BackgroundJobRow {
+    pub id: String,
+    pub scope_id: String,
+    pub kind: String,
+    pub label: String,
+    pub status: String,
+    pub loaded: i64,
+    pub total: i64,
+    pub detail: String,
+    pub error: String,
+    pub cancel_requested: bool,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
 pub fn books(connection: &Connection) -> Result<Vec<BookRow>, String> {
     let mut statement = connection
-        .prepare("SELECT id, title, author, status, updated FROM books ORDER BY updated DESC, id")
+        .prepare("SELECT id, title, author, status, updated FROM books WHERE deleted_at IS NULL ORDER BY updated DESC, id")
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map([], |row| {
@@ -51,7 +75,7 @@ pub fn books(connection: &Connection) -> Result<Vec<BookRow>, String> {
 
 pub fn chapters(connection: &Connection, book_id: &str) -> Result<Vec<ChapterRow>, String> {
     let mut statement = connection
-        .prepare("SELECT id, book_id, title, chapter_order FROM chapters WHERE book_id = ?1 ORDER BY chapter_order, id")
+        .prepare("SELECT id, book_id, title, chapter_order FROM chapters WHERE book_id = ?1 AND deleted_at IS NULL ORDER BY chapter_order, id")
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map([book_id], |row| {
@@ -69,7 +93,7 @@ pub fn chapters(connection: &Connection, book_id: &str) -> Result<Vec<ChapterRow
 
 pub fn paragraphs(connection: &Connection, chapter_id: &str) -> Result<Vec<ParagraphRow>, String> {
     let mut statement = connection
-        .prepare("SELECT id, chapter_id, paragraph_order, english, burmese, note, footnote, review_status FROM paragraphs WHERE chapter_id = ?1 ORDER BY paragraph_order, id")
+        .prepare("SELECT id, chapter_id, paragraph_order, english, burmese, note, footnote, review_status FROM paragraphs WHERE chapter_id = ?1 AND deleted_at IS NULL ORDER BY paragraph_order, id")
         .map_err(|error| error.to_string())?;
     let rows = statement
         .query_map([chapter_id], |row| {

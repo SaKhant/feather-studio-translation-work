@@ -2,15 +2,24 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::path::PathBuf;
+use std::sync::{Arc, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
 
-use crate::services::{
-    alignment, books, chapters, imports, migrations, paragraphs, queries, transactions,
+use crate::repositories::models::{
+    AccountScopeRequest, CreateBookRequest, CreateChapterRequest, StartJobRequest,
+    UpdateBookRequest, UpdateChapterRequest, UpdateJobRequest,
 };
+use crate::repositories::{
+    alignment::AlignmentRepository, audit::AuditRepository, books::BookRepository,
+    chapters::ChapterRepository, imports::ImportRepository, paragraphs::ParagraphRepository,
+    workspace::WorkspaceDocumentRepository,
+};
+use crate::services::{migrations, paragraphs, queries, transactions};
 
 pub struct SqliteRepository {
-    path: PathBuf,
+    root: PathBuf,
+    scope: Arc<RwLock<String>>,
 }
 
 impl SqliteRepository {
@@ -18,12 +27,66 @@ impl SqliteRepository {
         let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         Ok(Self {
-            path: dir.join("feather-workspace.db"),
+            root: dir,
+            scope: Arc::new(RwLock::new("local".to_string())),
         })
     }
 
+    fn validate_scope(scope: &str) -> Result<String, String> {
+        let scope = scope.trim();
+        if scope.is_empty() || scope.len() > 160 {
+            return Err("Account scope must contain 1-160 characters".to_string());
+        }
+        if !scope
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric() || "._-@".contains(character))
+        {
+            return Err("Account scope contains unsupported characters".to_string());
+        }
+        Ok(scope.to_string())
+    }
+
+    fn current_scope(&self) -> String {
+        self.scope
+            .read()
+            .map(|scope| scope.clone())
+            .unwrap_or_else(|_| "local".to_string())
+    }
+
+    fn path(&self) -> PathBuf {
+        let scope = self.current_scope();
+        if scope == "local" {
+            self.root.join("feather-workspace.db")
+        } else {
+            self.root.join(format!("feather-workspace-{}.db", scope))
+        }
+    }
+
+    pub fn switch_scope(&self, request: &AccountScopeRequest) -> Result<String, String> {
+        let scope = Self::validate_scope(&request.account_id)?;
+        let path = if scope == "local" {
+            self.root.join("feather-workspace.db")
+        } else {
+            self.root.join(format!("feather-workspace-{}.db", scope))
+        };
+        let connection = Connection::open(path).map_err(|error| error.to_string())?;
+        Self::initialize(&connection)?;
+        let now = unix_timestamp();
+        connection
+            .execute(
+                "INSERT INTO workspace_scopes (scope_id, created_at, last_opened_at) VALUES (?1, ?2, ?2) ON CONFLICT(scope_id) DO UPDATE SET last_opened_at=excluded.last_opened_at",
+                params![scope, now],
+            )
+            .map_err(|error| error.to_string())?;
+        *self
+            .scope
+            .write()
+            .map_err(|_| "Account scope lock is poisoned".to_string())? = scope.clone();
+        Ok(scope)
+    }
+
     fn connect(&self) -> Result<Connection, String> {
-        Connection::open(&self.path).map_err(|e| e.to_string())
+        Connection::open(self.path()).map_err(|e| e.to_string())
     }
 
     fn initialize(connection: &Connection) -> Result<(), String> {
@@ -33,39 +96,41 @@ impl SqliteRepository {
     pub fn sync_workspace(&self, content: &str) -> Result<(), String> {
         let document: Value = serde_json::from_str(content)
             .map_err(|e| format!("Cannot index invalid workspace JSON: {}", e))?;
+        let document_scope = text_value(document.get("accountId"));
+        let active_scope = self.current_scope();
+        if (active_scope == "local" && !document_scope.is_empty() && document_scope != "local")
+            || (active_scope != "local" && document_scope != active_scope)
+        {
+            return Err(format!(
+                "Workspace belongs to account scope '{}', but '{}' is active",
+                if document_scope.is_empty() {
+                    "local"
+                } else {
+                    &document_scope
+                },
+                active_scope
+            ));
+        }
         let connection = self.connect()?;
         Self::initialize(&connection)?;
         let transaction = connection
             .unchecked_transaction()
             .map_err(|e| e.to_string())?;
-        let schema_version = document
-            .get("schemaVersion")
-            .or_else(|| document.get("version"))
-            .and_then(Value::as_i64)
-            .unwrap_or(1);
-        let app_version = text_value(document.get("appVersion"));
-        let saved_at = text_value(document.get("savedAt"));
         let synced_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|duration| duration.as_secs() as i64)
             .unwrap_or(0);
 
-        transaction
-            .execute(
-                "INSERT INTO workspace_documents (id, schema_version, app_version, saved_at, payload_json, synced_at) VALUES (1, ?1, ?2, ?3, ?4, ?5) ON CONFLICT(id) DO UPDATE SET schema_version=excluded.schema_version, app_version=excluded.app_version, saved_at=excluded.saved_at, payload_json=excluded.payload_json, synced_at=excluded.synced_at",
-                params![schema_version, app_version, saved_at, content, synced_at],
-            )
-            .map_err(|e| e.to_string())?;
-        paragraphs::clear(&transaction)?;
-        chapters::clear(&transaction)?;
-        books::clear(&transaction)?;
+        WorkspaceDocumentRepository::new(&transaction).replace_payload(content, synced_at)?;
+        ParagraphRepository::new(&transaction).clear()?;
+        ChapterRepository::new(&transaction).clear()?;
+        BookRepository::new(&transaction).clear()?;
 
         let chapters_by_book = document.get("chaptersByBook").and_then(Value::as_object);
         if let Some(books) = document.get("books").and_then(Value::as_array) {
             for (book_index, book) in books.iter().enumerate() {
                 let book_id = stable_id(book.get("id"), "book", book_index);
-                books::insert(
-                    &transaction,
+                BookRepository::new(&transaction).insert(
                     &book_id,
                     &text_value(book.get("title")),
                     &text_value(book.get("author")),
@@ -81,8 +146,7 @@ impl SqliteRepository {
                     .unwrap_or_default();
                 for (chapter_index, chapter) in chapters.iter().enumerate() {
                     let chapter_id = stable_id(chapter.get("id"), "chapter", chapter_index);
-                    chapters::insert(
-                        &transaction,
+                    ChapterRepository::new(&transaction).insert(
                         &chapter_id,
                         &book_id,
                         &text_value(chapter.get("title")),
@@ -113,11 +177,10 @@ impl SqliteRepository {
                                 review_status: &review_status,
                                 raw_json: &raw_json,
                             };
-                            paragraphs::insert(&transaction, &paragraph_record)?;
+                            ParagraphRepository::new(&transaction).insert(&paragraph_record)?;
                         }
                     }
-                    alignment::record(
-                        &transaction,
+                    AlignmentRepository::new(&transaction).record(
                         &chapter_id,
                         "workspace-sync",
                         chapter
@@ -132,20 +195,42 @@ impl SqliteRepository {
         transaction.commit().map_err(|e| e.to_string())
     }
 
+    /// Quarantine an unreadable database and rebuild it from the validated
+    /// JSON recovery payload. The old file remains recoverable beside the new
+    /// database if the rebuild succeeds.
+    pub fn recover_from_payload(&self, content: &str) -> Result<String, String> {
+        let path = self.path();
+        let quarantine = PathBuf::from(format!(
+            "{}.recovery-{}.bak",
+            path.to_string_lossy(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|duration| duration.as_secs())
+                .unwrap_or(0)
+        ));
+        if path.exists() {
+            std::fs::rename(&path, &quarantine).map_err(|error| error.to_string())?;
+        }
+        match self.sync_workspace(content) {
+            Ok(()) => Ok(quarantine.to_string_lossy().to_string()),
+            Err(error) => {
+                let _ = std::fs::remove_file(&path);
+                if quarantine.exists() {
+                    let _ = std::fs::rename(&quarantine, &path);
+                }
+                Err(error)
+            }
+        }
+    }
+
     pub fn load_payload(&self) -> Result<Option<String>, String> {
-        if !self.path.exists() {
+        if !self.path().exists() {
             return Ok(None);
         }
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        let payload: Option<String> = connection
-            .query_row(
-                "SELECT payload_json FROM workspace_documents WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()
-            .map_err(|e| e.to_string())?;
+        let payload: Option<String> =
+            WorkspaceDocumentRepository::new(&connection).load_payload()?;
 
         match payload {
             Some(content) if content.trim().is_empty() => Ok(None),
@@ -158,6 +243,97 @@ impl SqliteRepository {
         }
     }
 
+    pub fn list_revisions(&self) -> Result<Vec<queries::WorkspaceRevisionRow>, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        WorkspaceDocumentRepository::new(&connection).revisions(&self.current_scope())
+    }
+
+    pub fn load_revision(&self, revision_id: i64) -> Result<Option<String>, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        WorkspaceDocumentRepository::new(&connection)
+            .revision_payload(&self.current_scope(), revision_id)
+    }
+
+    pub fn start_job(
+        &self,
+        request: &StartJobRequest,
+    ) -> Result<queries::BackgroundJobRow, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let now = unix_timestamp();
+        connection
+            .execute(
+                "INSERT INTO background_jobs (id, scope_id, kind, label, status, total, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, 'running', ?5, ?6, ?6)",
+                params![request.id, self.current_scope(), request.kind, request.label, request.total.max(0), now],
+            )
+            .map_err(|error| error.to_string())?;
+        self.get_job(&connection, &request.id)
+    }
+
+    pub fn update_job(
+        &self,
+        request: &UpdateJobRequest,
+    ) -> Result<queries::BackgroundJobRow, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        connection
+            .execute(
+                "UPDATE background_jobs SET status = ?1, loaded = ?2, total = ?3, detail = ?4, error = ?5, updated_at = ?6 WHERE id = ?7 AND scope_id = ?8",
+                params![request.status, request.loaded.max(0), request.total.max(0), request.detail, request.error, unix_timestamp(), request.id, self.current_scope()],
+            )
+            .map_err(|error| error.to_string())?;
+        self.get_job(&connection, &request.id)
+    }
+
+    pub fn cancel_job(&self, id: &str) -> Result<bool, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let changed = connection
+            .execute(
+                "UPDATE background_jobs SET cancel_requested = 1, status = 'cancelling', updated_at = ?1 WHERE id = ?2 AND scope_id = ?3 AND status IN ('running', 'retrying')",
+                params![unix_timestamp(), id, self.current_scope()],
+            )
+            .map_err(|error| error.to_string())?;
+        Ok(changed > 0)
+    }
+
+    pub fn list_jobs(&self) -> Result<Vec<queries::BackgroundJobRow>, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        connection
+            .execute(
+                "UPDATE background_jobs SET status = 'interrupted', detail = 'App restarted before job completion', updated_at = ?1 WHERE scope_id = ?2 AND status IN ('running', 'cancelling', 'retrying')",
+                params![unix_timestamp(), self.current_scope()],
+            )
+            .map_err(|error| error.to_string())?;
+        let mut statement = connection
+            .prepare("SELECT id, scope_id, kind, label, status, loaded, total, detail, error, cancel_requested, created_at, updated_at FROM background_jobs WHERE scope_id = ?1 ORDER BY updated_at DESC LIMIT 50")
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map([self.current_scope()], background_job_from_row)
+            .map_err(|error| error.to_string())?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(|error| error.to_string())
+    }
+
+    fn get_job(
+        &self,
+        connection: &Connection,
+        id: &str,
+    ) -> Result<queries::BackgroundJobRow, String> {
+        connection
+            .query_row(
+                "SELECT id, scope_id, kind, label, status, loaded, total, detail, error, cancel_requested, created_at, updated_at FROM background_jobs WHERE id = ?1 AND scope_id = ?2",
+                params![id, self.current_scope()],
+                background_job_from_row,
+            )
+            .optional()
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| format!("Background job '{}' was not found", id))
+    }
+
     pub fn record_import(
         &self,
         source_kind: &str,
@@ -167,8 +343,7 @@ impl SqliteRepository {
     ) -> Result<(), String> {
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        imports::record(
-            &connection,
+        ImportRepository::new(&connection).record(
             source_kind,
             source_name,
             chapter_count,
@@ -185,8 +360,7 @@ impl SqliteRepository {
     ) -> Result<(), String> {
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        alignment::record(
-            &connection,
+        AlignmentRepository::new(&connection).record(
             chapter_id,
             strategy,
             pair_count,
@@ -197,19 +371,273 @@ impl SqliteRepository {
     pub fn list_books(&self) -> Result<Vec<queries::BookRow>, String> {
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        queries::books(&connection)
+        BookRepository::new(&connection).list()
+    }
+
+    pub fn create_book(&self, request: &CreateBookRequest) -> Result<queries::BookRow, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        let raw_json = book_raw_json(
+            &request.id,
+            &request.title,
+            &request.author,
+            &request.status,
+            &request.updated,
+            &request.raw_json,
+        )?;
+        BookRepository::new(&transaction).insert(
+            &request.id,
+            &request.title,
+            &request.author,
+            &request.status,
+            &request.updated,
+            &raw_json,
+        )?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            let books = workspace
+                .get_mut("books")
+                .and_then(Value::as_array_mut)
+                .ok_or_else(|| "Workspace books array is missing".to_string())?;
+            books.push(json!({
+                "id": request.id,
+                "title": request.title,
+                "author": request.author,
+                "status": request.status,
+                "updated": request.updated,
+                "chapters": 0,
+                "paragraphs": 0
+            }));
+            workspace
+                .get_mut("chaptersByBook")
+                .and_then(Value::as_object_mut)
+                .ok_or_else(|| "Workspace chaptersByBook object is missing".to_string())?
+                .insert(request.id.clone(), Value::Array(Vec::new()));
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "book",
+            &request.id,
+            "create",
+            "{}",
+            unix_timestamp(),
+        )?;
+        let book = BookRepository::new(&transaction)
+            .get(&request.id)?
+            .ok_or_else(|| format!("Book '{}' could not be created", request.id))?;
+        transaction.commit().map_err(|error| error.to_string())?;
+        Ok(book)
+    }
+
+    pub fn update_book(&self, request: &UpdateBookRequest) -> Result<queries::BookRow, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        let raw_json = book_raw_json(
+            &request.id,
+            &request.title,
+            &request.author,
+            &request.status,
+            &request.updated,
+            &request.raw_json,
+        )?;
+        BookRepository::new(&transaction).update(
+            &request.id,
+            &request.title,
+            &request.author,
+            &request.status,
+            &request.updated,
+            &raw_json,
+        )?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            let book = workspace
+                .get_mut("books")
+                .and_then(Value::as_array_mut)
+                .and_then(|books| {
+                    books
+                        .iter_mut()
+                        .find(|book| same_id(book.get("id"), &request.id))
+                })
+                .ok_or_else(|| {
+                    format!("Book '{}' is missing from workspace payload", request.id)
+                })?;
+            if let Some(book) = book.as_object_mut() {
+                if let Ok(Value::Object(raw_book)) =
+                    serde_json::from_str::<Value>(&request.raw_json)
+                {
+                    book.extend(raw_book);
+                }
+                book.insert("title".to_string(), Value::String(request.title.clone()));
+                book.insert("author".to_string(), Value::String(request.author.clone()));
+                book.insert("status".to_string(), Value::String(request.status.clone()));
+                book.insert(
+                    "updated".to_string(),
+                    Value::String(request.updated.clone()),
+                );
+            }
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "book",
+            &request.id,
+            "update",
+            "{}",
+            unix_timestamp(),
+        )?;
+        let book = BookRepository::new(&transaction)
+            .get(&request.id)?
+            .ok_or_else(|| format!("Book '{}' could not be loaded after update", request.id))?;
+        transaction.commit().map_err(|error| error.to_string())?;
+        Ok(book)
+    }
+
+    pub fn delete_book(&self, book_id: &str) -> Result<(), String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        BookRepository::new(&transaction).delete(book_id, unix_timestamp())?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            if let Some(books) = workspace.get_mut("books").and_then(Value::as_array_mut) {
+                books.retain(|book| !same_id(book.get("id"), book_id));
+            }
+            if let Some(chapters) = workspace
+                .get_mut("chaptersByBook")
+                .and_then(Value::as_object_mut)
+            {
+                chapters.remove(book_id);
+                let alternate = chapters.keys().find(|key| key.as_str() == book_id).cloned();
+                if let Some(key) = alternate {
+                    chapters.remove(&key);
+                }
+            }
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "book",
+            book_id,
+            "soft-delete",
+            "{}",
+            unix_timestamp(),
+        )?;
+        transaction.commit().map_err(|error| error.to_string())
+    }
+
+    pub fn create_chapter(
+        &self,
+        request: &CreateChapterRequest,
+    ) -> Result<queries::ChapterRow, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        ChapterRepository::new(&transaction).create(&request.book_id, &request.chapter)?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            let chapters = workspace
+                .get_mut("chaptersByBook")
+                .and_then(Value::as_object_mut)
+                .ok_or_else(|| "Workspace chaptersByBook object is missing".to_string())?;
+            let list = chapters
+                .entry(request.book_id.clone())
+                .or_insert_with(|| Value::Array(Vec::new()))
+                .as_array_mut()
+                .ok_or_else(|| "Workspace chapter list is invalid".to_string())?;
+            list.push(chapter_value(&request.chapter));
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "chapter",
+            &request.chapter.id,
+            "create",
+            "{}",
+            unix_timestamp(),
+        )?;
+        let chapter = ChapterRepository::new(&transaction)
+            .get(&request.book_id, &request.chapter.id)?
+            .ok_or_else(|| format!("Chapter '{}' could not be created", request.chapter.id))?;
+        transaction.commit().map_err(|error| error.to_string())?;
+        Ok(chapter)
+    }
+
+    pub fn delete_chapter(&self, book_id: &str, chapter_id: &str) -> Result<(), String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        ChapterRepository::new(&transaction).delete(book_id, chapter_id, unix_timestamp())?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            if let Some(chapters) = workspace
+                .get_mut("chaptersByBook")
+                .and_then(Value::as_object_mut)
+                && let Some(list) = chapters.get_mut(book_id).and_then(Value::as_array_mut)
+            {
+                list.retain(|chapter| !same_id(chapter.get("id"), chapter_id));
+            }
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "chapter",
+            chapter_id,
+            "soft-delete",
+            "{}",
+            unix_timestamp(),
+        )?;
+        transaction.commit().map_err(|error| error.to_string())
+    }
+
+    pub fn update_chapter(&self, request: &UpdateChapterRequest) -> Result<(), String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        ChapterRepository::new(&transaction).update(&request.book_id, &request.chapter)?;
+        mutate_workspace_payload(&transaction, |workspace| {
+            let list = workspace
+                .get_mut("chaptersByBook")
+                .and_then(Value::as_object_mut)
+                .and_then(|chapters| chapters.get_mut(&request.book_id))
+                .and_then(Value::as_array_mut)
+                .ok_or_else(|| "Workspace chapter list is missing".to_string())?;
+            let existing = list
+                .iter_mut()
+                .find(|chapter| same_id(chapter.get("id"), &request.chapter.id))
+                .ok_or_else(|| {
+                    format!(
+                        "Chapter '{}' is missing from workspace payload",
+                        request.chapter.id
+                    )
+                })?;
+            *existing = chapter_value(&request.chapter);
+            Ok(())
+        })?;
+        AuditRepository::new(&transaction).record(
+            "chapter",
+            &request.chapter.id,
+            "update",
+            "{}",
+            unix_timestamp(),
+        )?;
+        transaction.commit().map_err(|error| error.to_string())
     }
 
     pub fn list_chapters(&self, book_id: &str) -> Result<Vec<queries::ChapterRow>, String> {
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        queries::chapters(&connection, book_id)
+        ChapterRepository::new(&connection).list(book_id)
     }
 
     pub fn list_paragraphs(&self, chapter_id: &str) -> Result<Vec<queries::ParagraphRow>, String> {
         let connection = self.connect()?;
         Self::initialize(&connection)?;
-        queries::paragraphs(&connection, chapter_id)
+        ParagraphRepository::new(&connection).list(chapter_id)
     }
 
     pub fn update_paragraph(
@@ -223,7 +651,7 @@ impl SqliteRepository {
             .map_err(|error| error.to_string())?;
         let existing_raw: String = transaction
             .query_row(
-                "SELECT raw_json FROM paragraphs WHERE chapter_id = ?1 AND (id = ?2 OR paragraph_order = ?3) ORDER BY CASE WHEN id = ?2 THEN 0 ELSE 1 END LIMIT 1",
+                "SELECT raw_json FROM paragraphs WHERE chapter_id = ?1 AND deleted_at IS NULL AND (id = ?2 OR paragraph_order = ?3) ORDER BY CASE WHEN id = ?2 THEN 0 ELSE 1 END LIMIT 1",
                 params![request.chapter_id, request.paragraph_id, request.paragraph_order],
                 |row| row.get(0),
             )
@@ -261,12 +689,19 @@ impl SqliteRepository {
             review_status: &request.review_status,
             raw_json: &raw_json,
         };
-        if !paragraphs::update(&transaction, &update)? {
+        if !ParagraphRepository::new(&transaction).update(&update)? {
             return Err(format!(
                 "Paragraph '{}' was not found in chapter '{}'",
                 request.paragraph_id, request.chapter_id
             ));
         }
+        AuditRepository::new(&transaction).record(
+            "paragraph",
+            &request.paragraph_id,
+            "update",
+            &serde_json::json!({"chapterId": request.chapter_id}).to_string(),
+            unix_timestamp(),
+        )?;
 
         let payload: Option<String> = transaction
             .query_row(
@@ -303,7 +738,7 @@ impl SqliteRepository {
         let transaction = connection
             .unchecked_transaction()
             .map_err(|error| error.to_string())?;
-        ensure_book_exists(&transaction, &request.book_id)?;
+        ChapterRepository::new(&transaction).ensure_book_exists(&request.book_id)?;
         replace_chapter_rows(&transaction, &request.book_id, &request.chapter)?;
         replace_workspace_payload(&transaction, &request.workspace_payload)?;
         transaction.commit().map_err(|error| error.to_string())
@@ -318,18 +753,24 @@ impl SqliteRepository {
         let transaction = connection
             .unchecked_transaction()
             .map_err(|error| error.to_string())?;
-        ensure_book_exists(&transaction, &request.book_id)?;
+        ChapterRepository::new(&transaction).ensure_book_exists(&request.book_id)?;
         let mut paragraph_count = 0_i64;
         for chapter in &request.chapters {
             paragraph_count += chapter.paragraphs.len() as i64;
             replace_chapter_rows(&transaction, &request.book_id, chapter)?;
         }
-        imports::record(
-            &transaction,
+        ImportRepository::new(&transaction).record(
             &request.source_kind,
             &request.source_name,
             request.chapters.len() as i64,
             paragraph_count,
+            unix_timestamp(),
+        )?;
+        AuditRepository::new(&transaction).record(
+            "import",
+            &request.source_name,
+            "commit",
+            &serde_json::json!({"sourceKind": &request.source_kind, "chapters": request.chapters.len()}).to_string(),
             unix_timestamp(),
         )?;
         replace_workspace_payload(&transaction, &request.workspace_payload)?;
@@ -362,7 +803,7 @@ impl SqliteRepository {
         for pair in &request.pairs {
             let existing_raw: String = transaction
                 .query_row(
-                    "SELECT raw_json FROM paragraphs WHERE chapter_id = ?1 AND (id = ?2 OR paragraph_order = ?3) ORDER BY CASE WHEN id = ?2 THEN 0 ELSE 1 END LIMIT 1",
+                    "SELECT raw_json FROM paragraphs WHERE chapter_id = ?1 AND deleted_at IS NULL AND (id = ?2 OR paragraph_order = ?3) ORDER BY CASE WHEN id = ?2 THEN 0 ELSE 1 END LIMIT 1",
                     params![request.chapter_id, pair.paragraph_id, pair.paragraph_order],
                     |row| row.get(0),
                 )
@@ -406,7 +847,7 @@ impl SqliteRepository {
                 review_status: &review_status,
                 raw_json: &raw_json,
             };
-            if !paragraphs::update(&transaction, &update)? {
+            if !ParagraphRepository::new(&transaction).update(&update)? {
                 return Err(format!(
                     "Paragraph '{}' was not found in chapter '{}'",
                     pair.paragraph_id, request.chapter_id
@@ -431,21 +872,57 @@ impl SqliteRepository {
                 )
                 .map_err(|error| error.to_string())?;
         }
-        alignment::record(
-            &transaction,
+        AlignmentRepository::new(&transaction).record(
             &request.chapter_id,
             &request.strategy,
             request.pairs.len() as i64,
+            unix_timestamp(),
+        )?;
+        AuditRepository::new(&transaction).record(
+            "alignment",
+            &request.chapter_id,
+            "apply",
+            &serde_json::json!({"strategy": &request.strategy, "pairs": request.pairs.len()})
+                .to_string(),
             unix_timestamp(),
         )?;
         transaction.commit().map_err(|error| error.to_string())
     }
 
     pub fn status(&self) -> SqliteStatus {
+        let path = self.path();
         SqliteStatus {
-            path: self.path.to_string_lossy().to_string(),
-            exists: self.path.exists(),
+            path: path.to_string_lossy().to_string(),
+            exists: path.exists(),
+            scope_id: self.current_scope(),
         }
+    }
+
+    pub fn integrity_check(&self) -> Result<String, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        connection
+            .query_row("PRAGMA integrity_check", [], |row| row.get::<_, String>(0))
+            .map_err(|error| error.to_string())
+    }
+
+    pub fn purge_deleted(&self) -> Result<u64, String> {
+        let connection = self.connect()?;
+        Self::initialize(&connection)?;
+        let transaction = connection
+            .unchecked_transaction()
+            .map_err(|error| error.to_string())?;
+        let mut removed = 0_u64;
+        for table in ["paragraphs", "chapters", "books"] {
+            removed += transaction
+                .execute(
+                    &format!("DELETE FROM {} WHERE deleted_at IS NOT NULL", table),
+                    [],
+                )
+                .map_err(|error| error.to_string())? as u64;
+        }
+        transaction.commit().map_err(|error| error.to_string())?;
+        Ok(removed)
     }
 }
 
@@ -453,20 +930,7 @@ impl SqliteRepository {
 pub struct SqliteStatus {
     pub path: String,
     pub exists: bool,
-}
-
-fn ensure_book_exists(connection: &Connection, book_id: &str) -> Result<(), String> {
-    let exists: Option<String> = connection
-        .query_row("SELECT id FROM books WHERE id = ?1", [book_id], |row| {
-            row.get(0)
-        })
-        .optional()
-        .map_err(|error| error.to_string())?;
-    if exists.is_some() {
-        Ok(())
-    } else {
-        Err(format!("Book '{}' was not found", book_id))
-    }
+    pub scope_id: String,
 }
 
 fn replace_chapter_rows(
@@ -480,8 +944,7 @@ fn replace_chapter_rows(
             params![chapter.id, book_id],
         )
         .map_err(|error| error.to_string())?;
-    chapters::insert(
-        connection,
+    ChapterRepository::new(connection).insert(
         &chapter.id,
         book_id,
         &chapter.title,
@@ -515,10 +978,9 @@ fn replace_chapter_rows(
             review_status: &paragraph.review_status,
             raw_json: &raw_json,
         };
-        paragraphs::insert(connection, &record)?;
+        ParagraphRepository::new(connection).insert(&record)?;
     }
-    alignment::record(
-        connection,
+    AlignmentRepository::new(connection).record(
         &chapter.id,
         "chapter-transaction",
         chapter.paragraphs.len() as i64,
@@ -526,31 +988,25 @@ fn replace_chapter_rows(
     )
 }
 
+fn background_job_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<queries::BackgroundJobRow> {
+    Ok(queries::BackgroundJobRow {
+        id: row.get(0)?,
+        scope_id: row.get(1)?,
+        kind: row.get(2)?,
+        label: row.get(3)?,
+        status: row.get(4)?,
+        loaded: row.get(5)?,
+        total: row.get(6)?,
+        detail: row.get(7)?,
+        error: row.get(8)?,
+        cancel_requested: row.get::<_, i64>(9)? != 0,
+        created_at: row.get(10)?,
+        updated_at: row.get(11)?,
+    })
+}
+
 fn replace_workspace_payload(connection: &Connection, content: &str) -> Result<(), String> {
-    let document: Value = serde_json::from_str(content)
-        .map_err(|error| format!("Cannot save invalid workspace JSON: {}", error))?;
-    let schema_version = document
-        .get("schemaVersion")
-        .or_else(|| document.get("version"))
-        .and_then(Value::as_i64)
-        .unwrap_or(1);
-    let app_version = text_value(document.get("appVersion"));
-    let saved_at = text_value(document.get("savedAt"));
-    let updated = connection
-        .execute(
-            "UPDATE workspace_documents SET schema_version = ?1, app_version = ?2, saved_at = ?3, payload_json = ?4, synced_at = ?5 WHERE id = 1",
-            params![schema_version, app_version, saved_at, content, unix_timestamp()],
-        )
-        .map_err(|error| error.to_string())?;
-    if updated == 0 {
-        connection
-            .execute(
-                "INSERT INTO workspace_documents (id, schema_version, app_version, saved_at, payload_json, synced_at) VALUES (1, ?1, ?2, ?3, ?4, ?5)",
-                params![schema_version, app_version, saved_at, content, unix_timestamp()],
-            )
-            .map_err(|error| error.to_string())?;
-    }
-    Ok(())
+    WorkspaceDocumentRepository::new(connection).replace_payload(content, unix_timestamp())
 }
 
 fn update_workspace_burmese(
@@ -637,11 +1093,79 @@ fn json_text(value: &Value) -> String {
     serde_json::to_string(value).unwrap_or_else(|_| "{}".to_string())
 }
 
-fn unix_timestamp() -> i64 {
+pub(crate) fn unix_timestamp() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs() as i64)
         .unwrap_or(0)
+}
+
+fn book_raw_json(
+    id: &str,
+    title: &str,
+    author: &str,
+    status: &str,
+    updated: &str,
+    raw_json: &str,
+) -> Result<String, String> {
+    if !raw_json.trim().is_empty() {
+        serde_json::from_str::<Value>(raw_json)
+            .map_err(|error| format!("Book raw_json is invalid JSON: {}", error))?;
+        return Ok(raw_json.to_string());
+    }
+    serde_json::to_string(&json!({
+        "id": id,
+        "title": title,
+        "author": author,
+        "status": status,
+        "updated": updated
+    }))
+    .map_err(|error| format!("Book JSON could not be serialized: {}", error))
+}
+
+fn same_id(value: Option<&Value>, expected: &str) -> bool {
+    match value {
+        Some(Value::String(value)) => value == expected,
+        Some(Value::Number(value)) => value.to_string() == expected,
+        _ => false,
+    }
+}
+
+fn chapter_value(chapter: &transactions::ChapterInput) -> Value {
+    json!({
+        "id": chapter.id,
+        "title": chapter.title,
+        "manuscriptOrder": chapter.chapter_order,
+        "items": chapter.paragraphs.iter().map(|paragraph| json!({
+            "id": paragraph.id,
+            "en": paragraph.en,
+            "my": paragraph.my,
+            "note": paragraph.note,
+            "footnote": paragraph.footnote,
+            "reviewStatus": paragraph.review_status
+        })).collect::<Vec<_>>()
+    })
+}
+
+fn mutate_workspace_payload<F>(connection: &Connection, mutator: F) -> Result<(), String>
+where
+    F: FnOnce(&mut Value) -> Result<(), String>,
+{
+    let existing: Option<String> = WorkspaceDocumentRepository::new(connection).load_payload()?;
+    let mut workspace = existing
+        .map(|content| serde_json::from_str::<Value>(&content).map_err(|error| error.to_string()))
+        .transpose()?
+        .unwrap_or_else(|| {
+            json!({
+                "version": 1,
+                "schemaVersion": 1,
+                "books": [],
+                "chaptersByBook": {}
+            })
+        });
+    mutator(&mut workspace)?;
+    let serialized = serde_json::to_string(&workspace).map_err(|error| error.to_string())?;
+    WorkspaceDocumentRepository::new(connection).replace_payload(&serialized, unix_timestamp())
 }
 
 fn update_workspace_paragraph(
@@ -708,9 +1232,13 @@ fn update_workspace_paragraph(
 #[cfg(test)]
 mod tests {
     use super::{SqliteRepository, paragraphs, transactions};
+    use crate::repositories::models::{
+        AccountScopeRequest, CreateBookRequest, CreateChapterRequest, UpdateBookRequest,
+    };
     use serde_json::{Value, json};
     use std::fs;
     use std::path::PathBuf;
+    use std::sync::{Arc, RwLock};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     fn test_path(label: &str) -> PathBuf {
@@ -731,7 +1259,8 @@ mod tests {
         let root = test_path("round-trip");
         fs::create_dir_all(&root).expect("test directory should be created");
         let repository = SqliteRepository {
-            path: root.join("feather-workspace.db"),
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
         };
         let payload = json!({
             "schemaVersion": 2,
@@ -759,7 +1288,8 @@ mod tests {
         let root = test_path("empty");
         fs::create_dir_all(&root).expect("test directory should be created");
         let repository = SqliteRepository {
-            path: root.join("feather-workspace.db"),
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
         };
 
         assert_eq!(
@@ -772,11 +1302,106 @@ mod tests {
     }
 
     #[test]
+    fn typed_crud_updates_sqlite_payload_and_soft_deletes() {
+        let root = test_path("crud");
+        fs::create_dir_all(&root).expect("test directory should be created");
+        let repository = SqliteRepository {
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
+        };
+        let book = repository
+            .create_book(&CreateBookRequest {
+                id: "book-crud".to_string(),
+                title: "CRUD Book".to_string(),
+                author: "Author".to_string(),
+                status: "Draft".to_string(),
+                updated: "Now".to_string(),
+                raw_json: "".to_string(),
+            })
+            .expect("book should be created");
+        assert_eq!(book.title, "CRUD Book");
+        repository
+            .update_book(&UpdateBookRequest {
+                id: "book-crud".to_string(),
+                title: "Renamed CRUD Book".to_string(),
+                author: "Author".to_string(),
+                status: "In progress".to_string(),
+                updated: "Later".to_string(),
+                raw_json: "".to_string(),
+            })
+            .expect("book should update");
+        repository
+            .create_chapter(&CreateChapterRequest {
+                book_id: "book-crud".to_string(),
+                chapter: transactions::ChapterInput {
+                    id: "chapter-crud".to_string(),
+                    title: "Chapter 1".to_string(),
+                    chapter_order: 1,
+                    paragraphs: vec![transactions::ParagraphInput {
+                        id: "paragraph-crud".to_string(),
+                        en: "English source".to_string(),
+                        my: "မြန်မာဘာသာ".to_string(),
+                        note: String::new(),
+                        footnote: String::new(),
+                        review_status: "Draft".to_string(),
+                    }],
+                },
+            })
+            .expect("chapter should be created");
+        repository
+            .delete_chapter("book-crud", "chapter-crud")
+            .expect("chapter should soft-delete");
+        assert!(
+            repository
+                .list_chapters("book-crud")
+                .expect("chapters should list")
+                .is_empty()
+        );
+        repository
+            .delete_book("book-crud")
+            .expect("book should soft-delete");
+        assert!(
+            repository
+                .list_books()
+                .expect("books should list")
+                .is_empty()
+        );
+        let payload = repository
+            .load_payload()
+            .expect("payload should load")
+            .expect("payload should exist");
+        assert!(
+            !payload.contains("Renamed CRUD Book"),
+            "deleted book should leave active payload clean"
+        );
+        let connection = repository.connect().expect("database should open");
+        let audit_count: i64 = connection
+            .query_row("SELECT COUNT(*) FROM audit_log", [], |row| row.get(0))
+            .expect("audit entries should exist");
+        assert!(audit_count >= 4);
+        drop(connection);
+        assert_eq!(
+            repository
+                .integrity_check()
+                .expect("database should pass integrity check"),
+            "ok"
+        );
+        assert!(
+            repository
+                .purge_deleted()
+                .expect("deleted records should purge")
+                >= 2
+        );
+        fs::remove_dir_all(root).expect("test directory should be removed");
+    }
+
+    #[test]
     fn normalized_records_are_readable_by_scope() {
         let root = test_path("queries");
         fs::create_dir_all(&root).expect("test directory should be created");
         let repository = SqliteRepository {
-            path: root.join("feather-workspace.db"),
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
         };
         let payload = json!({
             "schemaVersion": 2,
@@ -816,7 +1441,8 @@ mod tests {
         let root = test_path("paragraph-update");
         fs::create_dir_all(&root).expect("test directory should be created");
         let repository = SqliteRepository {
-            path: root.join("feather-workspace.db"),
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
         };
         let payload = json!({
             "schemaVersion": 2,
@@ -879,7 +1505,8 @@ mod tests {
         let root = test_path("chapter-transactions");
         fs::create_dir_all(&root).expect("test directory should be created");
         let repository = SqliteRepository {
-            path: root.join("feather-workspace.db"),
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
         };
         let payload = json!({
             "schemaVersion": 2,
@@ -945,6 +1572,55 @@ mod tests {
             .expect("imported paragraph should be queryable")[0];
         assert_eq!(paragraph.english, "Immutable English");
         assert_eq!(paragraph.burmese, "New Burmese");
+        fs::remove_dir_all(root).expect("test directory should be removed");
+    }
+
+    #[test]
+    fn account_scopes_use_separate_sqlite_workspaces() {
+        let root = test_path("account-scopes");
+        fs::create_dir_all(&root).expect("test directory should be created");
+        let repository = SqliteRepository {
+            root: root.clone(),
+            scope: Arc::new(RwLock::new("local".to_string())),
+        };
+        repository
+            .switch_scope(&AccountScopeRequest {
+                account_id: "account-alpha".to_string(),
+            })
+            .expect("alpha scope should open");
+        let payload = json!({
+            "schemaVersion": 4,
+            "accountId": "account-alpha",
+            "books": [{"id": "alpha-book", "title": "Alpha Book"}],
+            "chaptersByBook": {"alpha-book": []}
+        })
+        .to_string();
+        repository
+            .sync_workspace(&payload)
+            .expect("alpha workspace should save");
+        repository
+            .switch_scope(&AccountScopeRequest {
+                account_id: "account-beta".to_string(),
+            })
+            .expect("beta scope should open");
+        assert!(
+            repository
+                .list_books()
+                .expect("beta books should list")
+                .is_empty()
+        );
+        repository
+            .switch_scope(&AccountScopeRequest {
+                account_id: "account-alpha".to_string(),
+            })
+            .expect("alpha scope should reopen");
+        assert_eq!(
+            repository
+                .list_books()
+                .expect("alpha books should list")
+                .len(),
+            1
+        );
         fs::remove_dir_all(root).expect("test directory should be removed");
     }
 }

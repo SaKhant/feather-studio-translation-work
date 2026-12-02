@@ -33,21 +33,9 @@ jobs:
         shell: pwsh
         run: npm ci
 
-      - name: Check frontend modules and synchronization
+      - name: Run complete quality gate
         shell: pwsh
-        run: npm run lint:frontend
-
-      - name: Run data and manuscript tests
-        shell: pwsh
-        run: npm test
-
-      - name: Check Rust formatting
-        shell: pwsh
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-
-      - name: Run Rust Clippy
-        shell: pwsh
-        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+        run: npm run verify
 
       - name: Run Rust persistence tests
         shell: pwsh

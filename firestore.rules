@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isTeamOwner(teamId) {
+      return signedIn() && get(/databases/$(database)/documents/teams/$(teamId)).data.ownerUid == request.auth.uid;
+    }
+    function isTeamMember(teamId) {
+      return signedIn() && exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid));
+    }
+
+    match /users/{userId}/teams/{teamId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update, delete: if isTeamOwner(teamId);
+    }
+
+    match /personalWorkspaces/{userId} {
+      allow read, write: if false;
+      match /snapshot/{snapshotId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.chunkCount is int
+          && request.resource.data.chunkCount <= 450;
+        allow delete: if false;
+        match /chunks/{chunkId} {
+          allow read: if signedIn() && request.auth.uid == userId;
+          allow create, update: if signedIn() && request.auth.uid == userId
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 560000;
+          allow delete: if signedIn() && request.auth.uid == userId;
+        }
+      }
+    }
+
+    match /teams/{teamId} {
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string;
+      allow read: if isTeamOwner(teamId) || isTeamMember(teamId);
+      allow update, delete: if isTeamOwner(teamId);
+
+      match /members/{userId} {
+        allow read: if signedIn() && (request.auth.uid == userId || isTeamOwner(teamId));
+        allow create, update, delete: if isTeamOwner(teamId);
+      }
+
+      match /workspace/{workspaceId} {
+        allow read, write: if workspaceId == 'current' && isTeamMember(teamId);
+      }
+      match /snapshot/{snapshotId} {
+        allow read, write: if snapshotId == 'current' && isTeamMember(teamId);
+        match /chunks/{chunkId} {
+          allow read: if isTeamMember(teamId);
+          allow create, update: if isTeamMember(teamId)
+            && request.resource.data.text is string
+            && request.resource.data.text.size() <= 560000;
+          allow delete: if isTeamMember(teamId);
+        }
+      }
+    }
+  }
+}

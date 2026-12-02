@@ -1,3 +1,4 @@
+use crate::repositories::models::AccountScopeRequest;
 use crate::services::backups;
 use crate::sqlite::{SqliteRepository, SqliteStatus};
 use serde::Serialize;
@@ -158,6 +159,10 @@ impl WorkspaceRepository {
         }
     }
 
+    pub fn switch_scope(&self, request: &AccountScopeRequest) -> Result<String, String> {
+        self.sqlite.switch_scope(request)
+    }
+
     pub fn save(&self, content: &str) -> Result<String, String> {
         // SQLite is the authoritative workspace store. The JSON file is an
         // atomic mirror used for recovery, migration, and portable backups.
@@ -173,7 +178,9 @@ impl WorkspaceRepository {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|duration| duration.as_secs())
                 .unwrap_or(0);
-            backups::write_rolling_snapshot(parent, content, seconds / 300, 5);
+            if let Err(error) = backups::write_rolling_snapshot(parent, content, seconds / 300, 5) {
+                eprintln!("Feather rolling snapshot write failed: {}", error);
+            }
         }
         Ok(self.json.path().to_string_lossy().to_string())
     }
@@ -183,17 +190,80 @@ impl WorkspaceRepository {
         if content.trim().is_empty() {
             return Ok(content);
         }
+        let scope = self.sqlite.status().scope_id;
+        let document: serde_json::Value = serde_json::from_str(&content)
+            .map_err(|error| format!("Workspace JSON is invalid: {}", error))?;
+        let stored_scope = document
+            .get("accountId")
+            .and_then(|value| value.as_str())
+            .unwrap_or("local");
+        if stored_scope != scope {
+            return Ok(String::new());
+        }
 
         // Existing installations may only have feather-workspace.json. Bring
         // that data into SQLite before returning it to the frontend.
         if let Err(error) = self.sqlite.sync_workspace(&content) {
-            eprintln!("Feather SQLite workspace migration deferred: {}", error);
+            match self.sqlite.recover_from_payload(&content) {
+                Ok(quarantine) => eprintln!(
+                    "Feather SQLite workspace recovered from JSON after migration failure (old database: {}): {}",
+                    quarantine, error
+                ),
+                Err(recovery_error) => eprintln!(
+                    "Feather SQLite workspace migration deferred: {}; recovery rebuild failed: {}",
+                    error, recovery_error
+                ),
+            }
         }
         Ok(content)
     }
 
     pub fn status(&self) -> StorageStatus {
         StorageStatus::from_paths(self.json.path(), self.sqlite.status())
+    }
+
+    pub fn integrity_check(&self) -> Result<String, String> {
+        self.sqlite.integrity_check()
+    }
+
+    pub fn list_revisions(
+        &self,
+    ) -> Result<Vec<crate::services::queries::WorkspaceRevisionRow>, String> {
+        self.sqlite.list_revisions()
+    }
+
+    pub fn load_revision(&self, revision_id: i64) -> Result<Option<String>, String> {
+        self.sqlite.load_revision(revision_id)
+    }
+
+    pub fn start_job(
+        &self,
+        request: &crate::repositories::models::StartJobRequest,
+    ) -> Result<crate::services::queries::BackgroundJobRow, String> {
+        self.sqlite.start_job(request)
+    }
+
+    pub fn update_job(
+        &self,
+        request: &crate::repositories::models::UpdateJobRequest,
+    ) -> Result<crate::services::queries::BackgroundJobRow, String> {
+        self.sqlite.update_job(request)
+    }
+
+    pub fn cancel_job(&self, id: &str) -> Result<bool, String> {
+        self.sqlite.cancel_job(id)
+    }
+
+    pub fn list_jobs(&self) -> Result<Vec<crate::services::queries::BackgroundJobRow>, String> {
+        self.sqlite.list_jobs()
+    }
+
+    pub fn rebuild_database_from_json(&self, content: &str) -> Result<String, String> {
+        self.sqlite.recover_from_payload(content)
+    }
+
+    pub fn purge_deleted(&self) -> Result<u64, String> {
+        self.sqlite.purge_deleted()
     }
 
     pub fn record_import(
@@ -221,11 +291,47 @@ impl WorkspaceRepository {
         self.sqlite.list_books()
     }
 
+    pub fn create_book(
+        &self,
+        request: &crate::repositories::models::CreateBookRequest,
+    ) -> Result<crate::services::queries::BookRow, String> {
+        self.sqlite.create_book(request)
+    }
+
+    pub fn update_book(
+        &self,
+        request: &crate::repositories::models::UpdateBookRequest,
+    ) -> Result<crate::services::queries::BookRow, String> {
+        self.sqlite.update_book(request)
+    }
+
+    pub fn delete_book(&self, book_id: &str) -> Result<(), String> {
+        self.sqlite.delete_book(book_id)
+    }
+
     pub fn list_chapters(
         &self,
         book_id: &str,
     ) -> Result<Vec<crate::services::queries::ChapterRow>, String> {
         self.sqlite.list_chapters(book_id)
+    }
+
+    pub fn create_chapter(
+        &self,
+        request: &crate::repositories::models::CreateChapterRequest,
+    ) -> Result<crate::services::queries::ChapterRow, String> {
+        self.sqlite.create_chapter(request)
+    }
+
+    pub fn delete_chapter(&self, book_id: &str, chapter_id: &str) -> Result<(), String> {
+        self.sqlite.delete_chapter(book_id, chapter_id)
+    }
+
+    pub fn update_chapter(
+        &self,
+        request: &crate::repositories::models::UpdateChapterRequest,
+    ) -> Result<(), String> {
+        self.sqlite.update_chapter(request)
     }
 
     pub fn list_paragraphs(
@@ -292,6 +398,7 @@ pub struct StorageStatus {
     pub workspace_backup_path: String,
     pub workspace_backup_exists: bool,
     pub sqlite_path: String,
+    pub scope_id: String,
     pub sqlite_exists: bool,
 }
 
@@ -304,6 +411,7 @@ impl StorageStatus {
             workspace_backup_path: backup.to_string_lossy().to_string(),
             workspace_backup_exists: backup.exists(),
             sqlite_path: sqlite.path,
+            scope_id: sqlite.scope_id,
             sqlite_exists: sqlite.exists,
         }
     }

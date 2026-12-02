@@ -61,20 +61,8 @@ function loadImportParser() {
   const html = fs.readFileSync(path.join(projectRoot, 'index.html'), 'utf8');
   const manuscriptService = fs.readFileSync(path.join(projectRoot, 'frontend', 'services', 'manuscript.js'), 'utf8')
     .replace('export function createManuscriptService', 'function createManuscriptService');
-  const names = [
-    'cleanBurmeseAlignmentSegments',
-    'manuscriptNumberValue',
-    'isManuscriptOrnament',
-    'manuscriptHeading',
-    'cleanImportedSectionParagraphs',
-    'parseIndependentManuscriptSections',
-    'pairIndependentManuscriptSections',
-    'genericManuscriptSection',
-    'buildDualManuscriptUnits'
-  ];
-  const functions = names.map(name => extractFunction(html, name)).join('\n');
   const context = { module: { exports: {} }, exports: {}, console };
-  vm.runInNewContext(`${manuscriptService}\nconst { splitImportedParagraphs } = createManuscriptService();\n${functions}\nmodule.exports={parseIndependentManuscriptSections,buildDualManuscriptUnits,isManuscriptOrnament};`, context, { filename: 'index.html:manuscript-import' });
+  vm.runInNewContext(`${manuscriptService}\nconst ManuscriptService = createManuscriptService();\nmodule.exports={parseIndependentManuscriptSections:ManuscriptService.parseIndependentManuscriptSections,buildDualManuscriptUnits:ManuscriptService.buildDualManuscriptUnits,isManuscriptOrnament:ManuscriptService.isManuscriptOrnament};`, context, { filename: 'index.html:manuscript-import' });
   return context.module.exports;
 }
 

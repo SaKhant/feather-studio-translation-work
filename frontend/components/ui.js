@@ -29,6 +29,7 @@ export const icons = Object.freeze({
   file: '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   wand: '<path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/>',
+  type: '<path d="M5 5h14M12 5v14M8 19h8"/><path d="M4 5h2M18 5h2"/>',
   edit: '<path d="M13 3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h6"/><path d="m13.5 5.5 5 5M10 19l1.2-3.8L17.5 9l-3.7-3.7-6.2 6.2L6.5 15.3Z"/>',
   trash: '<path d="M4 7h16M10 3h4l1 4H9l1-4Z"/><path d="M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
 });

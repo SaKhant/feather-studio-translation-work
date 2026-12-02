@@ -51,9 +51,15 @@ jobs:
           if ($tagVersion -ne $packageVersion -or $tagVersion -ne $tauriVersion -or $tagVersion -ne $cargoVersion) {
             throw "Tag $tagVersion does not match package=$packageVersion, tauri=$tauriVersion, cargo=$cargoVersion"
           }
-          npm run lint
-          npm test
+          npm run verify
           cargo check --manifest-path src-tauri/Cargo.toml
+
+      - name: Check signing secrets
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY) -or [string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD)) {
+            throw "TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD GitHub secrets are required for a signed release."
+          }
 
       - name: Build signed Tauri bundles
         shell: pwsh
@@ -61,6 +67,9 @@ jobs:
           taskkill /F /IM app.exe /T 2>$null
           taskkill /F /IM feather-studio.exe /T 2>$null
           npx tauri build
+          $bundleRoot = Join-Path $env:GITHUB_WORKSPACE 'src-tauri\target\release\bundle'
+          $signed = Get-ChildItem -LiteralPath $bundleRoot -Recurse -File -Filter *.sig
+          if ($signed.Count -lt 2) { throw "Expected signed updater artifacts were not generated." }
 
       - name: Generate signed updater manifest
         shell: pwsh
