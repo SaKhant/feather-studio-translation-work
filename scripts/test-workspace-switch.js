@@ -11,7 +11,7 @@ function harness(native = false) {
   const storageId = () => state.workspaceScope === 'local' ? 'alice' : state.workspaceScope === 'team' ? (state.teamWorkspaceId ? `team-${state.teamWorkspaceId}` : 'team-unselected-alice') : 'cloud-alice';
   const payload = () => JSON.stringify({ ...state, accountId: storageId() });
   const context = {
-    state, workspaceSwitchInProgress: false, STORAGE_KEY: 'workspace', latestWorkspacePayload: '',
+    state, workspaceSwitchInProgress: false, browserWorkspaceScopes: new Map(), STORAGE_KEY: 'workspace', latestWorkspacePayload: '',
     normalizeWorkspaceScope: value => value, workspaceScopeLabel: value => value,
     currentAccountId: () => 'alice', activeWorkspaceStorageId: storageId,
     $: () => ({ disabled: false }), page: {}, toolbar: {}, renderEditor: {}, clearTimeout,
@@ -77,5 +77,6 @@ function harness(native = false) {
   assert.equal(await pendingSync, false);
   assert.equal(applied, false, 'A delayed personal cloud response must not populate a team workspace');
   assert.ok(!html.includes('pendingCloudSeed'));
+  assert.doesNotMatch(html, /localStorage\.setItem\(`\$\{STORAGE_KEY\}:scope:/);
   console.log('PASS workspace isolation: browser/native, local/cloud, separate teams, missing team, failed switch and signed-out switch');
 })().catch(error => { console.error(error); process.exitCode = 1; });
