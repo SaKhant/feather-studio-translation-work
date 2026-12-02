@@ -141,7 +141,9 @@ export function createJsonStorageService({ workspaceFile, settingsFile, isTauriA
     switchWorkspaceScope: accountId => {
       const scope = String(accountId || 'local');
       return nativeMutationQueue.enqueue(async () => {
-        await invokeSqlite('switch_workspace_scope', { request: { accountId: scope } });
+        // Nested Rust request structs keep their Serde snake_case field names.
+        // Sending accountId made Tauri reject every Local/Cloud/Team switch.
+        await invokeSqlite('switch_workspace_scope', { request: { account_id: scope } });
         return scope;
       });
     },
