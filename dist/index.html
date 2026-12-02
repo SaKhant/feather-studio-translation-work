@@ -149,9 +149,9 @@
     .sidebar {background:var(--sidebar); border-right:1px solid var(--rule);display:flex;flex-direction:column;min-width:0;overflow:hidden;position:relative;}
     html[data-style="sakura"] .sidebar::after{content:"❀  ✿";position:absolute;right:16px;bottom:22px;color:var(--accent);font-size:15px;letter-spacing:7px;opacity:.2;pointer-events:none;transform:rotate(-10deg);}
     .sidebar-top {display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:21px 19px 17px;}
-    .workspace-switcher{display:flex;flex-direction:column;gap:5px;padding:0 2px;}
+    .workspace-switcher{display:flex;align-items:center;gap:8px;padding:0;flex:none;}
     .workspace-switcher-label{font-size:9px;font-weight:740;letter-spacing:.09em;color:var(--soft);text-transform:uppercase;}
-    .workspace-switcher select{width:100%;height:32px;padding:0 28px 0 10px;border:1px solid var(--controlborder);border-radius:8px;background:color-mix(in srgb,var(--control) 82%,transparent);color:var(--strong);font:600 11.5px var(--font-sans);outline:none;cursor:pointer;}
+    .workspace-switcher select{width:205px;max-width:100%;height:34px;padding:0 28px 0 10px;border:1px solid var(--controlborder);border-radius:8px;background:color-mix(in srgb,var(--control) 82%,transparent);color:var(--strong);font:600 11.5px var(--font-sans);outline:none;cursor:pointer;}
     .workspace-switcher select:hover,.workspace-switcher select:focus{border-color:var(--accent);background:var(--control);}
     .lune-icon {width:34px;height:34px;border-radius:10px;background:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 80%,#000);display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14);flex:none;}
     .lune-icon svg {width:17px;height:17px;}
@@ -447,20 +447,19 @@
     .setup-import-box{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px dashed var(--controlborder);background:var(--surface);}
     .setup-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
     .setup-file-status{font-size:11.5px;color:var(--muted);}
-    @media(max-width:980px){.app-body{grid-template-columns:68px minmax(0,1fr);}.sidebar-top .brand-copy,.workspace-switcher,.nav-heading,.nav-item span,.user-txt{display:none;}.nav-item{justify-content:center;padding:0;}}
+    @media(max-width:980px){.app-body{grid-template-columns:68px minmax(0,1fr);}.sidebar-top .brand-copy,.nav-heading,.nav-item span,.user-txt{display:none;}.nav-item{justify-content:center;padding:0;}}
   </style>
 </head>
 <body>
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.14 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.15 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
       <div class="sidebar-top">
         <div class="brand-copy"><div class="brand-lockup"><div class="brand-title">Feather</div><button type="button" class="brand-avatar-button" data-brand-avatar="true" id="brandProfileAvatar" aria-label="Open Account &amp; Profile settings" title="Account &amp; Profile"><svg class="brand-avatar-svg" viewBox="0 0 1 1" aria-hidden="true"><defs><clipPath id="brandAvatarClip" clipPathUnits="objectBoundingBox"><path d="M.5 0C.58 0 .62 .06 .69 .05C.77 .03 .82 .08 .84 .16C.92 .17 .98 .22 .95 .3C1 .37 .97 .44 1 .5C.97 .58 .94 .63 .95 .7C.96 .78 .9 .83 .83 .84C.8 .92 .73 .96 .66 .94C.58 .99 .54 .96 .5 1C.42 .97 .36 .96 .31 .95C.23 .97 .18 .91 .16 .84C.08 .82 .03 .77 .05 .69C0 .62 .04 .56 0 .5C.04 .42 .07 .36 .05 .3C.03 .22 .1 .17 .16 .16C.19 .08 .25 .04 .33 .05C.4 .05 .43 0 .5 0Z"/></clipPath></defs><path d="M.5 0C.58 0 .62 .06 .69 .05C.77 .03 .82 .08 .84 .16C.92 .17 .98 .22 .95 .3C1 .37 .97 .44 1 .5C.97 .58 .94 .63 .95 .7C.96 .78 .9 .83 .83 .84C.8 .92 .73 .96 .66 .94C.58 .99 .54 .96 .5 1C.42 .97 .36 .96 .31 .95C.23 .97 .18 .91 .16 .84C.08 .82 .03 .77 .05 .69C0 .62 .04 .56 0 .5C.04 .42 .07 .36 .05 .3C.03 .22 .1 .17 .16 .16C.19 .08 .25 .04 .33 .05C.4 .05 .43 0 .5 0Z" fill="#fbe9f0"/><image id="brandAvatarImage" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice" clip-path="url(#brandAvatarClip)" style="display:none"/><text id="brandAvatarFallback" x=".5" y=".57" text-anchor="middle" font-family="Arial,sans-serif" font-size=".28" font-weight="700" fill="#9e3763">F</text><path class="brand-avatar-border" d="M.5 0C.58 0 .62 .06 .69 .05C.77 .03 .82 .08 .84 .16C.92 .17 .98 .22 .95 .3C1 .37 .97 .44 1 .5C.97 .58 .94 .63 .95 .7C.96 .78 .9 .83 .83 .84C.8 .92 .73 .96 .66 .94C.58 .99 .54 .96 .5 1C.42 .97 .36 .96 .31 .95C.23 .97 .18 .91 .16 .84C.08 .82 .03 .77 .05 .69C0 .62 .04 .56 0 .5C.04 .42 .07 .36 .05 .3C.03 .22 .1 .17 .16 .16C.19 .08 .25 .04 .33 .05C.4 .05 .43 0 .5 0Z" fill="none"/></svg></button></div><div class="brand-sub">Translation studio</div></div>
-        <div class="workspace-switcher"><label class="workspace-switcher-label" for="workspaceScopeSelect">Workspace</label><select id="workspaceScopeSelect" aria-label="Workspace"><option value="local">Local Workspace</option><option value="personal-cloud">Personal Cloud Workspace</option><option value="team">Team Projects</option></select></div>
       </div>
       <div class="navscroll">
         <div class="nav-heading first">Workspace</div>
@@ -611,7 +610,7 @@ import { createWorkspaceMutationService } from './frontend/services/workspaceMut
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.14';
+const APP_VERSION='v0.2.15';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -687,7 +686,7 @@ const TAURI_SETTINGS_FILE='feather-settings.json';
 const CURRENT_WORKSPACE_SCHEMA=6;
 const CURRENT_SETTINGS_SCHEMA=4;
 let latestWorkspacePayload='';
-let pendingCloudSeed=null;
+let workspaceSwitchInProgress=false;
 function isTauriApp(){return typeof window!=='undefined'&&Boolean(window.__TAURI__);}
 const JsonStorageService=createJsonStorageService({workspaceFile:TAURI_SAVE_FILE,settingsFile:TAURI_SETTINGS_FILE,isTauriApp});
 const DiagnosticsService=createDiagnosticsService({isTauriApp});
@@ -717,7 +716,7 @@ function currentAccountId(){return String(state.currentUser?.uid||'local');}
 function activeWorkspaceStorageId(scope=state.workspaceScope){
   const normalized=normalizeWorkspaceScope(scope),account=currentAccountId();
   if(normalized==='personal-cloud')return `cloud-${account}`;
-  if(normalized==='team')return `team-${String(state.teamWorkspaceId||'').replace(/[^a-zA-Z0-9._-]/g,'-')}`;
+  if(normalized==='team')return state.teamWorkspaceId?`team-${String(state.teamWorkspaceId).replace(/[^a-zA-Z0-9._-]/g,'-')}`:`team-unselected-${currentAccountId()}`;
   return account;
 }
 function activeWorkspaceRemoteId(){return state.workspaceScope==='team'?`team-${state.teamWorkspaceId||''}`:`cloud-${currentAccountId()}`;}
@@ -1016,8 +1015,10 @@ function saveData(){
   try{localStorage.setItem(STORAGE_KEY,payload);}catch(e){}
   const workspaceWrite=isTauriApp()?WorkspaceGateway.writeWorkspace(payload):Promise.resolve(false);
   if(state.syncConfig?.enabled&&state.currentUser?.uid&&state.workspaceScope!=='local'){
+    const queuedScope=activeWorkspaceStorageId();
     state.syncConfig={...state.syncConfig,status:'Syncing',error:''};
     CloudSyncService.enqueue(payload,activeWorkspaceRemoteId(),state.syncConfig,(error,result)=>{
+      if(workspaceSwitchInProgress||queuedScope!==activeWorkspaceStorageId())return;
       if(error){state.syncConfig={...state.syncConfig,status:'Offline',error:String(error.message||error).slice(0,180)};return;}
       state.syncConfig={...state.syncConfig,status:'Synced',error:'',revision:String(result?.revision||state.syncConfig.revision||'')};
       saveSettingsData();
@@ -1043,29 +1044,29 @@ const persistChapterTransaction=WorkspaceMutations.persistChapterTransaction;
 const persistImportedChaptersTransaction=WorkspaceMutations.persistImportedChaptersTransaction;
 const persistAlignmentTransaction=WorkspaceMutations.persistAlignmentTransaction;
 async function syncWorkspaceNow({announce=true}={}){
+  if(workspaceSwitchInProgress||state.workspaceScope==='team'&&!state.teamWorkspaceId)return false;
   if(state.workspaceScope==='local'){if(announce)showToast('Choose Personal Cloud Workspace or a team before syncing.');return false;}
   if(!state.syncConfig?.enabled||!state.currentUser?.uid){showToast('Enable Cloud Sync and sign in first.');return false;}
   state.syncConfig={...state.syncConfig,status:'Syncing',error:''};
+  const syncScope=activeWorkspaceStorageId(),remoteId=activeWorkspaceRemoteId();
   try{
-    const remote=await CloudSyncService.pull(activeWorkspaceRemoteId(),state.syncConfig);
+    const remote=await CloudSyncService.pull(remoteId,state.syncConfig);
+    if(workspaceSwitchInProgress||syncScope!==activeWorkspaceStorageId())return false;
     const remotePayload=remote?.payload||remote;
     if(remotePayload&&!remote.notFound){
       const remoteWorkspace=applyWorkspacePayload(remotePayload);
       if(!remoteWorkspace)throw new Error('Cloud workspace validation failed.');
+      if(remoteWorkspace.accountId!==syncScope)throw new Error('Cloud snapshot belongs to a different workspace.');
       const merged=mergeWorkspacePayload(buildWorkspacePayload(),remoteWorkspace);
       applyStoredWorkspaceData(merged);latestWorkspacePayload=buildWorkspacePayload();try{localStorage.setItem(STORAGE_KEY,latestWorkspacePayload);}catch(e){}
       await WorkspaceGateway.writeWorkspace(latestWorkspacePayload);
     }
     if(remote?.notFound){
-      if(pendingCloudSeed&&state.workspaceScope==='personal-cloud'){
-        const seedPayload=JSON.parse(pendingCloudSeed);seedPayload.accountId=activeWorkspaceStorageId('personal-cloud');
-        const validSeed=applyWorkspacePayload(seedPayload);if(!validSeed)throw new Error('Local workspace could not be prepared for cloud migration.');
-        applyStoredWorkspaceData(validSeed);latestWorkspacePayload=buildWorkspacePayload();await WorkspaceGateway.writeWorkspace(latestWorkspacePayload);pendingCloudSeed=null;
-      }
-      const seed=await CloudSyncService.push(buildWorkspacePayload(),activeWorkspaceRemoteId(),state.syncConfig);if(seed?.revision)state.syncConfig.revision=String(seed.revision);
+      const seed=await CloudSyncService.push(buildWorkspacePayload(),remoteId,state.syncConfig);if(syncScope!==activeWorkspaceStorageId())return false;if(seed?.revision)state.syncConfig.revision=String(seed.revision);
     }
+    if(workspaceSwitchInProgress||syncScope!==activeWorkspaceStorageId())return false;
     state.syncConfig={...state.syncConfig,status:'Synced',error:'',revision:String(remote?.revision||state.syncConfig.revision||'')};await saveSettingsData();render();if(announce)showToast(remote?.notFound?'Cloud workspace is ready; no remote snapshot exists yet.':'Cloud workspace synchronized.');return true;
-  }catch(error){state.syncConfig={...state.syncConfig,status:'Offline',error:String(error.message||error).slice(0,180)};await saveSettingsData();if(announce)showToast('Cloud sync unavailable; local workspace is safe.');return false;}
+  }catch(error){if(syncScope!==activeWorkspaceStorageId())return false;state.syncConfig={...state.syncConfig,status:'Offline',error:String(error.message||error).slice(0,180)};await saveSettingsData();if(announce)showToast('Cloud sync unavailable; local workspace is safe.');return false;}
 }
 /* === PURE-JS OFFLINE DOCX (OOXML) IMPORTER & EXPORTER === */
 function crc32(buf){
@@ -1530,6 +1531,7 @@ function soundKindForElement(el){
 }
 function applyTheme(){const t=state.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.theme;const styles=['original','sakura','strawberry','lavender','teddy','moonlight'];const style=styles.includes(state.stylePreset)?state.stylePreset:'original';state.stylePreset=style;document.documentElement.dataset.theme=t;document.documentElement.dataset.style=style;try{localStorage.setItem('feather-studio-theme',state.theme);localStorage.setItem('feather-studio-style',style);}catch(e){}shell.classList.toggle('compact',state.compact);if(typeof state==='object')saveSettingsData();}
 function selectedBook(){return state.books.find(b=>b.id===state.selected)||state.books[0]||null;}
+function workspacePickerMarkup(){return `<div class="workspace-switcher"><label class="workspace-switcher-label" for="workspaceScopeSelect">Workspace</label><select id="workspaceScopeSelect" aria-label="Workspace">${WORKSPACE_SCOPES.map(item=>`<option value="${item.id}" ${item.id===state.workspaceScope?'selected':''}>${escapeHtml(item.label)}</option>`).join('')}</select></div>`;}
 function renderWorkspaceScopeUi(){
  const select=$('#workspaceScopeSelect');if(!select)return;
  const scope=normalizeWorkspaceScope(state.workspaceScope);
@@ -1537,25 +1539,46 @@ function renderWorkspaceScopeUi(){
  state.workspaceScope=scope;select.value=scope;
  const selected=WORKSPACE_SCOPES.find(item=>item.id===scope);if(selected)select.title=selected.description;
 }
-async function selectWorkspaceScope(value){
- const next=normalizeWorkspaceScope(value),localSeed=next==='personal-cloud'&&state.workspaceScope==='local'?buildWorkspacePayload():null;state.workspaceScope=next;
- if(next!=='local'&&!state.currentUser?.uid){state.workspaceScope='local';render();showToast('Sign in before opening a cloud or team workspace.');return;}
- if(next==='team'&&!state.teamWorkspaceId){state.workspaceScope='local';render();showToast('Create a team or choose one in the Teams page first.');return;}
- try{localStorage.setItem('feather-studio-workspace-scope',next);}catch(e){}
- state.syncConfig={...state.syncConfig,status:'Offline',error:'',revision:''};
- await saveSettingsData();
- if(isTauriApp()){
-   try{
-     await WorkspaceGateway.switchWorkspaceScope(activeWorkspaceStorageId(next));
-     state.books=[];state.chaptersByBook={};state.selected=null;state.activeChapterByBook={};latestWorkspacePayload='';
-     await hydrateTauriStorage({allowFallback:false});
-   }catch(error){showToast(`Could not open ${workspaceScopeLabel(next)}: ${error?.message||error}`);return;}
- }
- if(localSeed)pendingCloudSeed=localSeed;
- render();
- if(next==='local'){showToast('Local Workspace selected.');return;}
- if(state.syncConfig?.enabled){await syncWorkspaceNow({announce:false});showToast(`${workspaceScopeLabel(next)} is active.`);}
- else showToast(`${workspaceScopeLabel(next)} is active. Enable cloud sync in Settings to synchronize it.`);
+async function selectWorkspaceScope(value,{teamId=state.teamWorkspaceId}={}){
+ if(workspaceSwitchInProgress)return;
+ const next=normalizeWorkspaceScope(value),previous=state.workspaceScope,previousTeam=state.teamWorkspaceId;
+ if(next!=='local'&&!state.currentUser?.uid){renderWorkspaceScopeUi();showToast('Sign in before opening a cloud or team workspace.');return;}
+ workspaceSwitchInProgress=true;
+ const select=$('#workspaceScopeSelect');if(select)select.disabled=true;
+ page.inert=true;toolbar.inert=true;
+ let previousPayload='';
+ try{
+   clearTimeout(renderEditor.cloudSaveTimer);CloudSyncService.cancel();
+   flushPendingEditorInputs();
+   clearTimeout(renderEditor.cloudSaveTimer);CloudSyncService.cancel();
+   previousPayload=buildWorkspacePayload();
+   localStorage.setItem(`${STORAGE_KEY}:scope:${activeWorkspaceStorageId()}`,previousPayload);
+   await WorkspaceGateway.flush();
+   const nextTeam=teamId;
+   state.workspaceScope=next;state.teamWorkspaceId=nextTeam;
+   const unselectedTeam=next==='team'&&!nextTeam;
+   if(isTauriApp())await WorkspaceGateway.switchWorkspaceScope(unselectedTeam?`team-unselected-${currentAccountId()}`:activeWorkspaceStorageId());
+   let workspace=null;
+   if(!unselectedTeam){const raw=isTauriApp()?await WorkspaceGateway.readNativeWorkspace():localStorage.getItem(`${STORAGE_KEY}:scope:${activeWorkspaceStorageId()}`);workspace=applyWorkspacePayload(raw);if(workspace?.accountId!==activeWorkspaceStorageId())workspace=null;}
+   state.books=[];state.chaptersByBook={};state.selected=null;state.activeChapterByBook={};
+   state.assignments=[];state.glossary=[];state.teamMembers=[];state.announcements=[];state.officeData={};state.notes='';
+   if(workspace)applyStoredWorkspaceData(workspace);
+   latestWorkspacePayload=buildWorkspacePayload();
+   state.search='';state.page='projects';state.focus=false;closeFloatingAi();
+   state.syncConfig={...state.syncConfig,status:'Offline',error:'',revision:''};
+   localStorage.setItem(STORAGE_KEY,latestWorkspacePayload);
+   localStorage.setItem('feather-studio-workspace-scope',next);
+   await saveSettingsData();
+ }catch(error){
+   state.workspaceScope=previous;state.teamWorkspaceId=previousTeam;
+   if(previousPayload)applyStoredWorkspaceData(JSON.parse(previousPayload));
+   latestWorkspacePayload=previousPayload;
+   if(isTauriApp())await WorkspaceGateway.switchWorkspaceScope(activeWorkspaceStorageId()).catch(()=>{});
+   showToast(`Could not open ${workspaceScopeLabel(next)}: ${error?.message||error}`);return;
+ }finally{workspaceSwitchInProgress=false;page.inert=false;toolbar.inert=false;render();}
+ if(next==='team'&&!state.teamWorkspaceId){showToast('Choose or create a team in Teams to add shared books.');return;}
+ if(next!=='local'&&state.syncConfig?.enabled)await syncWorkspaceNow({announce:false});
+ showToast(`${workspaceScopeLabel(next)} is active.`);
 }
 function getTranslationKindLabel(kindId){
   const found=BURMESE_TONES.find(t=>t.id===kindId);
@@ -1577,15 +1600,15 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.14`;
-  toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
+    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.15`;
+  toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`${workspacePickerMarkup()}<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
 function render(){
  if((state.page==='chapters'||state.page==='editor')&&!selectedBook()){state.page='projects';}
- applyTheme();renderWorkspaceScopeUi();body.classList.toggle('focus-active',state.focus && state.page==='editor');
+ applyTheme();body.classList.toggle('focus-active',state.focus && state.page==='editor');
  document.querySelectorAll('.nav-item[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===state.page || ((state.page==='editor'||state.page==='chapters')&&el.dataset.page==='projects')));
- renderToolbar();
+ renderToolbar();renderWorkspaceScopeUi();
  if(state.page==='projects')renderLibrary();
  else if(state.page==='chapters')renderChaptersPage();
  else if(state.page==='editor')renderEditor();
@@ -2010,6 +2033,7 @@ async function saveDualManuscriptImport(book,units,aligned,englishName,burmeseNa
  await saveUnifiedWizard(book,units,aligned,englishName,burmeseName,options);
 }
 function openAddChapterWizard(options={}){
+ if(state.workspaceScope==='team'&&!state.teamWorkspaceId){showToast('Choose or create a team in Teams before importing.');return;}
  const book=options.book||selectedBook();if(!book){showToast('Select a book before adding a chapter.');return;}
  const form=`<div class="wizard-intro"><strong>${options.createBook?'First Chapter':'Single Chapter'}</strong><span>Import English source text or paste it below. Burmese translation boxes will be created empty and ready for translation.</span></div><div class="setup-grid wizard-settings"><div><label class="ai-field-label" for="addChapterName">Chapter Name</label><input id="addChapterName" class="ai-input" maxlength="80" placeholder="e.g. Chapter 1 · The Beginning" required/></div><div><label class="ai-field-label" for="addChapterTranslationKind">Kind of Translation</label><select id="addChapterTranslationKind" class="ai-select">${BURMESE_TONES.map(t=>`<option value="${escapeHtml(t.id)}" ${t.id===(state.aiConfig?.tonePreset||'literary')?'selected':''}>${escapeHtml(t.label)}</option>`).join('')}</select></div></div><div class="setup-import-box"><div class="setup-file-row"><div><div style="font-size:12px;font-weight:660;color:var(--strong)">Import Source Text (.docx, .txt, or .md)</div><div class="setup-file-status" id="addChapterFileStatus">Choose a file or paste English paragraphs below.</div></div><label class="secondary-btn" style="cursor:pointer">${icon('file-in')} Choose Source File<input id="addChapterFileInput" type="file" accept=".docx,.txt,.md,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"/></label></div><textarea id="addChapterSourceText" class="ai-textarea" rows="8" style="margin-top:10px" placeholder="Paste English paragraphs separated by a blank line..."></textarea></div><div class="dual-import-status">Add Chapter creates Parallel Paragraph Pairs (EN ↔ MY) by default. Existing Burmese drafts belong in Import Dual-Manuscripts.</div>`;
  modal('Add Chapter','Create one clean source chapter without an empty placeholder or an inline setup card.',form,'Create Chapter');
@@ -2018,6 +2042,7 @@ function openAddChapterWizard(options={}){
  $('#modalForm').onsubmit=async e=>{e.preventDefault();const title=$('#addChapterName').value.trim(),source=$('#addChapterSourceText').value.trim();if(!title){showToast('Enter a chapter name.');return;}if(!source){showToast('Add English source text before creating the chapter.');return;}const kind=$('#addChapterTranslationKind').value||'literary',englishParagraphs=splitImportedParagraphs(source),items=englishParagraphs.map(en=>({en,my:'',note:'',footnote:'',reviewStatus:'Draft'})),chapter=FeatherArchitecture.documents.normalizeChapter({id:'ch-'+Date.now(),title,items,englishParagraphs,burmeseParagraphs:englishParagraphs.map(()=>''),alignmentStatus:'Ready to translate',continuousMy:null,translationKind:kind,preferredLayout:'paragraphs',manuscriptType:'chapter',manuscriptOrder:getChapters(book.id).length+1,importedSourceText:source});const chapters=getChapters(book.id),targetIndex=options.targetChapterId?chapters.findIndex(ch=>ch.id===options.targetChapterId):-1;if(targetIndex>=0)chapters.splice(targetIndex,1,chapter);else chapters.push(chapter);if(state.aiConfig)state.aiConfig.tonePreset=kind;book.translationKind=kind;book.updated='Just now';syncBookCounts(book.id);state.activeChapterByBook[book.id]=chapter.id;state.editorLayout='paragraphs';if(options.targetChapterId){await persistChapterTransaction(book,chapter);}else{await persistChapterMutation('create',book,chapter);await persistBookMutation('update',book);}closeModal();renderChaptersPage();showToast(`Created "${title}" with ${englishParagraphs.length} source ${englishParagraphs.length===1?'paragraph':'paragraphs'}.`);};
 }
 function openUnifiedWizard(options={}){
+ if(state.workspaceScope==='team'&&!state.teamWorkspaceId){showToast('Choose or create a team in Teams before importing.');return;}
  const book=options.book||selectedBook();if(!book){showToast('Select a book before opening the wizard.');return;}
  state.chapterSetup=null;
  const dual={englishText:'',burmeseText:'',englishRecords:[],burmeseRecords:[],englishName:'',burmeseName:'',autoSplit:true,useAi:true,units:[],draftGroups:[]};
@@ -2745,8 +2770,8 @@ async function wireTeamWorkspaceControls(){
   const teams=await cloud.listTeams();select.innerHTML=teams.length?teams.map(team=>`<option value="${escapeHtml(team.id)}">${escapeHtml(team.name||team.id)} · ${escapeHtml(team.role||'member')}</option>`).join(''):'<option value="">No teams yet</option>';
   if(state.teamWorkspaceId&&teams.some(team=>team.id===state.teamWorkspaceId))select.value=state.teamWorkspaceId;
  }catch(error){select.innerHTML='<option value="">Could not load teams</option>';showToast('Could not load Firebase teams: '+(error?.message||error));}
-  $('#createCloudTeam')?.addEventListener('click',async()=>{const name=$('#teamWorkspaceName').value.trim();if(!name)return showToast('Enter a team name.');try{const team=await cloud.createTeam(name);state.teamWorkspaceId=team.id;await saveSettingsData();select.innerHTML=`<option value="${escapeHtml(team.id)}">${escapeHtml(team.name)} · owner</option>`;showToast('Team created. Add members by Firebase UID.');}catch(error){showToast('Team creation failed: '+(error?.message||error));}});
- $('#openCloudTeam')?.addEventListener('click',async()=>{const id=select.value;if(!id)return showToast('Choose a team first.');state.teamWorkspaceId=id;await saveSettingsData();await selectWorkspaceScope('team');});
+  $('#createCloudTeam')?.addEventListener('click',async()=>{const name=$('#teamWorkspaceName').value.trim();if(!name)return showToast('Enter a team name.');try{const team=await cloud.createTeam(name);select.innerHTML=`<option value="${escapeHtml(team.id)}">${escapeHtml(team.name)} · owner</option>`;showToast('Team created. Add members by Firebase UID.');}catch(error){showToast('Team creation failed: '+(error?.message||error));}});
+ $('#openCloudTeam')?.addEventListener('click',async()=>{const id=select.value;if(!id)return showToast('Choose a team first.');await selectWorkspaceScope('team',{teamId:id});});
  $('#addCloudTeamMember')?.addEventListener('click',async()=>{const id=select.value,uid=$('#teamMemberUid').value.trim();if(!id||!uid)return showToast('Choose a team and enter the member UID.');try{await cloud.addTeamMember(id,uid);showToast('Team member access granted.');}catch(error){showToast('Could not add team member: '+(error?.message||error));}});
 }
 
@@ -2847,6 +2872,7 @@ async function showWorkspaceRevisions(){
 function modal(title,description,form,action,danger=false){const back=$('#modalBackdrop');$('#modalContent').innerHTML=`<button class="modal-close" id="modalClose" title="Close">${icon('close')}</button><h2>${title}</h2><p>${description}</p><form id="modalForm">${form}<div class="modal-actions"><button class="secondary-btn" type="button" id="cancelModal">Cancel</button><button class="${danger?'danger-btn':'primary-btn'}" type="submit">${action}</button></div></form>`;back.classList.add('open');$('#modalClose').onclick=closeModal;$('#cancelModal').onclick=closeModal;setTimeout(()=>{$('#modalContent input,#modalContent textarea')?.focus();},60);}
 function closeModal(){$('#modalBackdrop').classList.remove('open');}
 function newBook(){
+  if(state.workspaceScope==='team'&&!state.teamWorkspaceId){showToast('Choose or create a team in Teams before adding books.');return;}
   modal('New book','Create a book first; add a chapter or import manuscripts when you are ready.',`<label for="newTitle">Book title</label><input id="newTitle" required maxlength="75" placeholder="Enter a book title"/><label for="newAuthor">Description (optional)</label><input id="newAuthor" maxlength="75" placeholder="Personal translation project"/>`,'Create Book');
   $('#modalForm').onsubmit=async e=>{
     e.preventDefault();

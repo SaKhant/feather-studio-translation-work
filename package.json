@@ -1,10 +1,11 @@
 {
   "name": "feather-studio",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "npm run test:data && npm run test:manuscripts && npm run test:validation && npm run test:large && npm run test:ui && npm run test:release",
+    "test": "npm run test:data && npm run test:manuscripts && npm run test:validation && npm run test:large && npm run test:ui && npm run test:workspaces && npm run test:release",
+    "test:workspaces": "node scripts/test-workspace-switch.js",
     "test:ui": "node scripts/test-ui-regression.js",
     "verify": "npm run lint && npm test",
     "lint": "npm run lint:frontend && npm run lint:rust",
