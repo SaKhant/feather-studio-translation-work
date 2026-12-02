@@ -7,8 +7,8 @@ const source = html.slice(html.indexOf('async function selectWorkspaceScope('), 
 function harness(native = false) {
   const state = { workspaceScope: 'local', currentUser: { uid: 'alice' }, teamWorkspaceId: '', books: [{ id: 1, title: 'Private book' }], chaptersByBook: {}, syncConfig: { enabled: false } };
   const cache = new Map(), databases = new Map(), events = [];
-  let active = 'alice';
-  const storageId = () => state.workspaceScope === 'local' ? 'alice' : state.workspaceScope === 'team' ? (state.teamWorkspaceId ? `team-${state.teamWorkspaceId}` : 'team-unselected-alice') : 'cloud-alice';
+  let active = 'local';
+  const storageId = () => state.workspaceScope === 'local' ? 'local' : state.workspaceScope === 'team' ? (state.teamWorkspaceId ? `team-${state.teamWorkspaceId}` : 'team-unselected-alice') : 'cloud-alice';
   const payload = () => JSON.stringify({ ...state, accountId: storageId() });
   const context = {
     state, workspaceSwitchInProgress: false, browserWorkspaceScopes: new Map(), STORAGE_KEY: 'workspace', latestWorkspacePayload: '',
@@ -50,7 +50,7 @@ function harness(native = false) {
     await h.switchTo('personal-cloud');
     assert.equal(h.state.books[0].title, 'Cloud book');
     if (native) {
-      assert.deepEqual(h.events.slice(0, 2), ['save:alice', 'open:cloud-alice']);
+      assert.deepEqual(h.events.slice(0, 2), ['save:local', 'open:cloud-alice']);
       await h.switchTo('team', { teamId: 'failure' });
       assert.equal(h.state.workspaceScope, 'personal-cloud');
       assert.equal(h.state.books[0].title, 'Cloud book', 'A failed switch restores the prior workspace');
