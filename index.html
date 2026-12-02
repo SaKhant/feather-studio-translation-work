@@ -454,7 +454,7 @@
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.17 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.18 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
@@ -610,7 +610,7 @@ import { createWorkspaceMutationService } from './frontend/services/workspaceMut
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.17';
+const APP_VERSION='v0.2.18';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -798,15 +798,28 @@ async function hydrateChapterFromSqlite(chapter){
 }
 async function hydrateTauriStorage({allowFallback=true}={}){
   if(!isTauriApp())return;
-  const [workspaceRaw,settingsRaw]=await Promise.all([WorkspaceGateway.readNativeWorkspace(),WorkspaceGateway.readNativeSettings()]);
-  const diskWorkspace=applyWorkspacePayload(workspaceRaw),rawDiskSettings=applySettingsPayload(settingsRaw);
+  // Settings determine the active scope. Apply them before reading the
+  // workspace so a remembered cloud/team selection never hydrates Local DB.
+  const settingsRaw=await WorkspaceGateway.readNativeSettings();
+  const rawDiskSettings=applySettingsPayload(settingsRaw);
   const diskSettings=rawDiskSettings&&(!rawDiskSettings.accountId||rawDiskSettings.accountId===currentAccountId()||currentAccountId()==='local')?rawDiskSettings:null;
   const legacySettings=allowFallback?readLegacySettings():null;
-  const fallbackWorkspace=allowFallback?(applyWorkspacePayload(await WorkspaceGateway.readLegacyWorkspace())||loadSavedData()):null;
-  const workspace=diskWorkspace||fallbackWorkspace;
-  if(workspace){applyStoredWorkspaceData(workspace);latestWorkspacePayload=WorkspaceGateway.buildWorkspace();if(!diskWorkspace&&allowFallback)WorkspaceGateway.writeWorkspace(latestWorkspacePayload);}
   const mergedSettings=mergeSettingsPayload(diskSettings,legacySettings);
   if(mergedSettings){applyStoredSettingsData(mergedSettings);WorkspaceGateway.writeSettings(WorkspaceGateway.buildSettings());}
+  const targetScope=activeWorkspaceStorageId();
+  if(targetScope)await WorkspaceGateway.switchWorkspaceScope(targetScope);
+  const diskWorkspace=applyWorkspacePayload(await WorkspaceGateway.readNativeWorkspace());
+  const fallbackWorkspace=allowFallback?(applyWorkspacePayload(await WorkspaceGateway.readLegacyWorkspace())||loadSavedData()):null;
+  const fallbackScope=String(fallbackWorkspace?.accountId||'');
+  const fallbackMatchesTarget=!fallbackScope||fallbackScope===targetScope||(targetScope==='local'&&fallbackScope==='local');
+  const hasBooks=workspace=>Array.isArray(workspace?.books)&&workspace.books.length>0;
+  const adoptLegacyCloud=targetScope.startsWith('cloud-')&&!hasBooks(diskWorkspace)&&hasBooks(fallbackWorkspace)&&fallbackMatchesTarget;
+  const workspace=adoptLegacyCloud?fallbackWorkspace:(diskWorkspace||(fallbackMatchesTarget?fallbackWorkspace:null));
+  if(workspace){
+    applyStoredWorkspaceData(workspace);
+    latestWorkspacePayload=WorkspaceGateway.buildWorkspace();
+    if((!diskWorkspace&&allowFallback)||adoptLegacyCloud)await WorkspaceGateway.writeWorkspace(latestWorkspacePayload);
+  }
   await hydrateAiSecret(currentAccountId());
 }
 async function flushPersistentStorage(){
@@ -1601,7 +1614,7 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.17`;
+    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.18`;
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`${workspacePickerMarkup()}<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }
