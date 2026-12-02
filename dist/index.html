@@ -454,7 +454,7 @@
 <div class="app-shell" id="appShell">
   <div class="windowbar">
     <div class="window-center" id="windowTitle"><svg data-icon="layers"></svg><span>Personal Workspace</span></div>
-    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.20 · Publishing Studio</span></div>
+    <div class="window-right"><span class="preview-pill"><span class="dot"></span>v0.2.21 · Publishing Studio</span></div>
   </div>
   <div class="app-body" id="appBody">
     <aside class="sidebar" aria-label="Primary navigation">
@@ -610,7 +610,7 @@ import { createWorkspaceMutationService } from './frontend/services/workspaceMut
 import { activateIcons, createPillElement, icon, icons } from './frontend/components/ui.js';
 (async function(){
 'use strict';
-const APP_VERSION='v0.2.20';
+const APP_VERSION='v0.2.21';
 /* === ZAWGYI <-> UNICODE DETECTOR & CONVERTER === */
 function isProbablyZawgyi(str){
   if(!str)return false;
@@ -1564,6 +1564,7 @@ async function selectWorkspaceScope(value,{teamId=state.teamWorkspaceId}={}){
  const select=$('#workspaceScopeSelect');if(select)select.disabled=true;
  page.inert=true;toolbar.inert=true;
  let previousPayload='';
+  let recoveredPersonalCloud=false;
  try{
    clearTimeout(renderEditor.cloudSaveTimer);CloudSyncService.cancel();
    flushPendingEditorInputs();
@@ -1575,11 +1576,23 @@ async function selectWorkspaceScope(value,{teamId=state.teamWorkspaceId}={}){
    const unselectedTeam=next==='team'&&!nextTeam;
    if(isTauriApp())await WorkspaceGateway.switchWorkspaceScope(unselectedTeam?`team-unselected-${currentAccountId()}`:activeWorkspaceStorageId());
    let workspace=null;
-   if(!unselectedTeam){const raw=isTauriApp()?await WorkspaceGateway.readNativeWorkspace():browserWorkspaceScopes.get(activeWorkspaceStorageId());workspace=applyWorkspacePayload(raw);if(workspace?.accountId!==activeWorkspaceStorageId())workspace=null;}
+   if(!unselectedTeam){
+    const raw=isTauriApp()?await WorkspaceGateway.readNativeWorkspace():browserWorkspaceScopes.get(activeWorkspaceStorageId());
+    workspace=applyWorkspacePayload(raw);
+    if(workspace?.accountId!==activeWorkspaceStorageId())workspace=null;
+    if(next==='personal-cloud'&&(!Array.isArray(workspace?.books)||!workspace.books.length)){
+      const recovered=applyWorkspacePayload(await WorkspaceGateway.readLegacyWorkspace())||loadSavedData();
+      const recoveredScope=String(recovered?.accountId||'');
+      if(Array.isArray(recovered?.books)&&recovered.books.length&&(!recoveredScope||recoveredScope===activeWorkspaceStorageId())){
+        workspace=recovered;recoveredPersonalCloud=true;
+      }
+    }
+   }
    state.books=[];state.chaptersByBook={};state.selected=null;state.activeChapterByBook={};
    state.assignments=[];state.glossary=[];state.teamMembers=[];state.announcements=[];state.officeData={};state.notes='';
    if(workspace)applyStoredWorkspaceData(workspace);
    latestWorkspacePayload=buildWorkspacePayload();
+   if(recoveredPersonalCloud&&isTauriApp())await WorkspaceGateway.writeWorkspace(latestWorkspacePayload);
    state.search='';state.page='projects';state.focus=false;closeFloatingAi();
    state.syncConfig={...state.syncConfig,status:'Offline',error:'',revision:''};
    try{localStorage.setItem(STORAGE_KEY,latestWorkspacePayload);}catch(e){/* Native SQLite is authoritative; browser cache is optional. */}
@@ -1616,7 +1629,7 @@ function renderToolbar(){
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>Chapters</span>`
     :isEditor
     ?`<span>Books</span>${icon('chevron')}<span>${escapeHtml(curBook.title)}</span>${icon('chevron')}<span>${escapeHtml(getActiveChapter(curBook.id).title)}</span>`
-    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.20`;
+    :`${escapeHtml(scopeLabel.toUpperCase())} · FEATHER STUDIO v0.2.21`;
   toolbar.innerHTML=`<div class="main-headings"><div class="eyebrow">${eyebrowText}</div><h1>${escapeHtml(title)}</h1></div><div class="toolbar-actions">${isProject?`${workspacePickerMarkup()}<label class="search-field">${icon('search')}<input id="bookSearch" type="search" placeholder="Search books" aria-label="Search books" value="${escapeHtml(state.search)}"/><kbd>⌘ K</kbd></label><div class="segmented" role="group" aria-label="Book view"><button data-action="list" class="${state.view==='list'?'on':''}" title="List view" aria-label="List view">${icon('list')}</button><button data-action="grid" class="${state.view==='grid'?'on':''}" title="Grid view" aria-label="Grid view">${icon('grid')}</button></div><button class="primary-btn" data-action="new-book">${icon('plus')} New Book</button>`:isChapters?`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="primary-btn" data-action="open-add-chapter">${icon('plus')} New Chapter</button>`:isEditor?`<button class="secondary-btn" data-action="find-replace">${icon('search')} Find/Replace</button><button class="secondary-btn" data-action="open-chapters">${icon('list')} Chapters</button><button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button><button class="secondary-btn" data-action="focus">${icon(state.focus?'exitfocus':'focus')} ${state.focus?'Exit Focus':'Focus'}</button>`:`<button class="secondary-btn" data-action="back">${icon('arrow-left')} Books</button>`}</div>`;
  const inp=$('#bookSearch');if(inp){inp.addEventListener('input',e=>{state.search=e.target.value;renderLibrary();});}
 }

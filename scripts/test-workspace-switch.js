@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
 const source = html.slice(html.indexOf('async function selectWorkspaceScope('), html.indexOf('function getTranslationKindLabel('));
 
-function harness(native = false) {
+function harness(native = false, legacyPayload = null) {
   const state = { workspaceScope: 'local', currentUser: { uid: 'alice' }, teamWorkspaceId: '', books: [{ id: 1, title: 'Private book' }], chaptersByBook: {}, syncConfig: { enabled: false } };
   const cache = new Map(), databases = new Map(), events = [];
   let active = 'local';
@@ -23,8 +23,11 @@ function harness(native = false) {
     WorkspaceGateway: {
       flush: async () => { events.push(`save:${active}`); databases.set(active, payload()); },
       switchWorkspaceScope: async id => { events.push(`open:${id}`); if (id === 'team-failure') throw Error('Unavailable'); active = id; },
-      readNativeWorkspace: async () => databases.get(active) || null
+      readNativeWorkspace: async () => databases.get(active) || null,
+      readLegacyWorkspace: async () => legacyPayload,
+      writeWorkspace: async payloadText => { databases.set(active, payloadText); events.push(`recover:${active}`); return true; }
     },
+    loadSavedData: () => null,
     syncWorkspaceNow: async () => {}
   };
   vm.createContext(context); vm.runInContext(source, context);
@@ -59,6 +62,10 @@ function harness(native = false) {
     await h.switchTo('team');
     assert.equal(h.state.workspaceScope, 'personal-cloud', 'A blocked switch must preserve the current workspace');
   }
+  const recovered = harness(true, JSON.stringify({ books: [{ id: 7, title: 'Hudson Taylor' }], chaptersByBook: {} }));
+  await recovered.switchTo('personal-cloud');
+  assert.equal(recovered.state.books[0].title, 'Hudson Taylor', 'Switching to Personal Cloud restores its legacy manuscript immediately');
+  assert.equal(JSON.parse(recovered.databases.get('cloud-alice')).books[0].title, 'Hudson Taylor', 'Recovered Personal Cloud data persists in the cloud scope');
   const sync = html.slice(html.indexOf('async function syncWorkspaceNow('), html.indexOf('/* === PURE-JS OFFLINE DOCX'));
   let finishPull, applied = false;
   const delayed = {
