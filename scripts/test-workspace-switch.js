@@ -20,9 +20,13 @@ function harness(native = false, legacyPayload = null) {
     isTauriApp: () => native, renderWorkspaceScopeUi() {}, showToast() {}, closeFloatingAi() {}, render() {}, saveSettingsData: async () => {},
     applyWorkspacePayload: raw => raw ? JSON.parse(raw) : null,
     applyStoredWorkspaceData: data => { for (const key of ['books', 'chaptersByBook', 'selected', 'assignments', 'glossary']) if (data[key] !== undefined) state[key] = data[key]; },
+    ensureNativeWorkspaceScope: async id => {
+      const opened = await context.WorkspaceGateway.switchWorkspaceScope(id);
+      if (native && opened !== undefined && String(opened) !== String(id)) throw Error('Wrong native workspace scope');
+    },
     WorkspaceGateway: {
       flush: async () => { events.push(`save:${active}`); databases.set(active, payload()); },
-      switchWorkspaceScope: async id => { events.push(`open:${id}`); if (id === 'team-failure') throw Error('Unavailable'); active = id; },
+      switchWorkspaceScope: async id => { events.push(`open:${id}`); if (id === 'team-failure') throw Error('Unavailable'); active = id; return id; },
       readNativeWorkspace: async () => databases.get(active) || null,
       readLegacyWorkspace: async () => legacyPayload,
       writeWorkspace: async payloadText => { databases.set(active, payloadText); events.push(`recover:${active}`); return true; }
